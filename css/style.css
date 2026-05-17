@@ -122,7 +122,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 #game-area {
   display: flex;
   gap: 16px;
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
   align-items: flex-start;
 }
@@ -130,7 +130,8 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 /* ── Plansza ─────────────────────────────────────────────────────────────── */
 #board-container {
   flex: 1;
-  overflow-x: auto;
+  overflow-x: visible;
+  min-width: 0;
 }
 
 #board {
@@ -161,18 +162,18 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 
 .board-link {
   fill: none;
-  stroke-width: 2.4;
-  opacity: .9;
+  stroke-width: 3;
+  opacity: 1;
 }
-.board-link--shortcut { stroke: #111; }
-.board-link--eagle { stroke: #c62828; }
+.board-link--shortcut { stroke: #333; }
+.board-link--eagle { stroke: #ff4444; }
 
 .board-row--path::after {
   position: absolute;
   top: 2px;
   right: 4px;
   font-size: var(--direction-arrow-size);
-  opacity: var(--direction-arrow-opacity);
+  opacity: 0.75;
 }
 .board-row--dir-right::after { content: '→'; }
 .board-row--dir-left::after  { content: '←'; }
@@ -196,8 +197,10 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   border: 2px solid transparent;
   transition: border-color .2s;
   overflow: visible;
+  cursor: pointer;
 }
 .field:hover { border-color: #ffd700; z-index: 1; }
+.field.field-highlighted { border-color: #ff9800; background-color: rgba(255, 152, 0, 0.2); }
 .field-double { grid-column: span 2; width: auto; }
 
 .field-num {
