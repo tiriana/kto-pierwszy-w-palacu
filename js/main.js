@@ -180,11 +180,12 @@ function handlePreMoveAbility(player, raw, adjusted) {
   }
 
   // ── Osioł: 6 → automatyczny dodatkowy rzut ───────────────────────────────
+  // Używamy raw (rzeczywistą kostkę 6), a nie adjusted – zdolność ignoruje mgłę
   if (player.animalId === 'donkey' && raw === 6 && !player.abilityUsed) {
     player.abilityUsed = true;
     const bonus = rollDice();
     animateDice(bonus, () => {
-      const total = adjusted + bonus;
+      const total = raw + bonus;
       addLog(`🐴 ${player.name} wyrzucił 6 + bonus ${bonus} = ${total} pól!`);
       doMove(total, false);
     });
@@ -274,8 +275,10 @@ function handlePostMoveAbility(player, extraMove) {
     );
     if (ahead.length > 0) {
       const target = ahead.reduce((a, b) => a.position > b.position ? a : b);
+      const dist = target.position - player.position;
+      const fieldWord = dist === 1 ? 'pole' : 'pola';
       showModal(
-        `🐺 ${player.name}! ${target.emoji} ${target.name} jest tylko ${target.position - player.position} pol(a) przed Tobą. Dogonić?`,
+        `🐺 ${player.name}! ${target.emoji} ${target.name} jest tylko ${dist} ${fieldWord} przed Tobą. Dogonić?`,
         ['Doganiaj!', 'Nie'],
         (choice) => {
           if (choice === 0) {
