@@ -87,6 +87,7 @@ const SPECIAL_FIELDS_DEF = {
 
 function buildBoard() {
   const fields = Array(META_FIELD + 1).fill(null);
+  fields[0] = { id: 0, type: 'normal', target: null };
   for (let i = START_FIELD; i <= META_FIELD; i++) {
     const spec = SPECIAL_FIELDS_DEF[i];
     fields[i] = {

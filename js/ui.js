@@ -25,7 +25,9 @@ function renderBoard() {
 
   displayRows.forEach((row, rowIdx) => {
     const srcRowIdx = BOARD_ROWS.length - 1 - rowIdx;
+    // W BOARD_ROWS (od dołu): parzyste indeksy to rzędy trasy, nieparzyste to zakręty.
     const isPathRow = srcRowIdx % 2 === 0;
+    // laneIdx numeruje tylko rzędy trasy (0..6), by wyznaczyć kierunek L↔P.
     const laneIdx   = Math.floor(srcRowIdx / 2);
     const dirClass  = !isPathRow
       ? ''
