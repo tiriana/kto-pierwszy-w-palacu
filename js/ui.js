@@ -4,13 +4,13 @@ const FIELD_TYPE_META = {
   normal:   { label: '',    icon: '',   css: 'field-normal'   },
   start:    { label: 'START', icon: '🏁', css: 'field-start'   },
   meta:     { label: 'META',  icon: '🏆', css: 'field-meta'    },
-  river:    { label: 'Rzeka',  icon: '💧', css: 'field-river'   },
+  river:    { label: 'Rzeka',  icon: '🏞️', css: 'field-river'   },
   swamp:    { label: 'Bagno',  icon: '🌿', css: 'field-swamp'   },
   forest:   { label: 'Las',    icon: '🌲', css: 'field-forest'  },
   shortcut: { label: 'Skrót',  icon: '➡️', css: 'field-shortcut'},
   eagle:    { label: 'Orzeł',  icon: '🦅', css: 'field-eagle'   },
-  fog:      { label: 'Mgła',   icon: '☁️', css: 'field-fog'     },
-  spring:   { label: 'Źródło', icon: '✨', css: 'field-spring'  }
+  fog:      { label: 'Mgła',   icon: '🌫️', css: 'field-fog'     },
+  spring:   { label: 'Źródło', icon: '💧', css: 'field-spring'  }
 };
 
 // ── Budowanie planszy ────────────────────────────────────────────────────────
@@ -19,13 +19,20 @@ function renderBoard() {
   const boardEl = document.getElementById('board');
   boardEl.innerHTML = '';
 
-  // BOARD_ROWS: indeks 0 = rząd dolny (pola 0-9)
+  // BOARD_ROWS: indeks 0 = rząd dolny
   // Wyświetlamy od góry do dołu → odwracamy tablicę
   const displayRows = [...BOARD_ROWS].reverse();
 
   displayRows.forEach((row, rowIdx) => {
+    const srcRowIdx = BOARD_ROWS.length - 1 - rowIdx;
+    const isPathRow = srcRowIdx % 2 === 0;
+    const laneIdx   = Math.floor(srcRowIdx / 2);
+    const dirClass  = !isPathRow
+      ? ''
+      : (laneIdx % 2 === 0 ? ' board-row--dir-right' : ' board-row--dir-left');
+
     const rowEl = document.createElement('div');
-    rowEl.className = 'board-row';
+    rowEl.className = `board-row${isPathRow ? ' board-row--path' : ''}${dirClass}`;
 
     row.forEach(fieldId => {
       const cellEl = document.createElement('div');
@@ -39,7 +46,7 @@ function renderBoard() {
       const field = BOARD[fieldId];
       const meta  = FIELD_TYPE_META[field.type] || FIELD_TYPE_META.normal;
 
-      cellEl.className   = `field ${meta.css}`;
+      cellEl.className   = `field ${meta.css}${(field.type === 'start' || field.type === 'meta') ? ' field-double' : ''}`;
       cellEl.id          = `field-${fieldId}`;
       cellEl.dataset.id  = fieldId;
 
@@ -111,7 +118,7 @@ function renderPlayerList(players, currentIdx) {
       <span class="pc-emoji" style="color:${p.color}">${p.emoji}</span>
       <div class="pc-info">
         <strong>${p.name}</strong>${statusIcon}
-        <small>Pole: ${p.position} / 64</small>
+        <small>Pole: ${p.position} / ${META_FIELD}</small>
       </div>
     `;
     listEl.appendChild(card);

@@ -8,7 +8,7 @@ class Player {
     this.name       = name;
     this.animalId   = animalId;
     this.color      = PLAYER_COLORS[colorIndex % PLAYER_COLORS.length];
-    this.position   = 0;   // pole 0 = START
+    this.position   = START_FIELD;
 
     // Flagi stanu na kolejkę / rundę
     this.skippingTurn     = false;  // traci kolejkę (las, mgła nie, ale las tak)

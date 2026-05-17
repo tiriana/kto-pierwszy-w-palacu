@@ -223,7 +223,7 @@ function _applySwamp(player, onDone) {
   const swampRoll = rollDice();
   animateDice(swampRoll, () => {
     addLog(`🌿 ${player.name} wpada w bagno! Rzut: ${swampRoll} – cofa się o ${swampRoll} pól.`);
-    player.position = Math.max(0, player.position - swampRoll);
+    player.position = Math.max(START_FIELD, player.position - swampRoll);
     updatePawnsGlobal();
     onDone(false);
   });
