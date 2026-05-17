@@ -119,7 +119,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 #game-area {
   display: flex;
   gap: 16px;
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   align-items: flex-start;
 }
@@ -127,17 +127,19 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 /* ── Plansza ─────────────────────────────────────────────────────────────── */
 #board-container {
   flex: 1;
-  overflow-x: auto;
+  overflow-x: visible;
+  min-width: 0;
 }
 
 #board {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 6px;
   background: rgba(255,255,255,0.04);
   border: 1px solid var(--clr-border);
   border-radius: var(--radius);
+  width: fit-content;
 }
 
 .board-row {
@@ -161,6 +163,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   overflow: visible;
 }
 .field:hover { border-color: #ffd700; z-index: 1; }
+.field--destination { border-color: #ff6b9d !important; box-shadow: 0 0 12px rgba(255, 107, 157, 0.6); }
 
 .field-num {
   font-size: .55rem;
@@ -174,14 +177,15 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 .field-icon { font-size: 1.4rem; line-height: 1; }
 
 .field-target {
-  font-size: .5rem;
+  font-size: .7rem;
   position: absolute;
-  bottom: 2px;
-  right: 2px;
-  opacity: .85;
-  background: rgba(0,0,0,.35);
-  padding: 1px 3px;
+  bottom: 1px;
+  right: 1px;
+  opacity: 1;
+  background: rgba(0,0,0,.6);
+  padding: 2px 4px;
   border-radius: 3px;
+  font-weight: bold;
 }
 
 .field-pawns {
