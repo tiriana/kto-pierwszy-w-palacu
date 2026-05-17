@@ -4,13 +4,13 @@ const FIELD_TYPE_META = {
   normal:   { label: '',    icon: '',   css: 'field-normal'   },
   start:    { label: 'START', icon: '🏁', css: 'field-start'   },
   meta:     { label: 'META',  icon: '🏆', css: 'field-meta'    },
-  river:    { label: 'Rzeka',  icon: '💧', css: 'field-river'   },
+  river:    { label: 'Rzeka',  icon: '🏞️', css: 'field-river'   },
   swamp:    { label: 'Bagno',  icon: '🌿', css: 'field-swamp'   },
   forest:   { label: 'Las',    icon: '🌲', css: 'field-forest'  },
   shortcut: { label: 'Skrót',  icon: '➡️', css: 'field-shortcut'},
   eagle:    { label: 'Orzeł',  icon: '🦅', css: 'field-eagle'   },
-  fog:      { label: 'Mgła',   icon: '☁️', css: 'field-fog'     },
-  spring:   { label: 'Źródło', icon: '✨', css: 'field-spring'  }
+  fog:      { label: 'Mgła',   icon: '🌫️', css: 'field-fog'     },
+  spring:   { label: 'Źródło', icon: '💧', css: 'field-spring'  }
 };
 
 // ── Budowanie planszy ────────────────────────────────────────────────────────
@@ -19,13 +19,22 @@ function renderBoard() {
   const boardEl = document.getElementById('board');
   boardEl.innerHTML = '';
 
-  // BOARD_ROWS: indeks 0 = rząd dolny (pola 0-9)
+  // BOARD_ROWS: indeks 0 = rząd dolny
   // Wyświetlamy od góry do dołu → odwracamy tablicę
   const displayRows = [...BOARD_ROWS].reverse();
 
   displayRows.forEach((row, rowIdx) => {
+    const srcRowIdx = BOARD_ROWS.length - 1 - rowIdx;
+    // W BOARD_ROWS (od dołu): parzyste indeksy to rzędy trasy, nieparzyste to zakręty.
+    const isPathRow = srcRowIdx % 2 === 0;
+    // laneIdx numeruje tylko rzędy trasy (0..6), by wyznaczyć kierunek L↔P.
+    const laneIdx   = Math.floor(srcRowIdx / 2);
+    const dirClass  = !isPathRow
+      ? ''
+      : (laneIdx % 2 === 0 ? ' board-row--dir-right' : ' board-row--dir-left');
+
     const rowEl = document.createElement('div');
-    rowEl.className = 'board-row';
+    rowEl.className = `board-row${isPathRow ? ' board-row--path' : ''}${dirClass}`;
 
     row.forEach(fieldId => {
       const cellEl = document.createElement('div');
@@ -39,7 +48,7 @@ function renderBoard() {
       const field = BOARD[fieldId];
       const meta  = FIELD_TYPE_META[field.type] || FIELD_TYPE_META.normal;
 
-      cellEl.className   = `field ${meta.css}`;
+      cellEl.className   = `field ${meta.css}${(field.type === 'start' || field.type === 'meta') ? ' field-double' : ''}`;
       cellEl.id          = `field-${fieldId}`;
       cellEl.dataset.id  = fieldId;
 
@@ -62,6 +71,80 @@ function renderBoard() {
 
     boardEl.appendChild(rowEl);
   });
+
+  renderBoardLinks(boardEl);
+}
+
+function renderBoardLinks(boardEl) {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const boardRect = boardEl.getBoundingClientRect();
+  const width = boardRect.width;
+  const height = boardRect.height;
+  if (!width || !height) return;
+
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'board-links');
+  svg.setAttribute('width', width);
+  svg.setAttribute('height', height);
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+  const defs = document.createElementNS(SVG_NS, 'defs');
+  const makeMarker = (id, color) => {
+    const marker = document.createElementNS(SVG_NS, 'marker');
+    marker.setAttribute('id', id);
+    marker.setAttribute('viewBox', '0 0 10 10');
+    marker.setAttribute('refX', '8');
+    marker.setAttribute('refY', '5');
+    marker.setAttribute('markerWidth', '6');
+    marker.setAttribute('markerHeight', '6');
+    marker.setAttribute('orient', 'auto-start-reverse');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
+    path.setAttribute('fill', color);
+    marker.appendChild(path);
+    defs.appendChild(marker);
+  };
+  makeMarker('board-arrow-shortcut', '#111');
+  makeMarker('board-arrow-eagle', '#c62828');
+  svg.appendChild(defs);
+
+  for (let fieldId = START_FIELD; fieldId <= META_FIELD; fieldId++) {
+    const field = BOARD[fieldId];
+    if (!field || field.target === null || (field.type !== 'shortcut' && field.type !== 'eagle')) continue;
+
+    const fromEl = document.getElementById(`field-${fieldId}`);
+    const toEl = document.getElementById(`field-${field.target}`);
+    if (!fromEl || !toEl) continue;
+
+    const fromRect = fromEl.getBoundingClientRect();
+    const toRect = toEl.getBoundingClientRect();
+
+    let x1 = (fromRect.left - boardRect.left) + fromRect.width / 2;
+    let y1 = (fromRect.top - boardRect.top) + fromRect.height / 2;
+    let x2 = (toRect.left - boardRect.left) + toRect.width / 2;
+    let y2 = (toRect.top - boardRect.top) + toRect.height / 2;
+
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (!len) continue;
+    const inset = 12;
+    x1 += (dx / len) * inset;
+    y1 += (dy / len) * inset;
+    x2 -= (dx / len) * inset;
+    y2 -= (dy / len) * inset;
+
+    const line = document.createElementNS(SVG_NS, 'line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    line.setAttribute('class', `board-link board-link--${field.type}`);
+    line.setAttribute('marker-end', `url(#board-arrow-${field.type})`);
+    svg.appendChild(line);
+  }
+
+  boardEl.appendChild(svg);
 }
 
 // ── Aktualizacja pionków ─────────────────────────────────────────────────────
@@ -111,7 +194,7 @@ function renderPlayerList(players, currentIdx) {
       <span class="pc-emoji" style="color:${p.color}">${p.emoji}</span>
       <div class="pc-info">
         <strong>${p.name}</strong>${statusIcon}
-        <small>Pole: ${p.position} / 64</small>
+        <small>Pole: ${p.position} / ${META_FIELD}</small>
       </div>
     `;
     listEl.appendChild(card);
