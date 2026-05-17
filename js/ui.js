@@ -73,6 +73,7 @@ function renderBoard() {
   });
 
   renderBoardLinks(boardEl);
+  setupFieldHoverListeners();
 }
 
 function renderBoardLinks(boardEl) {
@@ -104,8 +105,8 @@ function renderBoardLinks(boardEl) {
     marker.appendChild(path);
     defs.appendChild(marker);
   };
-  makeMarker('board-arrow-shortcut', '#111');
-  makeMarker('board-arrow-eagle', '#c62828');
+  makeMarker('board-arrow-shortcut', '#333');
+  makeMarker('board-arrow-eagle', '#ff4444');
   svg.appendChild(defs);
 
   for (let fieldId = START_FIELD; fieldId <= META_FIELD; fieldId++) {
@@ -145,6 +146,34 @@ function renderBoardLinks(boardEl) {
   }
 
   boardEl.appendChild(svg);
+}
+
+function setupFieldHoverListeners() {
+  const allFields = document.querySelectorAll('[data-id]');
+  
+  allFields.forEach(fieldEl => {
+    const fieldId = parseInt(fieldEl.dataset.id);
+    const field = BOARD[fieldId];
+    
+    // Add hover listener only for fields with targets (shortcuts and eagles)
+    if (field && field.target !== null) {
+      fieldEl.addEventListener('mouseenter', () => {
+        fieldEl.classList.add('field-highlighted');
+        const targetEl = document.getElementById(`field-${field.target}`);
+        if (targetEl) {
+          targetEl.classList.add('field-highlighted');
+        }
+      });
+      
+      fieldEl.addEventListener('mouseleave', () => {
+        fieldEl.classList.remove('field-highlighted');
+        const targetEl = document.getElementById(`field-${field.target}`);
+        if (targetEl) {
+          targetEl.classList.remove('field-highlighted');
+        }
+      });
+    }
+  });
 }
 
 // ── Aktualizacja pionków ─────────────────────────────────────────────────────
