@@ -230,7 +230,7 @@ function handlePreMoveAbility(player, raw, adjusted) {
 
 function doMove(steps, ignoreField) {
   const player  = currentPlayer();
-  const newPos  = Math.min(64, player.position + steps);
+  const newPos  = Math.min(META_FIELD, player.position + steps);
   player.position = newPos;
   Game.phase    = 'moving';
 
@@ -330,8 +330,8 @@ function currentPlayer() {
 }
 
 function checkWin(player) {
-  if (player.position >= 64) {
-    player.position = 64;
+  if (player.position >= META_FIELD) {
+    player.position = META_FIELD;
     Game.phase      = 'over';
     Game.winner     = player;
     addLog(`🏆 ${player.emoji} ${player.name} dotarł/a do METY!`);

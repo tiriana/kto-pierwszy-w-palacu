@@ -7,11 +7,11 @@ Gra planszowa dla 2–5 graczy zrealizowana jako **lokalny multiplayer** w czyst
 1. Otwórz `index.html` w przeglądarce.
 2. Wybierz liczbę graczy (2–5), wpisz imiona i wybierz zwierzęta.
 3. Kliknij **Rozpocznij grę!** – gracze kolejno rzucają kostką.
-4. Wygrywa ten, kto pierwszy dotrze na **METĘ** (pole 64).
+4. Wygrywa ten, kto pierwszy dotrze na **METĘ** (pole 123).
 
 ## Plansza
 
-65 pól (0 = START, 64 = META) ułożonych w wężyk (7 rzędów × 10 kolumn).
+123 pola (1 = START, 123 = META) ułożone w wężyk (7 rzędów + 6 pól-zakrętów).
 
 | Pole | Efekt |
 |---|---|
@@ -42,7 +42,7 @@ index.html
 css/
   style.css          – wygląd (bajkowy motyw, siatka planszy, pionki, modal, log)
 js/
-  board.js           – definicja planszy (65 pól, układ wężyka, pola specjalne)
+  board.js           – definicja planszy (123 pola, układ wężyka, pola specjalne)
   animals.js         – definicje 7 kart zwierząt
   player.js          – klasa Player (pozycja, flagi tury)
   dice.js            – rzut kostką + animacja CSS
