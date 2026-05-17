@@ -57,6 +57,22 @@ function renderBoard() {
         <div class="field-pawns" id="pawns-${fieldId}"></div>
       `;
 
+      // Add hover effect for shortcuts and eagles
+      if (field.target !== null) {
+        cellEl.addEventListener('mouseenter', () => {
+          const destEl = document.getElementById(`field-${field.target}`);
+          if (destEl) {
+            destEl.classList.add('field--destination');
+          }
+        });
+        cellEl.addEventListener('mouseleave', () => {
+          const destEl = document.getElementById(`field-${field.target}`);
+          if (destEl) {
+            destEl.classList.remove('field--destination');
+          }
+        });
+      }
+
       rowEl.appendChild(cellEl);
     });
 
