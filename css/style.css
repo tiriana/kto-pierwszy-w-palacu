@@ -141,6 +141,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   background: rgba(255,255,255,0.04);
   border: 1px solid var(--clr-border);
   border-radius: var(--radius);
+  position: relative;
 }
 
 .board-row {
@@ -148,7 +149,23 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   grid-template-columns: repeat(17, var(--field-size));
   gap: 2px;
   position: relative;
+  z-index: 1;
 }
+
+.board-links {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.board-link {
+  fill: none;
+  stroke-width: 2.4;
+  opacity: .9;
+}
+.board-link--shortcut { stroke: #111; }
+.board-link--eagle { stroke: #c62828; }
 
 .board-row--path::after {
   position: absolute;

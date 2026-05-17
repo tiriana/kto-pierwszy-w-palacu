@@ -71,6 +71,79 @@ function renderBoard() {
 
     boardEl.appendChild(rowEl);
   });
+
+  renderBoardLinks(boardEl);
+}
+
+function renderBoardLinks(boardEl) {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const boardRect = boardEl.getBoundingClientRect();
+  const width = boardRect.width;
+  const height = boardRect.height;
+  if (!width || !height) return;
+
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'board-links');
+  svg.setAttribute('width', width);
+  svg.setAttribute('height', height);
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+  const defs = document.createElementNS(SVG_NS, 'defs');
+  const makeMarker = (id, color) => {
+    const marker = document.createElementNS(SVG_NS, 'marker');
+    marker.setAttribute('id', id);
+    marker.setAttribute('viewBox', '0 0 10 10');
+    marker.setAttribute('refX', '8');
+    marker.setAttribute('refY', '5');
+    marker.setAttribute('markerWidth', '6');
+    marker.setAttribute('markerHeight', '6');
+    marker.setAttribute('orient', 'auto-start-reverse');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
+    path.setAttribute('fill', color);
+    marker.appendChild(path);
+    defs.appendChild(marker);
+  };
+  makeMarker('board-arrow-shortcut', '#111');
+  makeMarker('board-arrow-eagle', '#c62828');
+  svg.appendChild(defs);
+
+  for (let fieldId = START_FIELD; fieldId <= META_FIELD; fieldId++) {
+    const field = BOARD[fieldId];
+    if (!field || field.target === null || (field.type !== 'shortcut' && field.type !== 'eagle')) continue;
+
+    const fromEl = document.getElementById(`field-${fieldId}`);
+    const toEl = document.getElementById(`field-${field.target}`);
+    if (!fromEl || !toEl) continue;
+
+    const fromRect = fromEl.getBoundingClientRect();
+    const toRect = toEl.getBoundingClientRect();
+
+    let x1 = (fromRect.left - boardRect.left) + fromRect.width / 2;
+    let y1 = (fromRect.top - boardRect.top) + fromRect.height / 2;
+    let x2 = (toRect.left - boardRect.left) + toRect.width / 2;
+    let y2 = (toRect.top - boardRect.top) + toRect.height / 2;
+
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const inset = 12;
+    x1 += (dx / len) * inset;
+    y1 += (dy / len) * inset;
+    x2 -= (dx / len) * inset;
+    y2 -= (dy / len) * inset;
+
+    const line = document.createElementNS(SVG_NS, 'line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    line.setAttribute('class', `board-link board-link--${field.type}`);
+    line.setAttribute('marker-end', `url(#board-arrow-${field.type})`);
+    svg.appendChild(line);
+  }
+
+  boardEl.appendChild(svg);
 }
 
 // ── Aktualizacja pionków ─────────────────────────────────────────────────────
