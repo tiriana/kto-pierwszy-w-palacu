@@ -59,18 +59,15 @@ function renderBoard() {
 
       // Add hover effect for shortcuts and eagles
       if (field.target !== null) {
-        cellEl.addEventListener('mouseenter', () => {
-          const destEl = document.getElementById(`field-${field.target}`);
-          if (destEl) {
+        const destEl = document.getElementById(`field-${field.target}`);
+        if (destEl) {
+          cellEl.addEventListener('mouseenter', () => {
             destEl.classList.add('field--destination');
-          }
-        });
-        cellEl.addEventListener('mouseleave', () => {
-          const destEl = document.getElementById(`field-${field.target}`);
-          if (destEl) {
+          });
+          cellEl.addEventListener('mouseleave', () => {
             destEl.classList.remove('field--destination');
-          }
-        });
+          });
+        }
       }
 
       rowEl.appendChild(cellEl);
