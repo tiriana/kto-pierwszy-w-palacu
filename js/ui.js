@@ -126,7 +126,8 @@ function renderBoardLinks(boardEl) {
 
     const dx = x2 - x1;
     const dy = y2 - y1;
-    const len = Math.hypot(dx, dy) || 1;
+    const len = Math.hypot(dx, dy);
+    if (!len) continue;
     const inset = 12;
     x1 += (dx / len) * inset;
     y1 += (dy / len) * inset;
