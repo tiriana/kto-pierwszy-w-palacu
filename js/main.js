@@ -96,13 +96,16 @@ function beginTurn() {
         (choice) => {
           if (choice === 0) {
             player.abilityUsed = true;
+            const fromPos = player.position;
             player.position += 1;
             addLog(`🐴 ${player.name} używa zdolności Osła i przechodzi na źródło (pole ${player.position})!`);
-            updatePawns(Game.players);
-            if (checkWin(player)) return;
-            // Źródło daje dodatkowy ruch
-            addLog(`✨ Źródło! ${player.name} dostaje dodatkowy ruch.`);
-            doExtraMove();
+            animatePlayerMove(player, fromPos, player.position, 80).then(() => {
+              updatePawns(Game.players);
+              if (checkWin(player)) return;
+              // Źródło daje dodatkowy ruch
+              addLog(`✨ Źródło! ${player.name} dostaje dodatkowy ruch.`);
+              doExtraMove();
+            });
           } else {
             offerDiceRoll();
           }
@@ -230,26 +233,31 @@ function handlePreMoveAbility(player, raw, adjusted) {
 
 function doMove(steps, ignoreField) {
   const player  = currentPlayer();
+  const fromPos = player.position;
   const newPos  = Math.min(META_FIELD, player.position + steps);
   player.position = newPos;
   Game.phase    = 'moving';
 
   addLog(`🚶 ${player.name} → pole ${newPos}`);
-  updatePawns(Game.players);
-  renderPlayerList(Game.players, Game.currentIdx);
+  
+  // Animuj ruch gracza, potem obsłuż pole
+  animatePlayerMove(player, fromPos, newPos, 80).then(() => {
+    updatePawns(Game.players);
+    renderPlayerList(Game.players, Game.currentIdx);
 
-  if (checkWin(player)) return;
+    if (checkWin(player)) return;
 
-  if (ignoreField) {
-    // Efekt pola ignorowany (np. po cofnięciu na bagnie)
-    addLog(`(efekt pola ${newPos} ignorowany)`);
-    finishField(false);
-  } else {
-    Game.phase = 'field';
-    handleSpecialField(player, Game, (extraMove) => {
-      finishField(extraMove);
-    });
-  }
+    if (ignoreField) {
+      // Efekt pola ignorowany (np. po cofnięciu na bagnie)
+      addLog(`(efekt pola ${newPos} ignorowany)`);
+      finishField(false);
+    } else {
+      Game.phase = 'field';
+      handleSpecialField(player, Game, (extraMove) => {
+        finishField(extraMove);
+      });
+    }
+  });
 }
 
 // ── Po obsłużeniu pola ────────────────────────────────────────────────────────
@@ -283,12 +291,17 @@ function handlePostMoveAbility(player, extraMove) {
         (choice) => {
           if (choice === 0) {
             player.abilityUsed = true;
+            const fromPos = player.position;
             player.position    = target.position;
             addLog(`🐺 ${player.name} dogania ${target.name} na polu ${target.position}!`);
-            updatePawns(Game.players);
-            if (checkWin(player)) return;
+            animatePlayerMove(player, fromPos, target.position, 80).then(() => {
+              updatePawns(Game.players);
+              if (checkWin(player)) return;
+              afterPostAbility(extraMove);
+            });
+          } else {
+            afterPostAbility(extraMove);
           }
-          afterPostAbility(extraMove);
         }
       );
       return;

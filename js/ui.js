@@ -217,6 +217,55 @@ function updatePawns(players) {
   });
 }
 
+// Animacja ruchu gracza przez pola
+// Zwraca Promise, który resolve'uje się po zakończeniu animacji
+function animatePlayerMove(player, fromPosition, toPosition, delayPerField = 100) {
+  return new Promise((resolve) => {
+    // Nie animuj jeśli gracz już znajduje się na pozycji docelowej
+    if (fromPosition === toPosition) {
+      resolve();
+      return;
+    }
+
+    // Wyznacz kierunek ruchu
+    const direction = toPosition > fromPosition ? 1 : -1;
+    const distance = Math.abs(toPosition - fromPosition);
+    let currentPos = fromPosition;
+
+    const moveToNextField = () => {
+      // Przesuń na następne pole
+      currentPos += direction;
+
+      // Aktualizuj wizualizację pionków
+      updatePawns(window.Game.players);
+
+      // Dodaj animację do pionka
+      const pawnEl = document.querySelector(`#pawns-${currentPos} .pawn`);
+      if (pawnEl && pawnEl.style.backgroundColor === player.color) {
+        pawnEl.classList.add('moving');
+      }
+
+      // Jeśli dotarliśmy do celu, zakończ animację
+      if (currentPos === toPosition) {
+        setTimeout(() => {
+          // Usuń klasę animacji
+          const pawnEl = document.querySelector(`#pawns-${currentPos} .pawn`);
+          if (pawnEl) {
+            pawnEl.classList.remove('moving');
+          }
+          resolve();
+        }, delayPerField);
+      } else {
+        // Zaplanuj następny krok
+        setTimeout(moveToNextField, delayPerField);
+      }
+    };
+
+    // Zacznij animację od pierwszego pola
+    moveToNextField();
+  });
+}
+
 // Alias globalny dla specialFields.js
 function updatePawnsGlobal() {
   if (window.Game && window.Game.players) {
