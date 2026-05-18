@@ -11,7 +11,7 @@
   --clr-heading:  #ffd700;
   --field-size:   56px;
   --direction-arrow-size: .58rem;
-  --direction-arrow-opacity: .42;
+  --direction-arrow-opacity: 0.75;
   --radius:       10px;
   --shadow:       0 4px 18px rgba(0,0,0,0.5);
 }
@@ -173,7 +173,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   top: 2px;
   right: 4px;
   font-size: var(--direction-arrow-size);
-  opacity: 0.75;
+  opacity: var(--direction-arrow-opacity);
 }
 .board-row--dir-right::after { content: '→'; }
 .board-row--dir-left::after  { content: '←'; }
