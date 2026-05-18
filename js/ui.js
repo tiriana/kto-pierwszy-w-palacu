@@ -220,7 +220,7 @@ function updatePawns(players) {
 
 // Animacja ruchu gracza przez pola
 // Zwraca Promise, który resolve'uje się po zakończeniu animacji
-function animatePlayerMove(player, fromPosition, toPosition, delayPerField = 100) {
+function animatePlayerMove(player, fromPosition, toPosition, delayPerField = 80) {
   return new Promise((resolve) => {
     // Nie animuj jeśli gracz już znajduje się na pozycji docelowej
     if (fromPosition === toPosition) {
@@ -230,7 +230,6 @@ function animatePlayerMove(player, fromPosition, toPosition, delayPerField = 100
 
     // Wyznacz kierunek ruchu
     const direction = toPosition > fromPosition ? 1 : -1;
-    const distance = Math.abs(toPosition - fromPosition);
     let currentPos = fromPosition;
 
     const moveToNextField = () => {
