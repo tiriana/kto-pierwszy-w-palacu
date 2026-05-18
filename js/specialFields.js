@@ -124,29 +124,39 @@ function handleSpecialField(player, game, onDone) {
               (choice) => {
                 if (choice === 0) {
                   addLog(`➡️ ${player.name} korzysta ze skrótu → pole ${field.target}!`);
+                  const fromPos = player.position;
                   player.position = field.target;
-                  updatePawns(game.players);
+                  animatePlayerMove(player, fromPos, field.target, 500).then(() => {
+                    updatePawns(game.players);
+                    onDone(false);
+                  });
                 } else {
                   addLog(`${player.emoji} ${player.name} rezygnuje ze skrótu.`);
+                  onDone(false);
                 }
-                onDone(false);
               }
             );
           } else {
             // Rzut < 4: Kot musi wziąć skrót (jak wszyscy)
             addLog(`➡️ ${player.name} przenosi się na pole ${field.target}!`);
+            const fromPos = player.position;
             player.position = field.target;
-            updatePawns(game.players);
-            onDone(false);
+            animatePlayerMove(player, fromPos, field.target, 500).then(() => {
+              updatePawns(game.players);
+              onDone(false);
+            });
           }
         });
       } else if (animal.id === 'fox') {
         _foxEscape(player, game, onDone);
       } else {
         addLog(`➡️ ${player.name} korzysta ze skrótu → pole ${field.target}!`);
+        const fromPos = player.position;
         player.position = field.target;
-        updatePawns(game.players);
-        onDone(false);
+        animatePlayerMove(player, fromPos, field.target, 500).then(() => {
+          updatePawns(game.players);
+          onDone(false);
+        });
       }
       break;
 
@@ -165,18 +175,24 @@ function handleSpecialField(player, game, onDone) {
             onDone(false);
           } else {
             addLog(`🦅 ${player.name} ucieka przed orłem → pole ${field.target}!`);
+            const fromPos = player.position;
             player.position = field.target;
-            updatePawns(game.players);
-            onDone(false);
+            animatePlayerMove(player, fromPos, field.target, 500).then(() => {
+              updatePawns(game.players);
+              onDone(false);
+            });
           }
         });
       } else if (animal.id === 'fox') {
         _foxEscape(player, game, onDone);
       } else {
         addLog(`🦅 ${player.name} ucieka przed orłem → pole ${field.target}!`);
+        const fromPos = player.position;
         player.position = field.target;
-        updatePawns(game.players);
-        onDone(false);
+        animatePlayerMove(player, fromPos, field.target, 500).then(() => {
+          updatePawns(game.players);
+          onDone(false);
+        });
       }
       break;
 
@@ -223,9 +239,12 @@ function _applySwamp(player, onDone) {
   const swampRoll = rollDice();
   animateDice(swampRoll, () => {
     addLog(`🌿 ${player.name} wpada w bagno! Rzut: ${swampRoll} – cofa się o ${swampRoll} pól.`);
+    const fromPos = player.position;
     player.position = Math.max(START_FIELD, player.position - swampRoll);
-    updatePawnsGlobal();
-    onDone(false);
+    animatePlayerMove(player, fromPos, player.position, 500).then(() => {
+      updatePawnsGlobal();
+      onDone(false);
+    });
   });
 }
 
@@ -269,15 +288,21 @@ function _applyFieldNoFox(player, game, onDone) {
       break;
     case 'shortcut':
       addLog(`➡️ ${player.name} korzysta ze skrótu → pole ${field.target}!`);
+      const fromPosShortcut = player.position;
       player.position = field.target;
-      updatePawns(game.players);
-      onDone(false);
+      animatePlayerMove(player, fromPosShortcut, field.target, 500).then(() => {
+        updatePawns(game.players);
+        onDone(false);
+      });
       break;
     case 'eagle':
       addLog(`🦅 ${player.name} ucieka przed orłem → pole ${field.target}!`);
+      const fromPosEagle = player.position;
       player.position = field.target;
-      updatePawns(game.players);
-      onDone(false);
+      animatePlayerMove(player, fromPosEagle, field.target, 500).then(() => {
+        updatePawns(game.players);
+        onDone(false);
+      });
       break;
     case 'spring':
       addLog(`✨ ${player.name} trafia na magiczne źródło – dodatkowy ruch!`);
