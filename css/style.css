@@ -266,7 +266,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 }
 
 .pawn.moving {
-  animation: pawnMove 0.35s ease-in-out forwards;
+  animation: pawnMove 0.08s ease-in-out forwards;
 }
 
 @keyframes pawnMove {

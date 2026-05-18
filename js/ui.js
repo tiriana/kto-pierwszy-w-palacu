@@ -213,6 +213,7 @@ function updatePawns(players) {
     pawn.style.backgroundColor = player.color;
     pawn.title       = player.name;
     pawn.textContent = player.emoji;
+    pawn.dataset.playerId = player.id;  // Store player ID for reliable identification
     pawnsEl.appendChild(pawn);
   });
 }
@@ -239,19 +240,27 @@ function animatePlayerMove(player, fromPosition, toPosition, delayPerField = 100
       // Aktualizuj wizualizację pionków
       updatePawns(window.Game.players);
 
-      // Dodaj animację do pionka
-      const pawnEl = document.querySelector(`#pawns-${currentPos} .pawn`);
-      if (pawnEl && pawnEl.style.backgroundColor === player.color) {
-        pawnEl.classList.add('moving');
+      // Dodaj animację do pionka tego gracza
+      const pawnsContainer = document.querySelector(`#pawns-${currentPos}`);
+      if (pawnsContainer) {
+        const playerPawns = Array.from(pawnsContainer.querySelectorAll('.pawn'));
+        const playerPawn = playerPawns.find(p => parseInt(p.dataset.playerId) === player.id);
+        if (playerPawn) {
+          playerPawn.classList.add('moving');
+        }
       }
 
       // Jeśli dotarliśmy do celu, zakończ animację
       if (currentPos === toPosition) {
         setTimeout(() => {
           // Usuń klasę animacji
-          const pawnEl = document.querySelector(`#pawns-${currentPos} .pawn`);
-          if (pawnEl) {
-            pawnEl.classList.remove('moving');
+          const pawnsContainer = document.querySelector(`#pawns-${currentPos}`);
+          if (pawnsContainer) {
+            const playerPawns = Array.from(pawnsContainer.querySelectorAll('.pawn'));
+            const playerPawn = playerPawns.find(p => parseInt(p.dataset.playerId) === player.id);
+            if (playerPawn) {
+              playerPawn.classList.remove('moving');
+            }
           }
           resolve();
         }, delayPerField);
