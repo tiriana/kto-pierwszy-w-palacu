@@ -218,28 +218,29 @@ function updatePawns(players) {
   });
 }
 
-// Animacja ruchu gracza przez pola
-// Zwraca Promise, który resolve'uje się po zakończeniu animacji
+// Animate player movement through fields
+// Returns a Promise that resolves after animation completes
 function animatePlayerMove(player, fromPosition, toPosition, delayPerField = 80) {
   return new Promise((resolve) => {
-    // Nie animuj jeśli gracz już znajduje się na pozycji docelowej
+    // Update UI even if no movement occurs (no animation needed)
     if (fromPosition === toPosition) {
+      updatePawns(window.Game.players);
       resolve();
       return;
     }
 
-    // Wyznacz kierunek ruchu
+    // Determine movement direction
     const direction = toPosition > fromPosition ? 1 : -1;
     let currentPos = fromPosition;
 
     const moveToNextField = () => {
-      // Przesuń na następne pole
+      // Move to next field
       currentPos += direction;
 
-      // Aktualizuj wizualizację pionków
+      // Update pawn visualization
       updatePawns(window.Game.players);
 
-      // Dodaj animację do pionka tego gracza
+      // Add animation to current player's pawn
       const pawnsContainer = document.querySelector(`#pawns-${currentPos}`);
       if (pawnsContainer) {
         const playerPawns = Array.from(pawnsContainer.querySelectorAll('.pawn'));
@@ -249,10 +250,10 @@ function animatePlayerMove(player, fromPosition, toPosition, delayPerField = 80)
         }
       }
 
-      // Jeśli dotarliśmy do celu, zakończ animację
+      // If we reached the destination, end the animation
       if (currentPos === toPosition) {
         setTimeout(() => {
-          // Usuń klasę animacji
+          // Remove animation class
           const pawnsContainer = document.querySelector(`#pawns-${currentPos}`);
           if (pawnsContainer) {
             const playerPawns = Array.from(pawnsContainer.querySelectorAll('.pawn'));
@@ -264,17 +265,17 @@ function animatePlayerMove(player, fromPosition, toPosition, delayPerField = 80)
           resolve();
         }, delayPerField);
       } else {
-        // Zaplanuj następny krok
+        // Schedule next step
         setTimeout(moveToNextField, delayPerField);
       }
     };
 
-    // Zacznij animację od pierwszego pola
+    // Start animation from first field
     moveToNextField();
   });
 }
 
-// Alias globalny dla specialFields.js
+// Global alias for specialFields.js
 function updatePawnsGlobal() {
   if (window.Game && window.Game.players) {
     updatePawns(window.Game.players);
