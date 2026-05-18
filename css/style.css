@@ -265,22 +265,16 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   z-index: 10;
 }
 
-.pawn.moving {
-  animation: pawnMove 0.08s ease-in-out forwards;
+.pawn.moving-smooth {
+  animation: pawnMoveSmooth var(--move-duration, 500ms) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
-@keyframes pawnMove {
+@keyframes pawnMoveSmooth {
   0% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(0.9);
+    transform: translate(0, 0);
   }
   100% {
-    opacity: 1;
-    transform: scale(1);
+    transform: translate(var(--move-x, 0), var(--move-y, 0));
   }
 }
 
