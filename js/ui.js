@@ -331,6 +331,38 @@ function hideModal() {
   modal.classList.add('hidden');
 }
 
+// ── Pytania w panelu bocznym ──────────────────────────────────────────────────
+
+let _questionCallback = null;
+
+function showQuestion(message, options, callback) {
+  const questionBox = document.getElementById('question-box');
+  const msgEl = document.getElementById('question-message');
+  const btnsEl = document.getElementById('question-buttons');
+
+  msgEl.innerHTML = message;
+  btnsEl.innerHTML = '';
+  _questionCallback = callback;
+
+  options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'question-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      hideQuestion();
+      if (_questionCallback) _questionCallback(idx);
+    });
+    btnsEl.appendChild(btn);
+  });
+
+  questionBox.classList.remove('hidden');
+}
+
+function hideQuestion() {
+  const questionBox = document.getElementById('question-box');
+  questionBox.classList.add('hidden');
+}
+
 // ── Formularz startowy – generowanie pól graczy ──────────────────────────────
 
 function buildSetupForm(count, usedAnimals) {

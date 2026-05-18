@@ -90,7 +90,7 @@ function beginTurn() {
   if (player.animalId === 'donkey' && !player.abilityUsed) {
     const nextField = BOARD[player.position + 1];
     if (nextField && nextField.type === 'spring') {
-      showModal(
+      showQuestion(
         `🐴 ${player.name} stoi 1 pole przed źródłem! Czy chcesz przejść na źródło i dostać dodatkowy ruch?`,
         ['Tak, na źródło!', 'Nie, rzucaj normalnie'],
         (choice) => {
@@ -163,7 +163,7 @@ function performRoll() {
 function handlePreMoveAbility(player, raw, adjusted) {
   // ── Łabędź: 6 → opcja przelecenia 9 pól ──────────────────────────────────
   if (player.animalId === 'swan' && raw === 6 && !player.abilityUsed) {
-    showModal(
+    showQuestion(
       `🦢 Łabędź wyrzucił 6! Czy chcesz przelecieć 9 pól zamiast ${adjusted}?`,
       [`Tak, leć 9 pól!`, `Nie, idź ${adjusted} pól`],
       (choice) => {
@@ -194,7 +194,7 @@ function handlePreMoveAbility(player, raw, adjusted) {
 
   // ── Świerszcz: 1 → wybierz 1, 2 lub 3 ───────────────────────────────────
   if (player.animalId === 'cricket' && raw === 1 && !player.abilityUsed) {
-    showModal(
+    showQuestion(
       `🦗 Świerszcz wyrzucił 1! Ile pól chcesz się przesunąć?`,
       ['1 pole', '2 pola', '3 pola'],
       (choice) => {
@@ -211,7 +211,7 @@ function handlePreMoveAbility(player, raw, adjusted) {
   if (player.animalId === 'frog') {
     const minVal = Math.max(1, adjusted - 1);
     if (minVal < adjusted) {
-      showModal(
+      showQuestion(
         `🐸 Żaba rzuciła ${adjusted}. Czy chcesz odjąć 1 i przejść ${minVal} pól?`,
         [`Tak, ${minVal} pól`, `Nie, ${adjusted} pól`],
         (choice) => {
@@ -277,7 +277,7 @@ function handlePostMoveAbility(player, extraMove) {
       const target = ahead.reduce((a, b) => a.position > b.position ? a : b);
       const dist = target.position - player.position;
       const fieldWord = dist === 1 ? 'pole' : 'pola';
-      showModal(
+      showQuestion(
         `🐺 ${player.name}! ${target.emoji} ${target.name} jest tylko ${dist} ${fieldWord} przed Tobą. Dogonić?`,
         ['Doganiaj!', 'Nie'],
         (choice) => {
