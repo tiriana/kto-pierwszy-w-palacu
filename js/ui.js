@@ -73,6 +73,7 @@ function renderBoard() {
   });
 
   renderBoardLinks(boardEl);
+  setupFieldHoverListeners();
 }
 
 function renderBoardLinks(boardEl) {
@@ -104,8 +105,8 @@ function renderBoardLinks(boardEl) {
     marker.appendChild(path);
     defs.appendChild(marker);
   };
-  makeMarker('board-arrow-shortcut', '#111');
-  makeMarker('board-arrow-eagle', '#c62828');
+  makeMarker('board-arrow-shortcut', '#333');
+  makeMarker('board-arrow-eagle', '#ff4444');
   svg.appendChild(defs);
 
   for (let fieldId = START_FIELD; fieldId <= META_FIELD; fieldId++) {
@@ -145,6 +146,56 @@ function renderBoardLinks(boardEl) {
   }
 
   boardEl.appendChild(svg);
+}
+
+function setupFieldHoverListeners() {
+  const board = document.getElementById('board');
+  if (!board) return;
+  
+  // Mark all interactive fields and set up event delegation
+  document.querySelectorAll('[data-id]').forEach(fieldEl => {
+    const fieldId = parseInt(fieldEl.dataset.id);
+    const field = BOARD[fieldId];
+    if (field && field.target !== null) {
+      fieldEl.classList.add('field-interactive');
+    }
+  });
+  
+  // Use event delegation on the board element for hover effects
+  board.addEventListener('mouseenter', handleFieldMouseEnter, true);
+  board.addEventListener('mouseleave', handleFieldMouseLeave, true);
+}
+
+function handleFieldMouseEnter(event) {
+  const fieldEl = event.target.closest('[data-id]');
+  if (!fieldEl) return;
+  
+  const fieldId = parseInt(fieldEl.dataset.id);
+  const field = BOARD[fieldId];
+  
+  if (field && field.target !== null) {
+    fieldEl.classList.add('field-highlighted');
+    const targetEl = document.getElementById(`field-${field.target}`);
+    if (targetEl) {
+      targetEl.classList.add('field-highlighted');
+    }
+  }
+}
+
+function handleFieldMouseLeave(event) {
+  const fieldEl = event.target.closest('[data-id]');
+  if (!fieldEl) return;
+  
+  const fieldId = parseInt(fieldEl.dataset.id);
+  const field = BOARD[fieldId];
+  
+  if (field && field.target !== null) {
+    fieldEl.classList.remove('field-highlighted');
+    const targetEl = document.getElementById(`field-${field.target}`);
+    if (targetEl) {
+      targetEl.classList.remove('field-highlighted');
+    }
+  }
 }
 
 // ── Aktualizacja pionków ─────────────────────────────────────────────────────
