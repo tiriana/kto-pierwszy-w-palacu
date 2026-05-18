@@ -213,11 +213,87 @@ function updatePawns(players) {
     pawn.style.backgroundColor = player.color;
     pawn.title       = player.name;
     pawn.textContent = player.emoji;
+    pawn.dataset.playerId = player.id;  // Store player ID for reliable identification
     pawnsEl.appendChild(pawn);
   });
 }
 
-// Alias globalny dla specialFields.js
+// Animate player movement through fields with smooth continuous motion
+// Returns a Promise that resolves after animation completes
+function animatePlayerMove(player, fromPosition, toPosition, animationDuration = 500) {
+  return new Promise((resolve) => {
+    // Update UI even if no movement occurs (no animation needed)
+    if (fromPosition === toPosition) {
+      updatePawns(window.Game.players);
+      resolve();
+      return;
+    }
+
+    // Get the field elements to calculate positions
+    const fromField = document.getElementById(`field-${fromPosition}`);
+    const toField = document.getElementById(`field-${toPosition}`);
+    
+    if (!fromField || !toField) {
+      // Fallback: just update pawns and resolve
+      updatePawns(window.Game.players);
+      resolve();
+      return;
+    }
+
+    // Get the pawn element before updating position
+    const fromPawnsContainer = document.getElementById(`pawns-${fromPosition}`);
+    if (!fromPawnsContainer) {
+      updatePawns(window.Game.players);
+      resolve();
+      return;
+    }
+
+    const playerPawns = Array.from(fromPawnsContainer.querySelectorAll('.pawn'));
+    const playerPawn = playerPawns.find(p => parseInt(p.dataset.playerId) === player.id);
+    
+    if (!playerPawn) {
+      updatePawns(window.Game.players);
+      resolve();
+      return;
+    }
+
+    // Calculate positions
+    const fromRect = fromField.getBoundingClientRect();
+    const toRect = toField.getBoundingClientRect();
+    const boardContainer = document.getElementById('board-container');
+    const boardRect = boardContainer.getBoundingClientRect();
+
+    // Calculate relative positions within the board container
+    const startX = fromRect.left - boardRect.left + fromRect.width / 2;
+    const startY = fromRect.top - boardRect.top + fromRect.height / 2;
+    const endX = toRect.left - boardRect.left + toRect.width / 2;
+    const endY = toRect.top - boardRect.top + toRect.height / 2;
+
+    // Calculate the offset needed to move from start to end
+    const offsetX = endX - startX;
+    const offsetY = endY - startY;
+
+    // Apply animation class with custom duration
+    playerPawn.style.setProperty('--move-duration', `${animationDuration}ms`);
+    playerPawn.style.setProperty('--move-x', `${offsetX}px`);
+    playerPawn.style.setProperty('--move-y', `${offsetY}px`);
+    playerPawn.classList.add('moving-smooth');
+
+    // After animation completes, update the actual position
+    setTimeout(() => {
+      playerPawn.classList.remove('moving-smooth');
+      playerPawn.style.removeProperty('--move-duration');
+      playerPawn.style.removeProperty('--move-x');
+      playerPawn.style.removeProperty('--move-y');
+      
+      // Update player position and redraw all pawns
+      updatePawns(window.Game.players);
+      resolve();
+    }, animationDuration);
+  });
+}
+
+// Global alias for specialFields.js
 function updatePawnsGlobal() {
   if (window.Game && window.Game.players) {
     updatePawns(window.Game.players);
