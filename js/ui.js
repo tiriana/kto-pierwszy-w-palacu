@@ -157,21 +157,35 @@ function setupFieldHoverListeners() {
     
     // Add hover listener only for fields with targets (shortcuts and eagles)
     if (field && field.target !== null) {
-      fieldEl.addEventListener('mouseenter', () => {
+      // Mark as interactive for UX consistency
+      fieldEl.classList.add('field-interactive');
+      
+      const handleMouseEnter = () => {
         fieldEl.classList.add('field-highlighted');
         const targetEl = document.getElementById(`field-${field.target}`);
         if (targetEl) {
           targetEl.classList.add('field-highlighted');
         }
-      });
+      };
       
-      fieldEl.addEventListener('mouseleave', () => {
+      const handleMouseLeave = () => {
         fieldEl.classList.remove('field-highlighted');
         const targetEl = document.getElementById(`field-${field.target}`);
         if (targetEl) {
           targetEl.classList.remove('field-highlighted');
         }
-      });
+      };
+      
+      // Clean up old listeners if they exist
+      fieldEl.removeEventListener('mouseenter', fieldEl._hoverEnter);
+      fieldEl.removeEventListener('mouseleave', fieldEl._hoverLeave);
+      
+      // Store listeners for potential cleanup
+      fieldEl._hoverEnter = handleMouseEnter;
+      fieldEl._hoverLeave = handleMouseLeave;
+      
+      fieldEl.addEventListener('mouseenter', handleMouseEnter);
+      fieldEl.addEventListener('mouseleave', handleMouseLeave);
     }
   });
 }
