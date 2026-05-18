@@ -152,7 +152,16 @@ function setupFieldHoverListeners() {
   const board = document.getElementById('board');
   if (!board) return;
   
-  // Use event delegation on the board element
+  // Mark all interactive fields and set up event delegation
+  document.querySelectorAll('[data-id]').forEach(fieldEl => {
+    const fieldId = parseInt(fieldEl.dataset.id);
+    const field = BOARD[fieldId];
+    if (field && field.target !== null) {
+      fieldEl.classList.add('field-interactive');
+    }
+  });
+  
+  // Use event delegation on the board element for hover effects
   board.addEventListener('mouseenter', handleFieldMouseEnter, true);
   board.addEventListener('mouseleave', handleFieldMouseLeave, true);
 }
@@ -165,7 +174,7 @@ function handleFieldMouseEnter(event) {
   const field = BOARD[fieldId];
   
   if (field && field.target !== null) {
-    fieldEl.classList.add('field-highlighted', 'field-interactive');
+    fieldEl.classList.add('field-highlighted');
     const targetEl = document.getElementById(`field-${field.target}`);
     if (targetEl) {
       targetEl.classList.add('field-highlighted');
