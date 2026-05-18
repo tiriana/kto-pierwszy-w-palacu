@@ -132,7 +132,7 @@ function handleSpecialField(player, game, onDone) {
                   });
                 } else {
                   addLog(`${player.emoji} ${player.name} rezygnuje ze skrótu.`);
-                  onDone(false);
+                  Promise.resolve().then(() => onDone(false));
                 }
               }
             );

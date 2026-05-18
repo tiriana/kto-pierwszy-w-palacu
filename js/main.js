@@ -300,7 +300,7 @@ function handlePostMoveAbility(player, extraMove) {
               afterPostAbility(extraMove);
             });
           } else {
-            afterPostAbility(extraMove);
+            Promise.resolve().then(() => afterPostAbility(extraMove));
           }
         }
       );
