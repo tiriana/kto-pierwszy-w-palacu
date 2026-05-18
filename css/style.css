@@ -466,6 +466,64 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 .modal-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 16px #7c3aed77; }
 .modal-btn:nth-child(2) { background: linear-gradient(135deg, #374151, #1f2937); }
 
+/* ── Question Box (in side panel) ────────────────────────────────────────── */
+#question-box {
+  background: var(--clr-panel);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 12px;
+  backdrop-filter: blur(4px);
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  animation: questionSlideIn .22s ease;
+}
+
+@keyframes questionSlideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+#question-box h4 {
+  font-size: .85rem;
+  margin-bottom: 8px;
+  color: var(--clr-heading);
+}
+
+#question-message {
+  font-size: .82rem;
+  line-height: 1.4;
+  margin-bottom: 12px;
+  color: var(--clr-text);
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+#question-buttons {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.question-btn {
+  flex: 1;
+  min-width: 60px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px #7c3aed44;
+  transition: transform .1s, box-shadow .1s;
+}
+.question-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 12px #7c3aed77; }
+.question-btn:nth-child(2) { background: linear-gradient(135deg, #374151, #1f2937); }
+
 /* ── Legenda ─────────────────────────────────────────────────────────────── */
 #legend {
   display: flex;

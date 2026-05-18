@@ -118,7 +118,7 @@ function handleSpecialField(player, game, onDone) {
         animateDice(checkRoll, () => {
           addLog(`${player.emoji} ${player.name} rzuca kostką na skrócie: ${checkRoll}`);
           if (checkRoll >= 4) {
-            showModal(
+            showQuestion(
               `🐱 Kot rzucił ${checkRoll}! Czy chcesz skorzystać ze skrótu → pole ${field.target}?`,
               ['Tak, skorzystaj!', 'Nie, zostań'],
               (choice) => {
@@ -231,7 +231,7 @@ function _applySwamp(player, onDone) {
 
 // Ucieczka Lisa: rzuca kostką, jeśli 6 – ignoruje pole
 function _foxEscape(player, game, onDone) {
-  showModal(
+  showQuestion(
     `🦊 Lis może spróbować ucieczki od efektu pola! Rzucić kostką? (6 = ignorujesz pole)`,
     ['Rzuć!', 'Nie, przyjmij efekt'],
     (choice) => {
