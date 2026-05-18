@@ -99,7 +99,7 @@ function beginTurn() {
             const fromPos = player.position;
             player.position += 1;
             addLog(`🐴 ${player.name} używa zdolności Osła i przechodzi na źródło (pole ${player.position})!`);
-            animatePlayerMove(player, fromPos, player.position, 80).then(() => {
+            animatePlayerMove(player, fromPos, player.position, 500).then(() => {
               updatePawns(Game.players);
               if (checkWin(player)) return;
               // Źródło daje dodatkowy ruch
@@ -241,7 +241,7 @@ function doMove(steps, ignoreField) {
   addLog(`🚶 ${player.name} → pole ${newPos}`);
   
   // Animuj ruch gracza, potem obsłuż pole
-  animatePlayerMove(player, fromPos, newPos, 80).then(() => {
+  animatePlayerMove(player, fromPos, newPos, 500).then(() => {
     updatePawns(Game.players);
     renderPlayerList(Game.players, Game.currentIdx);
 
@@ -294,7 +294,7 @@ function handlePostMoveAbility(player, extraMove) {
             const fromPos = player.position;
             player.position    = target.position;
             addLog(`🐺 ${player.name} dogania ${target.name} na polu ${target.position}!`);
-            animatePlayerMove(player, fromPos, target.position, 80).then(() => {
+            animatePlayerMove(player, fromPos, target.position, 500).then(() => {
               updatePawns(Game.players);
               if (checkWin(player)) return;
               afterPostAbility(extraMove);

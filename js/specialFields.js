@@ -126,7 +126,7 @@ function handleSpecialField(player, game, onDone) {
                   addLog(`➡️ ${player.name} korzysta ze skrótu → pole ${field.target}!`);
                   const fromPos = player.position;
                   player.position = field.target;
-                  animatePlayerMove(player, fromPos, field.target, 80).then(() => {
+                  animatePlayerMove(player, fromPos, field.target, 500).then(() => {
                     updatePawns(game.players);
                     onDone(false);
                   });
@@ -141,7 +141,7 @@ function handleSpecialField(player, game, onDone) {
             addLog(`➡️ ${player.name} przenosi się na pole ${field.target}!`);
             const fromPos = player.position;
             player.position = field.target;
-            animatePlayerMove(player, fromPos, field.target, 80).then(() => {
+            animatePlayerMove(player, fromPos, field.target, 500).then(() => {
               updatePawns(game.players);
               onDone(false);
             });
@@ -153,7 +153,7 @@ function handleSpecialField(player, game, onDone) {
         addLog(`➡️ ${player.name} korzysta ze skrótu → pole ${field.target}!`);
         const fromPos = player.position;
         player.position = field.target;
-        animatePlayerMove(player, fromPos, field.target, 80).then(() => {
+        animatePlayerMove(player, fromPos, field.target, 500).then(() => {
           updatePawns(game.players);
           onDone(false);
         });
@@ -177,7 +177,7 @@ function handleSpecialField(player, game, onDone) {
             addLog(`🦅 ${player.name} ucieka przed orłem → pole ${field.target}!`);
             const fromPos = player.position;
             player.position = field.target;
-            animatePlayerMove(player, fromPos, field.target, 80).then(() => {
+            animatePlayerMove(player, fromPos, field.target, 500).then(() => {
               updatePawns(game.players);
               onDone(false);
             });
@@ -189,7 +189,7 @@ function handleSpecialField(player, game, onDone) {
         addLog(`🦅 ${player.name} ucieka przed orłem → pole ${field.target}!`);
         const fromPos = player.position;
         player.position = field.target;
-        animatePlayerMove(player, fromPos, field.target, 80).then(() => {
+        animatePlayerMove(player, fromPos, field.target, 500).then(() => {
           updatePawns(game.players);
           onDone(false);
         });
@@ -241,7 +241,7 @@ function _applySwamp(player, onDone) {
     addLog(`🌿 ${player.name} wpada w bagno! Rzut: ${swampRoll} – cofa się o ${swampRoll} pól.`);
     const fromPos = player.position;
     player.position = Math.max(START_FIELD, player.position - swampRoll);
-    animatePlayerMove(player, fromPos, player.position, 80).then(() => {
+    animatePlayerMove(player, fromPos, player.position, 500).then(() => {
       updatePawnsGlobal();
       onDone(false);
     });
@@ -290,7 +290,7 @@ function _applyFieldNoFox(player, game, onDone) {
       addLog(`➡️ ${player.name} korzysta ze skrótu → pole ${field.target}!`);
       const fromPosShortcut = player.position;
       player.position = field.target;
-      animatePlayerMove(player, fromPosShortcut, field.target, 80).then(() => {
+      animatePlayerMove(player, fromPosShortcut, field.target, 500).then(() => {
         updatePawns(game.players);
         onDone(false);
       });
@@ -299,7 +299,7 @@ function _applyFieldNoFox(player, game, onDone) {
       addLog(`🦅 ${player.name} ucieka przed orłem → pole ${field.target}!`);
       const fromPosEagle = player.position;
       player.position = field.target;
-      animatePlayerMove(player, fromPosEagle, field.target, 80).then(() => {
+      animatePlayerMove(player, fromPosEagle, field.target, 500).then(() => {
         updatePawns(game.players);
         onDone(false);
       });
