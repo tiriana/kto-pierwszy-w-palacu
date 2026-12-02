@@ -232,9 +232,10 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 1px;
   z-index: 10;
 }
+/* Pionki na wspólnym polu zachodzą na siebie, żeby nie wychodziły poza kratkę */
+.field-pawns .pawn + .pawn { margin-left: -10px; }
 
 /* Typy pól */
 .field-empty    { background: transparent; border: none; pointer-events: none; }

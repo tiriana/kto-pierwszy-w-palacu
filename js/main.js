@@ -4,7 +4,7 @@
 const Game = {
   players: [],
   currentIdx: 0,
-  phase: 'setup',   // 'setup' | 'turn-start' | 'rolling' | 'moving' | 'field' | 'extra' | 'over'
+  phase: 'setup',   // 'setup' | 'turn-start' | 'waiting-roll' | 'rolling' | 'moving' | 'field' | 'extra-roll' | 'river-continue' | 'over'
   winner: null
 };
 
@@ -127,7 +127,6 @@ function offerDiceRoll() {
 function onRollButton() {
   if (Game.phase === 'river-continue') {
     hideRollButton();
-    Game.phase = 'done';
     nextTurn();
     return;
   }
