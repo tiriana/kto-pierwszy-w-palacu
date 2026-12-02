@@ -379,8 +379,13 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 }
 
 .pc-emoji  { font-size: 1.3rem; }
-.pc-info   { display: flex; flex-direction: column; line-height: 1.3; }
+.pc-info   { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
 .pc-info small { opacity: .65; font-size: .72rem; }
+
+/* Długie imię bez spacji nie może rozepchnąć panelu ani modala */
+.pc-info, .log-entry, #current-player-name, #modal-message, #question-message {
+  overflow-wrap: anywhere;
+}
 
 /* Dziennik */
 #event-log {
