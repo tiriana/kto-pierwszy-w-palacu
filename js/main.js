@@ -4,8 +4,7 @@
 const Game = {
   players: [],
   currentIdx: 0,
-  phase: 'setup',   // 'setup' | 'turn-start' | 'rolling' | 'moving' | 'field' | 'post' | 'extra' | 'over'
-  lastDice: 0,
+  phase: 'setup',   // 'setup' | 'turn-start' | 'rolling' | 'moving' | 'field' | 'extra' | 'over'
   winner: null
 };
 
@@ -53,6 +52,7 @@ function startGame() {
   Game.winner     = null;
 
   showScreen('game-screen');
+  refreshBoardLinks();
   renderPlayerList(Game.players, Game.currentIdx);
   updatePawns(Game.players);
   beginTurn();
@@ -155,8 +155,6 @@ function performRoll() {
     } else {
       addLog(`${player.emoji} ${player.name} rzucił ${raw}.`);
     }
-
-    Game.lastDice = adjusted;
 
     // Zdolności przed ruchem (kolejność: Łabędź, Osioł, Świerszcz, Żaba)
     handlePreMoveAbility(player, raw, adjusted);
@@ -286,7 +284,7 @@ function handlePostMoveAbility(player, extraMove) {
       const dist = target.position - player.position;
       const fieldWord = dist === 1 ? 'pole' : 'pola';
       showQuestion(
-        `🐺 ${player.name}! ${target.emoji} ${target.name} jest tylko ${dist} ${fieldWord} przed Tobą. Dogonić?`,
+        `🐺 ${escapeHtml(player.name)}! ${target.emoji} ${escapeHtml(target.name)} jest tylko ${dist} ${fieldWord} przed Tobą. Dogonić?`,
         ['Doganiaj!', 'Nie'],
         (choice) => {
           if (choice === 0) {

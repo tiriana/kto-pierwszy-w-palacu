@@ -13,6 +13,13 @@ const FIELD_TYPE_META = {
   spring:   { label: 'Źródło', icon: '💧', css: 'field-spring'  }
 };
 
+// Wstawia dane gracza do szablonu HTML bez interpretowania ich jako znaczniki
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+}
+
 // ── Budowanie planszy ────────────────────────────────────────────────────────
 
 function renderBoard() {
@@ -72,12 +79,39 @@ function renderBoard() {
     boardEl.appendChild(rowEl);
   });
 
-  renderBoardLinks(boardEl);
   setupFieldHoverListeners();
+}
+
+// Rysuje strzałki skrótów i orłów. Plansza jest ukryta podczas wczytywania,
+// więc wywołujemy to dopiero po pokazaniu ekranu gry (i po zmianie rozmiaru).
+function refreshBoardLinks() {
+  const boardEl = document.getElementById('board');
+  if (boardEl) renderBoardLinks(boardEl);
+}
+
+let boardLinkFrame = 0;
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(boardLinkFrame);
+  boardLinkFrame = requestAnimationFrame(refreshBoardLinks);
+});
+
+// Punkt na krawędzi prostokąta w kierunku (towardX, towardY) – linia nie wchodzi
+// w pole, tylko kończy się na jego obwódce.
+function edgePoint(cx, cy, towardX, towardY, halfW, halfH) {
+  const dx = towardX - cx;
+  const dy = towardY - cy;
+  const scale = Math.min(
+    dx === 0 ? Infinity : halfW / Math.abs(dx),
+    dy === 0 ? Infinity : halfH / Math.abs(dy)
+  );
+  return [cx + dx * scale, cy + dy * scale];
 }
 
 function renderBoardLinks(boardEl) {
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const oldSvg = boardEl.querySelector('.board-links');
+  if (oldSvg) oldSvg.remove();
+
   const boardRect = boardEl.getBoundingClientRect();
   const width = boardRect.width;
   const height = boardRect.height;
@@ -105,7 +139,7 @@ function renderBoardLinks(boardEl) {
     marker.appendChild(path);
     defs.appendChild(marker);
   };
-  makeMarker('board-arrow-shortcut', '#333');
+  makeMarker('board-arrow-shortcut', '#a5d6a7');
   makeMarker('board-arrow-eagle', '#ff4444');
   svg.appendChild(defs);
 
@@ -120,20 +154,13 @@ function renderBoardLinks(boardEl) {
     const fromRect = fromEl.getBoundingClientRect();
     const toRect = toEl.getBoundingClientRect();
 
-    let x1 = (fromRect.left - boardRect.left) + fromRect.width / 2;
-    let y1 = (fromRect.top - boardRect.top) + fromRect.height / 2;
-    let x2 = (toRect.left - boardRect.left) + toRect.width / 2;
-    let y2 = (toRect.top - boardRect.top) + toRect.height / 2;
+    const ax = (fromRect.left - boardRect.left) + fromRect.width / 2;
+    const ay = (fromRect.top - boardRect.top) + fromRect.height / 2;
+    const bx = (toRect.left - boardRect.left) + toRect.width / 2;
+    const by = (toRect.top - boardRect.top) + toRect.height / 2;
 
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const len = Math.hypot(dx, dy);
-    if (!len) continue;
-    const inset = 12;
-    x1 += (dx / len) * inset;
-    y1 += (dy / len) * inset;
-    x2 -= (dx / len) * inset;
-    y2 -= (dy / len) * inset;
+    const [x1, y1] = edgePoint(ax, ay, bx, by, fromRect.width / 2, fromRect.height / 2);
+    const [x2, y2] = edgePoint(bx, by, ax, ay, toRect.width / 2, toRect.height / 2);
 
     const line = document.createElementNS(SVG_NS, 'line');
     line.setAttribute('x1', x1);
@@ -312,15 +339,16 @@ function renderPlayerList(players, currentIdx) {
     card.className = 'player-card' + (i === currentIdx ? ' player-card--active' : '');
     card.style.borderColor = p.color;
 
-    let statusIcon = '';
-    if (p.skippingTurn)   statusIcon = ' 🚫';
-    if (p.waitingOnRiver) statusIcon = ' 💧';
-    if (p.fogActive)      statusIcon = ' ☁️';
+    const statusIcon = [
+      p.skippingTurn   ? '🚫' : '',
+      p.waitingOnRiver ? '💧' : '',
+      p.fogActive      ? '☁️' : ''
+    ].filter(Boolean).join(' ');
 
     card.innerHTML = `
       <span class="pc-emoji" style="color:${p.color}">${p.emoji}</span>
       <div class="pc-info">
-        <strong>${p.name}</strong>${statusIcon}
+        <strong>${escapeHtml(p.name)}</strong>${statusIcon ? ' ' + statusIcon : ''}
         <small>Pole: ${p.position} / ${META_FIELD}</small>
       </div>
     `;
@@ -352,7 +380,7 @@ function addLog(msg) {
 function updateCurrentPlayer(player) {
   const nameEl = document.getElementById('current-player-name');
   if (nameEl) {
-    nameEl.innerHTML = `${player.emoji} <strong>${player.name}</strong> – Twoja kolej!`;
+    nameEl.innerHTML = `${player.emoji} <strong>${escapeHtml(player.name)}</strong> – Twoja kolej!`;
   }
 }
 
@@ -364,6 +392,7 @@ function showRollButton(label) {
     btn.textContent = label || 'Rzuć kostką';
     btn.disabled    = false;
     btn.style.display = 'block';
+    btn.focus({ preventScroll: true });
   }
 }
 
@@ -400,6 +429,7 @@ function showModal(message, options, callback) {
   });
 
   modal.classList.remove('hidden');
+  document.getElementById('modal-box').focus();
 }
 
 function hideModal() {
@@ -432,6 +462,7 @@ function showQuestion(message, options, callback) {
   });
 
   questionBox.classList.remove('hidden');
+  questionBox.focus();
 }
 
 function hideQuestion() {
@@ -441,7 +472,7 @@ function hideQuestion() {
 
 // ── Formularz startowy – generowanie pól graczy ──────────────────────────────
 
-function buildSetupForm(count, usedAnimals) {
+function buildSetupForm(count) {
   const form = document.getElementById('players-form');
   if (!form) return;
   form.innerHTML = '';
@@ -492,7 +523,7 @@ function showScreen(id) {
 
 function showWinner(player) {
   showModal(
-    `🏆 <strong>${player.emoji} ${player.name}</strong> wygrywa! Dotarł/a do Srebrnego Pałacu! 🎉`,
+    `🏆 <strong>${player.emoji} ${escapeHtml(player.name)}</strong> wygrywa! Dotarł/a do Srebrnego Pałacu! 🎉`,
     ['Zagraj ponownie'],
     () => location.reload()
   );

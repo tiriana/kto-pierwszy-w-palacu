@@ -101,17 +101,3 @@ function buildBoard() {
 }
 
 const BOARD = buildBoard();
-
-// Zwraca pozycję {displayRow, col} (displayRow: 0=góra)
-function fieldGridPos(fieldId) {
-  if (fieldId < START_FIELD || fieldId > META_FIELD) return null;
-  for (let r = 0; r < BOARD_ROWS.length; r++) {
-    const c = BOARD_ROWS[r].indexOf(fieldId);
-    if (c !== -1) return { displayRow: BOARD_ROWS.length - 1 - r, col: c };
-  }
-  return null;
-}
-
-function fieldsOfType(type) {
-  return BOARD.filter(f => f && f.type === type);
-}
