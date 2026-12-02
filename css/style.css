@@ -573,3 +573,9 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 
 @media (max-width: 800px) { :root { --field-size: 34px; } }
 @media (max-width: 640px) { :root { --field-size: 30px; } }
+
+@media (max-width: 480px) {
+  #setup-screen { padding: 20px; }
+  .setup-player-row { flex-wrap: wrap; }
+  .setup-name, .setup-animal { flex: 1 1 100%; }
+}
