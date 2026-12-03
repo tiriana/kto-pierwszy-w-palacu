@@ -1,9 +1,12 @@
 // config.ts – konfiguracja gry z plików JSON
 import boardData from '../../data/board.json' with { type: 'json' };
 import animalsData from '../../data/animals.json' with { type: 'json' };
+import houseRules from '../../data/house-rules.json' with { type: 'json' };
 import fieldTypes from '../../data/field-types.json' with { type: 'json' };
 const board = boardData;
-const animals = animalsData.animals;
+const printAnimals = animalsData.animals;
+const houseOverrides = houseRules.animals;
+const houseAnimals = printAnimals.map(animal => houseOverrides[animal.id] ? { ...animal, ...houseOverrides[animal.id] } : animal);
 const fieldTypeMap = Object.fromEntries(Object.entries(fieldTypes).filter(([key]) => key !== '$schema'));
 function buildFields(data) {
     const fields = { 0: { id: 0, type: 'normal', target: null } };
@@ -28,8 +31,11 @@ export const CONFIG = {
     river: board.river ?? [],
     fieldTypes: fieldTypeMap,
     fields: buildFields(board),
-    animals
+    animals: printAnimals
 };
+export function setRuleset(rules) {
+    CONFIG.animals = rules === 'house' ? houseAnimals : printAnimals;
+}
 export function getAnimal(id) {
     return CONFIG.animals.find(a => a.id === id) ?? null;
 }

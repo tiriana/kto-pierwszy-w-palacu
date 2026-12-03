@@ -11,6 +11,12 @@ function targetVars(player, target) {
     };
 }
 export const ROLL_BEHAVIORS = {
+    *addSteps(ctx, player, rule, values) {
+        const steps = (values.adjusted ?? 0) + rule.delta;
+        if (rule.log)
+            say(ctx, player, rule.log, { ...values, steps });
+        return steps;
+    },
     *optionalLeap(ctx, player, rule, values) {
         const adjusted = values.adjusted ?? 0;
         const choice = yield* ask(player, rule, values);

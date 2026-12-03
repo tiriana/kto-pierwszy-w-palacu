@@ -1,5 +1,5 @@
 // app.ts – spina silnik z widokiem: tryb konfiguracji i gry, kolejka zdarzeń, bot, symulacje
-import { CONFIG } from '../game/config.js';
+import { CONFIG, setRuleset } from '../game/config.js';
 import { createSession } from './session.js';
 import { getSlotModes, renderSetupSlots, setAllBots, setSlotsChangeListener } from './setup.js';
 import { botStep } from '../game/bot.js';
@@ -11,6 +11,9 @@ import { closeRules, openRules, renderLegend } from './legend.js';
 import { delaysForSpeed, initialSpeed } from './delays.js';
 import { createWatchdog } from './watchdog.js';
 import { validateConfig } from '../game/config-validate.js';
+const rulesParam = new URLSearchParams(location.search).get('rules');
+const initialRules = rulesParam === 'house' ? 'house' : 'print';
+setRuleset(initialRules);
 validateConfig();
 let engine = null;
 let viewPositions = new Map();
@@ -483,6 +486,28 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('rules-btn')?.addEventListener('click', openRules);
     document.getElementById('rules-close')?.addEventListener('click', closeRules);
     document.getElementById('rules-overlay')?.addEventListener('click', closeRules);
+    const rulesSel = document.getElementById('rules-mode');
+    if (rulesSel) {
+        rulesSel.value = initialRules;
+        rulesSel.addEventListener('change', () => {
+            const rules = rulesSel.value === 'house' ? 'house' : 'print';
+            setRuleset(rules);
+            const params = new URLSearchParams(location.search);
+            if (rules === 'house')
+                params.set('rules', 'house');
+            else
+                params.delete('rules');
+            try {
+                const query = params.toString();
+                history.replaceState(null, '', query ? `?${query}` : location.pathname);
+            }
+            catch {
+                // bez historii zostaje sama zmiana w tej sesji
+            }
+            renderLegend();
+            showSetup();
+        });
+    }
     const botStyleSel = document.getElementById('bot-style');
     if (botStyleSel) {
         botStyle = botStyleSel.value === 'random' ? 'random' : 'smart';
