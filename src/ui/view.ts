@@ -41,32 +41,111 @@ function findPawn(playerId: number, position: number): HTMLElement | null {
     .find(p => parseInt(p.dataset.playerId ?? '') === playerId) ?? null;
 }
 
-export function animatePlayerMove(playerId: number, from: number, to: number, duration: number): Promise<void> {
-  if (!duration || from === to) return Promise.resolve();
+export async function animatePlayerMove(
+  playerId: number,
+  from: number,
+  to: number,
+  duration: number,
+  path: number[] = [],
+  jump = false
+): Promise<void> {
+  if (!duration || from === to) return;
 
+  const boardEl = document.getElementById('board');
   const pawn = findPawn(playerId, from);
-  const fromField = document.getElementById(`field-${from}`);
-  const toField = document.getElementById(`field-${to}`);
-  const container = document.getElementById('board-container');
-  if (!pawn || !fromField || !toField || !container) return Promise.resolve();
+  if (!boardEl || !pawn) return;
 
-  const fromRect = fromField.getBoundingClientRect();
-  const toRect = toField.getBoundingClientRect();
-  const dx = (toRect.left - fromRect.left) + (toRect.width - fromRect.width) / 2;
-  const dy = (toRect.top - fromRect.top) + (toRect.height - fromRect.height) / 2;
+  const boardRect = boardEl.getBoundingClientRect();
+  const center = (id: number): [number, number] | null => {
+    const field = document.getElementById(`field-${id}`);
+    if (!field) return null;
+    const rect = field.getBoundingClientRect();
+    return [
+      rect.left - boardRect.left + rect.width / 2,
+      rect.top - boardRect.top + rect.height / 2
+    ];
+  };
 
-  pawn.style.setProperty('--move-duration', `${duration}ms`);
-  pawn.style.setProperty('--move-x', `${dx}px`);
-  pawn.style.setProperty('--move-y', `${dy}px`);
-  pawn.classList.add('moving-smooth');
+  const start = center(from);
+  if (!start) return;
 
-  return new Promise(resolve => setTimeout(() => {
-    pawn.classList.remove('moving-smooth');
-    pawn.style.removeProperty('--move-duration');
-    pawn.style.removeProperty('--move-x');
-    pawn.style.removeProperty('--move-y');
-    resolve();
-  }, duration));
+  const ghost = pawn.cloneNode(true) as HTMLElement;
+  ghost.className = 'pawn pawn-flying';
+  placePawn(ghost, start);
+  boardEl.appendChild(ghost);
+  pawn.style.visibility = 'hidden';
+
+  if (jump) await flyAlongArrow(ghost, from, to, center, duration);
+  else await walkFields(ghost, path.length ? path : [to], center, duration);
+
+  ghost.remove();
+  pawn.style.visibility = '';
+}
+
+function placePawn(ghost: HTMLElement, [x, y]: [number, number]): void {
+  ghost.style.left = `${x}px`;
+  ghost.style.top = `${y}px`;
+}
+
+// Ruch pieszy: pionek przechodzi przez każde pole po kolei, także na zakrętach.
+async function walkFields(
+  ghost: HTMLElement,
+  path: number[],
+  center: (id: number) => [number, number] | null,
+  duration: number
+): Promise<void> {
+  const per = Math.max(35, Math.round(duration / path.length));
+  ghost.style.transition = `left ${per}ms ease-in-out, top ${per}ms ease-in-out`;
+
+  for (const id of path) {
+    const at = center(id);
+    if (!at) break;
+    placePawn(ghost, at);
+    await new Promise(resolve => setTimeout(resolve, per));
+  }
+}
+
+// Skok (skrót, orzeł): pionek jedzie po narysowanej strzałce.
+async function flyAlongArrow(
+  ghost: HTMLElement,
+  from: number,
+  to: number,
+  center: (id: number) => [number, number] | null,
+  duration: number
+): Promise<void> {
+  const arrow = document.querySelector<SVGPathElement>(
+    `.board-links path[data-from="${from}"][data-to="${to}"]`
+  );
+  const target = center(to);
+
+  if (!arrow) {
+    ghost.style.transition = `left ${duration}ms ease-in-out, top ${duration}ms ease-in-out`;
+    if (target) placePawn(ghost, target);
+    await new Promise(resolve => setTimeout(resolve, duration));
+    return;
+  }
+
+  ghost.style.transition = 'none';
+  const length = arrow.getTotalLength();
+  const started = performance.now();
+
+  await new Promise<void>(resolve => {
+    const step = (now: number): void => {
+      const k = Math.min(1, (now - started) / duration);
+      const point = arrow.getPointAtLength(length * k);
+      ghost.style.left = `${point.x}px`;
+      ghost.style.top = `${point.y}px`;
+      if (k < 1) requestAnimationFrame(step);
+      else resolve();
+    };
+    requestAnimationFrame(step);
+  });
+
+  if (target) {
+    ghost.style.transition = 'left 90ms ease-out, top 90ms ease-out';
+    placePawn(ghost, target);
+    await new Promise(resolve => setTimeout(resolve, 90));
+  }
 }
 
 // ── Kostka ───────────────────────────────────────────────────────────────────

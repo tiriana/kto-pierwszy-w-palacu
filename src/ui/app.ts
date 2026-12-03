@@ -154,7 +154,10 @@ function fitBoard(): void {
   const cols = 17;
   const chrome = 14; // padding 6+6 i obramowanie 1+1
   const gap = 2;
-  const availableW = wrapper.clientWidth;
+  // W układzie poziomym kolumna planszy ma szerokość auto, więc bierzemy limit
+  // ekranu minus minimalna szerokość panelu (340) i odstępy (24 + 12).
+  const stacked = window.innerWidth <= 1100 || window.innerWidth < window.innerHeight;
+  const availableW = stacked ? wrapper.clientWidth : window.innerWidth - 376;
   const availableH = wrapper.clientHeight;
   if (!availableW || !availableH) return;
 
@@ -189,6 +192,7 @@ function showSetup(): void {
   showBio(bioAnimalId);
   setInfoView('bio');
   fitBoard();
+  board.refreshBoardLinks();
 }
 
 function startGame(forcedSeed?: number): void {
@@ -276,7 +280,7 @@ async function applyEvent(event: GameEvent): Promise<void> {
       break;
 
     case 'move':
-      await view.animatePlayerMove(event.playerId, positionOf(playerById(event.playerId)), event.to, delays.move);
+      await view.animatePlayerMove(event.playerId, positionOf(playerById(event.playerId)), event.to, delays.move, event.path, event.jump);
       if (gen !== generation) return;
       viewPositions.set(event.playerId, event.to);
       view.renderPawns(engine!.state.players, positionOf);

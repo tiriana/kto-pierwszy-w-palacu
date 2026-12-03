@@ -23,14 +23,8 @@ export function renderBoard(): void {
 
   displayRows.forEach((row, rowIdx) => {
     const srcRowIdx = CONFIG.rows.length - 1 - rowIdx;
-    const isPathRow = srcRowIdx % 2 === 0;
-    const laneIdx = Math.floor(srcRowIdx / 2);
-    const dirClass = !isPathRow
-      ? ''
-      : (laneIdx % 2 === 0 ? ' board-row--dir-right' : ' board-row--dir-left');
-
     const rowEl = document.createElement('div');
-    rowEl.className = `board-row${isPathRow ? ' board-row--path' : ''}${dirClass}`;
+    rowEl.className = `board-row${srcRowIdx % 2 === 0 ? ' board-row--path' : ''}`;
 
     row.forEach(fieldId => {
       const cellEl = document.createElement('div');
@@ -119,6 +113,16 @@ window.addEventListener('resize', () => {
   boardLinkFrame = requestAnimationFrame(refreshBoardLinks);
 });
 
+// Skok w tym samym rzędzie to łuk nad kafelkami; między rzędami zostaje prostą.
+function sameRowArc(fromRect: DOMRect, toRect: DOMRect, boardRect: DOMRect, size: number): string {
+  const ax = fromRect.left - boardRect.left + fromRect.width / 2;
+  const bx = toRect.left - boardRect.left + toRect.width / 2;
+  const at = fromRect.top - boardRect.top;
+  const y = at > size ? at : at + fromRect.height;
+  const corridor = at > size ? at - size * 0.55 : at + fromRect.height + size * 0.55;
+  return `M ${ax} ${y} C ${ax} ${corridor} ${bx} ${corridor} ${bx} ${y}`;
+}
+
 function edgePoint(cx: number, cy: number, towardX: number, towardY: number, halfW: number, halfH: number): [number, number] {
   const dx = towardX - cx;
   const dy = towardY - cy;
@@ -174,22 +178,30 @@ function renderBoardLinks(boardEl: HTMLElement): void {
     const fromRect = fromEl.getBoundingClientRect();
     const toRect = toEl.getBoundingClientRect();
 
-    const ax = (fromRect.left - boardRect.left) + fromRect.width / 2;
-    const ay = (fromRect.top - boardRect.top) + fromRect.height / 2;
-    const bx = (toRect.left - boardRect.left) + toRect.width / 2;
-    const by = (toRect.top - boardRect.top) + toRect.height / 2;
+    const sameRow = Math.abs(fromRect.top - toRect.top) < 1;
+    const shape = document.createElementNS(SVG_NS, sameRow ? 'path' : 'line');
 
-    const [x1, y1] = edgePoint(ax, ay, bx, by, fromRect.width / 2, fromRect.height / 2);
-    const [x2, y2] = edgePoint(bx, by, ax, ay, toRect.width / 2, toRect.height / 2);
+    if (sameRow) {
+      shape.setAttribute('d', sameRowArc(fromRect, toRect, boardRect, fromRect.height));
+      shape.setAttribute('fill', 'none');
+    } else {
+      const ax = fromRect.left - boardRect.left + fromRect.width / 2;
+      const ay = fromRect.top - boardRect.top + fromRect.height / 2;
+      const bx = toRect.left - boardRect.left + toRect.width / 2;
+      const by = toRect.top - boardRect.top + toRect.height / 2;
+      const [x1, y1] = edgePoint(ax, ay, bx, by, fromRect.width / 2, fromRect.height / 2);
+      const [x2, y2] = edgePoint(bx, by, ax, ay, toRect.width / 2, toRect.height / 2);
+      shape.setAttribute('x1', String(x1));
+      shape.setAttribute('y1', String(y1));
+      shape.setAttribute('x2', String(x2));
+      shape.setAttribute('y2', String(y2));
+    }
 
-    const line = document.createElementNS(SVG_NS, 'line');
-    line.setAttribute('x1', String(x1));
-    line.setAttribute('y1', String(y1));
-    line.setAttribute('x2', String(x2));
-    line.setAttribute('y2', String(y2));
-    line.setAttribute('class', `board-link board-link--${field.type}`);
-    line.setAttribute('marker-end', `url(#board-arrow-${field.type})`);
-    svg.appendChild(line);
+    shape.dataset.from = String(field.id);
+    shape.dataset.to = String(field.target);
+    shape.setAttribute('class', `board-link board-link--${field.type}`);
+    shape.setAttribute('marker-end', `url(#board-arrow-${field.type})`);
+    svg.appendChild(shape);
   }
 
   boardEl.appendChild(svg);

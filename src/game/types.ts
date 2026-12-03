@@ -134,7 +134,7 @@ export type Question = Extract<TurnRequest, { kind: 'answer' }>;
 export type GameEvent =
   | CoreEvent
   | { type: 'roll'; value: number; playerId: number }
-  | { type: 'move'; playerId: number; from: number; to: number };
+  | { type: 'move'; playerId: number; from: number; to: number; path: number[]; jump: boolean };
 
 export interface PlayerLike extends RunnerPlayer {
   emoji: string;
@@ -164,7 +164,7 @@ export interface GameContext {
   emit(event: GameEvent): void;
   log(text: string): void;
   roll(player: PlayerLike): number;
-  move(player: PlayerLike, to: number): boolean;
+  move(player: PlayerLike, to: number, jump?: boolean): boolean;
   field: Field | null;
   extra: boolean;
   lastRoll: number;

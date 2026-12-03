@@ -44,10 +44,15 @@ export function createGame({ players, seed }: { players: PlayerConfig[]; seed: n
       return value;
     },
 
-    move(player: PlayerLike, to: number): boolean {
+    move(player: PlayerLike, to: number, jump = false): boolean {
       const from = player.position;
       player.position = Math.max(CONFIG.start, Math.min(CONFIG.meta, to));
-      emit({ type: 'move', playerId: player.id, from, to: player.position });
+      const path: number[] = [];
+      if (!jump) {
+        const step = player.position >= from ? 1 : -1;
+        for (let id = from + step; id !== player.position + step; id += step) path.push(id);
+      }
+      emit({ type: 'move', playerId: player.id, from, to: player.position, path, jump });
       if (player.position < CONFIG.meta) return true;
       log(`🏆 ${player.emoji} ${player.name} dotarł/a do METY!`);
       runner.finish(player);

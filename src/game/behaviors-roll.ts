@@ -95,7 +95,7 @@ export const ROLL_BEHAVIORS = {
 
     markUsed(player, rule);
     say(ctx, player, rule.acceptLog, targetVars(player, target));
-    ctx.move(player, target.position);
+    ctx.move(player, target.position, true);
     return undefined;
   },
 

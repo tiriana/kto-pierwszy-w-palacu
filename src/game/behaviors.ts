@@ -40,7 +40,7 @@ const FIELD_BEHAVIORS = {
     const target = ctx.field?.target;
     if (target === null || target === undefined) return true;
     say(ctx, player, rule.log, { target });
-    ctx.move(player, target);
+    ctx.move(player, target, true);
     return true;
   },
 
@@ -136,7 +136,7 @@ const FIELD_BEHAVIORS = {
 
     if (choice === 0 && target !== null) {
       say(ctx, player, rule.acceptLog, extra);
-      ctx.move(player, target);
+      ctx.move(player, target, true);
     } else {
       say(ctx, player, rule.declineLog, extra);
     }
