@@ -30,30 +30,87 @@ function findPawn(playerId, position) {
     return Array.from(pawnsEl.querySelectorAll('.pawn'))
         .find(p => parseInt(p.dataset.playerId ?? '') === playerId) ?? null;
 }
-export function animatePlayerMove(playerId, from, to, duration) {
+export async function animatePlayerMove(playerId, from, to, duration, path = [], jump = false) {
     if (!duration || from === to)
-        return Promise.resolve();
+        return;
+    const boardEl = document.getElementById('board');
     const pawn = findPawn(playerId, from);
-    const fromField = document.getElementById(`field-${from}`);
-    const toField = document.getElementById(`field-${to}`);
-    const container = document.getElementById('board-container');
-    if (!pawn || !fromField || !toField || !container)
-        return Promise.resolve();
-    const fromRect = fromField.getBoundingClientRect();
-    const toRect = toField.getBoundingClientRect();
-    const dx = (toRect.left - fromRect.left) + (toRect.width - fromRect.width) / 2;
-    const dy = (toRect.top - fromRect.top) + (toRect.height - fromRect.height) / 2;
-    pawn.style.setProperty('--move-duration', `${duration}ms`);
-    pawn.style.setProperty('--move-x', `${dx}px`);
-    pawn.style.setProperty('--move-y', `${dy}px`);
-    pawn.classList.add('moving-smooth');
-    return new Promise(resolve => setTimeout(() => {
-        pawn.classList.remove('moving-smooth');
-        pawn.style.removeProperty('--move-duration');
-        pawn.style.removeProperty('--move-x');
-        pawn.style.removeProperty('--move-y');
-        resolve();
-    }, duration));
+    if (!boardEl || !pawn)
+        return;
+    const boardRect = boardEl.getBoundingClientRect();
+    const center = (id) => {
+        const field = document.getElementById(`field-${id}`);
+        if (!field)
+            return null;
+        const rect = field.getBoundingClientRect();
+        return [
+            rect.left - boardRect.left + rect.width / 2,
+            rect.top - boardRect.top + rect.height / 2
+        ];
+    };
+    const start = center(from);
+    if (!start)
+        return;
+    const ghost = pawn.cloneNode(true);
+    ghost.className = 'pawn pawn-flying';
+    placePawn(ghost, start);
+    boardEl.appendChild(ghost);
+    pawn.style.visibility = 'hidden';
+    if (jump)
+        await flyAlongArrow(ghost, from, to, center, duration);
+    else
+        await walkFields(ghost, path.length ? path : [to], center, duration);
+    ghost.remove();
+    pawn.style.visibility = '';
+}
+function placePawn(ghost, [x, y]) {
+    ghost.style.left = `${x}px`;
+    ghost.style.top = `${y}px`;
+}
+// Ruch pieszy: pionek przechodzi przez każde pole po kolei, także na zakrętach.
+async function walkFields(ghost, path, center, duration) {
+    const per = Math.max(35, Math.round(duration / path.length));
+    ghost.style.transition = `left ${per}ms ease-in-out, top ${per}ms ease-in-out`;
+    for (const id of path) {
+        const at = center(id);
+        if (!at)
+            break;
+        placePawn(ghost, at);
+        await new Promise(resolve => setTimeout(resolve, per));
+    }
+}
+// Skok (skrót, orzeł): pionek jedzie po narysowanej strzałce.
+async function flyAlongArrow(ghost, from, to, center, duration) {
+    const arrow = document.querySelector(`.board-links path[data-from="${from}"][data-to="${to}"]`);
+    const target = center(to);
+    if (!arrow) {
+        ghost.style.transition = `left ${duration}ms ease-in-out, top ${duration}ms ease-in-out`;
+        if (target)
+            placePawn(ghost, target);
+        await new Promise(resolve => setTimeout(resolve, duration));
+        return;
+    }
+    ghost.style.transition = 'none';
+    const length = arrow.getTotalLength();
+    const started = performance.now();
+    await new Promise(resolve => {
+        const step = (now) => {
+            const k = Math.min(1, (now - started) / duration);
+            const point = arrow.getPointAtLength(length * k);
+            ghost.style.left = `${point.x}px`;
+            ghost.style.top = `${point.y}px`;
+            if (k < 1)
+                requestAnimationFrame(step);
+            else
+                resolve();
+        };
+        requestAnimationFrame(step);
+    });
+    if (target) {
+        ghost.style.transition = 'left 90ms ease-out, top 90ms ease-out';
+        placePawn(ghost, target);
+        await new Promise(resolve => setTimeout(resolve, 90));
+    }
 }
 // ── Kostka ───────────────────────────────────────────────────────────────────
 export function animateDice(value, duration = 800) {

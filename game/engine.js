@@ -37,10 +37,16 @@ export function createGame({ players, seed }) {
             emit({ type: 'roll', value, playerId: player.id });
             return value;
         },
-        move(player, to) {
+        move(player, to, jump = false) {
             const from = player.position;
             player.position = Math.max(CONFIG.start, Math.min(CONFIG.meta, to));
-            emit({ type: 'move', playerId: player.id, from, to: player.position });
+            const path = [];
+            if (!jump) {
+                const step = player.position >= from ? 1 : -1;
+                for (let id = from + step; id !== player.position + step; id += step)
+                    path.push(id);
+            }
+            emit({ type: 'move', playerId: player.id, from, to: player.position, path, jump });
             if (player.position < CONFIG.meta)
                 return true;
             log(`🏆 ${player.emoji} ${player.name} dotarł/a do METY!`);

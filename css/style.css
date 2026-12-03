@@ -26,8 +26,6 @@
   --river-edge:   #2D2D2A;
   --river-fill:   #7884AD;
   --field-size:   50px;
-  --direction-arrow-size: .58rem;
-  --direction-arrow-opacity: 0.75;
   --radius:       10px;
   --shadow:       0 3px 12px rgba(45,45,42,.18);
 }
@@ -54,7 +52,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 
 .main-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: auto minmax(340px, 1fr);
   gap: 12px;
   height: 100%;
   min-height: 0;
@@ -89,10 +87,36 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 }
 
 .sidebar {
+  container-type: inline-size;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.side-grid {
   display: grid;
   grid-template-rows: auto 132px 320px minmax(0, 1fr) 84px;
   gap: 8px;
+  height: 100%;
   min-height: 0;
+}
+
+/* Szeroki panel: karty w dwóch kolumnach zamiast rozciągania na całą szerokość */
+@container (min-width: 720px) {
+  .side-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 132px minmax(0, 1fr) 84px;
+    grid-template-areas:
+      'header header'
+      'action action'
+      'players info'
+      'sim     sim';
+  }
+  .side-header { grid-area: header; }
+  #action-card { grid-area: action; }
+  #players-card { grid-area: players; }
+  #info-card { grid-area: info; }
+  #sim-card { grid-area: sim; }
 }
 
 .card {
@@ -503,13 +527,11 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   flex: none;
 }
 
-@keyframes moveSmooth {
-  from { transform: translate(0, 0); }
-  to   { transform: translate(var(--move-x), var(--move-y)); }
-}
-.moving-smooth {
-  z-index: 20;
-  animation: moveSmooth var(--move-duration) ease-in-out forwards;
+.pawn-flying {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 40;
+  pointer-events: none;
 }
 
 /* ── Legenda (plakietki w oknie zasad) ──────────────────────────────────── */
@@ -624,14 +646,26 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 ::-webkit-scrollbar-thumb { background: rgba(45,45,42,.25); border-radius: 3px; }
 
 /* ── Responsywność ───────────────────────────────────────────────────────── */
+
 @media (max-width: 1100px) {
   body { overflow: auto; }
   .app-shell { height: auto; min-height: 100dvh; }
   .main-workspace { grid-template-columns: 1fr; height: auto; }
   .side-header { margin-top: 4px; }
+  .side-grid { grid-template-rows: auto 132px 320px 260px 84px; height: auto; }
   .board-wrapper { overflow: auto; min-height: 55vh; justify-content: flex-start; align-items: flex-start; }
-  .sidebar { grid-template-rows: auto 132px 320px 260px 84px; }
 }
+
+/* Pionowy ekran: plansza na górze, panel pod nią w dwóch kolumnach */
+@media (max-aspect-ratio: 1/1) and (min-width: 701px) {
+  body { overflow: auto; }
+  .app-shell { height: auto; min-height: 100dvh; }
+  .main-workspace { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; }
+  .board-wrapper { height: 54dvh; }
+  .sidebar { overflow: visible; }
+  .side-grid { height: auto; }
+}
+
 
 @media (max-width: 640px) {
   .app-shell { padding: 6px; }

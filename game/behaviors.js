@@ -28,7 +28,7 @@ const FIELD_BEHAVIORS = {
         if (target === null || target === undefined)
             return true;
         say(ctx, player, rule.log, { target });
-        ctx.move(player, target);
+        ctx.move(player, target, true);
         return true;
     },
     *rollBack(ctx, player, rule) {
@@ -84,7 +84,7 @@ const FIELD_BEHAVIORS = {
         const choice = yield* ask(player, rule, extra);
         if (choice === 0 && target !== null) {
             say(ctx, player, rule.acceptLog, extra);
-            ctx.move(player, target);
+            ctx.move(player, target, true);
         }
         else {
             say(ctx, player, rule.declineLog, extra);
