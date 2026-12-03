@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 
-import { delaysForSpeed, initialSpeed } from '../js/delays.ts';
+import { delaysForSpeed, initialSpeed } from '../src/ui/delays.ts';
 
 test('prędkości 1×, 4×, 8× i 16× skalują opóźnienia', () => {
   assert.deepEqual(delaysForSpeed(1), { roll: 800, move: 500, turn: 400 });

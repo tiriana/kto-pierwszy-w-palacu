@@ -1,16 +1,16 @@
 // app.ts – spina silnik z widokiem: kolejka zdarzeń, opóźnienia, bot, symulacje
 
-import { CONFIG } from './config.ts';
+import { CONFIG } from '../game/config.ts';
 import { createSession } from './session.ts';
 import { buildSetupForm } from './setup.ts';
-import { botStep } from './bot.ts';
+import { botStep } from '../game/bot.ts';
 import * as view from './view.ts';
 import * as dialogs from './dialogs.ts';
 import * as board from './board-view.ts';
 import { delaysForSpeed, initialSpeed, type Delays } from './delays.ts';
 import { createWatchdog } from './watchdog.ts';
-import { validateConfig } from './config-validate.ts';
-import type { Game, GameEvent, PlayerLike } from './types.ts';
+import { validateConfig } from '../game/config-validate.ts';
+import type { Game, GameEvent, PlayerLike } from '../game/types.ts';
 
 validateConfig();
 

@@ -1,7 +1,7 @@
 // behaviors-roll.ts – zachowania rzutów i ruchów
 
 import { say, ask, markUsed, fieldWord } from './rule-helpers.ts';
-import type { GameContext, PlayerLike, RuleValues, TurnYield } from './types.ts';
+import type { GameContext, PlayerLike, RuleValues, TurnRequest } from './types.ts';
 
 export const ROLL_BEHAVIORS = {
   *optionalLeap(
@@ -9,7 +9,7 @@ export const ROLL_BEHAVIORS = {
     player: PlayerLike,
     rule: { distance: number; ask: string; options: string[]; acceptLog: string; used?: boolean },
     values: RuleValues
-  ): Generator<TurnYield, number, number> {
+  ): Generator<TurnRequest, number, number> {
     const adjusted = values.adjusted ?? 0;
     const choice = yield* ask(player, rule, values);
     if (choice !== 0) return adjusted;
@@ -24,7 +24,7 @@ export const ROLL_BEHAVIORS = {
     player: PlayerLike,
     rule: { log: string; used?: boolean },
     values: RuleValues
-  ): Generator<TurnYield, number, number> {
+  ): Generator<TurnRequest, number, number> {
     const bonus = ctx.roll(player);
     const total = (values.raw ?? 0) + bonus;
     markUsed(player, rule);
@@ -36,7 +36,7 @@ export const ROLL_BEHAVIORS = {
     ctx: GameContext,
     player: PlayerLike,
     rule: { ask: string; options: string[]; values: number[]; acceptLog: string; used?: boolean }
-  ): Generator<TurnYield, number, number> {
+  ): Generator<TurnRequest, number, number> {
     const choice = yield* ask(player, rule);
     const steps = rule.values[choice] ?? 1;
     markUsed(player, rule);
@@ -49,7 +49,7 @@ export const ROLL_BEHAVIORS = {
     player: PlayerLike,
     rule: { ask: string; options: string[] },
     values: RuleValues
-  ): Generator<TurnYield, number, number> {
+  ): Generator<TurnRequest, number, number> {
     const choice = yield* ask(player, rule, values);
     return choice === 0 ? (values.minVal ?? 1) : (values.adjusted ?? 0);
   },
@@ -58,7 +58,7 @@ export const ROLL_BEHAVIORS = {
     ctx: GameContext,
     player: PlayerLike,
     rule: { within: number; ask: string; options: string[]; acceptLog: string; used?: boolean }
-  ): Generator<TurnYield, undefined, number> {
+  ): Generator<TurnRequest, undefined, number> {
     const ahead = ctx.state.players.filter(p =>
       p.id !== player.id && !p.resigned &&
       p.position > player.position && p.position - player.position <= rule.within
@@ -88,7 +88,7 @@ export const ROLL_BEHAVIORS = {
     ctx: GameContext,
     player: PlayerLike,
     rule: { ask: string; options: string[]; acceptLog: string; extraLog: string; used?: boolean }
-  ): Generator<TurnYield, { extraRoll: boolean } | undefined, number> {
+  ): Generator<TurnRequest, { extraRoll: boolean } | undefined, number> {
     const choice = yield* ask(player, rule);
     if (choice !== 0) return undefined;
 

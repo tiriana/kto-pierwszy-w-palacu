@@ -1,14 +1,14 @@
-#!/usr/bin/env node
-// serve.ts – dev server: kompiluje TS, serwuje dist/js i pliki statyczne,
-// przeładowuje stronę po zmianie plików
+// serve.ts – dev server: kompiluje TS do dist/, serwuje src + zasoby, przeładowuje stronę
 
 import { createServer, type ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { watch } from 'node:fs';
 import { execSync, spawn } from 'node:child_process';
-import { extname, join, normalize } from 'node:path';
+import { dirname, extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('.', import.meta.url).pathname;
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = join(ROOT, 'dist');
 const PORT = Number(process.env.PORT) || 8080;
 const TSC = join(ROOT, 'node_modules', '.bin', process.platform === 'win32' ? 'tsc.cmd' : 'tsc');
 const TYPES: Record<string, string> = {
@@ -43,7 +43,7 @@ function onChange(event: string, file: string | null): void {
   }, 100);
 }
 
-watchPath(join(ROOT, 'dist', 'js'));
+watchPath(DIST);
 watchPath(join(ROOT, 'css'));
 watchPath(join(ROOT, 'data'));
 watchPath(join(ROOT, 'index.html'));
@@ -54,6 +54,12 @@ function watchPath(target: string): void {
   } catch {
     // katalog może nie istnieć – serwer i tak działa
   }
+}
+
+function resolveFile(pathname: string): string {
+  if (pathname === '/') return join(ROOT, 'index.html');
+  if (/^\/(core|game|ui)\//.test(pathname)) return normalize(join(DIST, pathname));
+  return normalize(join(ROOT, pathname));
 }
 
 createServer(async (req, res) => {
@@ -71,8 +77,7 @@ createServer(async (req, res) => {
     return;
   }
 
-  const relative = pathname.startsWith('/js/') ? join('dist', pathname) : (pathname === '/' ? 'index.html' : pathname);
-  const file = normalize(join(ROOT, relative));
+  const file = resolveFile(pathname);
 
   if (!file.startsWith(ROOT)) {
     res.writeHead(403).end();

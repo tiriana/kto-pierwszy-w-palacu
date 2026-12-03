@@ -3,11 +3,9 @@
 import { CONFIG } from './config.ts';
 import { applyField } from './effects.ts';
 import { runRules } from './behaviors.ts';
-import type { GameContext, PlayerLike, RuleValues, TurnYield } from './types.ts';
+import type { GameContext, PlayerLike, RuleValues, TurnRequest } from './types.ts';
 
-export function* playTurn(ctx: GameContext, player: PlayerLike): Generator<TurnYield, void, number> {
-  ctx.state.turn++;
-  ctx.emit({ type: 'turn', playerId: player.id });
+export function* playTurn(ctx: GameContext, player: PlayerLike): Generator<TurnRequest, void, number> {
   player.resetTurnFlags();
 
   if (player.skippingTurn) {
@@ -19,7 +17,7 @@ export function* playTurn(ctx: GameContext, player: PlayerLike): Generator<TurnY
   if (player.waitingOnRiver) {
     player.waitingOnRiver = false;
     ctx.log(`💧 ${player.name} rusza dalej po postoju na rzece.`);
-    yield { kind: 'continue', label: 'Kontynuuj ▶' };
+    yield { kind: 'wait', label: 'Kontynuuj ▶' };
     return;
   }
 
@@ -32,15 +30,16 @@ export function* playTurn(ctx: GameContext, player: PlayerLike): Generator<TurnY
   yield* rollLoop(ctx, player, false);
 }
 
-function* rollLoop(ctx: GameContext, player: PlayerLike, extra: boolean): Generator<TurnYield, void, number> {
+function* rollLoop(ctx: GameContext, player: PlayerLike, extra: boolean): Generator<TurnRequest, void, number> {
   let next = extra;
   do {
-    const raw = yield { kind: 'roll', label: next ? '🎲 Dodatkowy ruch' : '🎲 Rzuć kostką' };
+    void (yield { kind: 'wait', label: next ? '🎲 Dodatkowy ruch' : '🎲 Rzuć kostką' });
+    const raw = ctx.roll(player);
     next = yield* resolveRoll(ctx, player, raw);
   } while (next && !ctx.state.over);
 }
 
-function* resolveRoll(ctx: GameContext, player: PlayerLike, raw: number): Generator<TurnYield, boolean, number> {
+function* resolveRoll(ctx: GameContext, player: PlayerLike, raw: number): Generator<TurnRequest, boolean, number> {
   let adjusted = raw;
 
   if (player.fogActive) {

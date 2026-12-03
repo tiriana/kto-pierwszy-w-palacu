@@ -1,6 +1,6 @@
 // watchdog.ts – bot, który nie podejmie decyzji, opuszcza stół
 
-import type { Game, PlayerLike } from './types.ts';
+import type { Game, PlayerLike } from '../game/types.ts';
 
 interface WatchdogOptions {
   getEngine: () => Game | null;

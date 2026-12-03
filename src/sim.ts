@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // sim.ts – partie headless: silnik + bot, bez DOM i bez opóźnień
 
-import { createGame } from './js/engine.ts';
-import { botStep } from './js/bot.ts';
-import { CONFIG } from './js/config.ts';
-import { validateConfig } from './js/config-validate.ts';
-import type { AnimalConfig, Game } from './js/types.ts';
+import { createGame } from './game/engine.ts';
+import { botStep } from './game/bot.ts';
+import { CONFIG } from './game/config.ts';
+import { validateConfig } from './game/config-validate.ts';
+import type { AnimalConfig, Game } from './game/types.ts';
 
 interface Args {
   games: number;

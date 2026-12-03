@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
-import type { PlayerLike } from '../js/types.ts';
+import type { PlayerLike } from '../src/game/types.ts';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const dom = new JSDOM(html, { url: 'http://localhost/' });
@@ -10,8 +10,8 @@ const dom = new JSDOM(html, { url: 'http://localhost/' });
 (globalThis as Record<string, unknown>).window = dom.window;
 (globalThis as Record<string, unknown>).document = dom.window.document;
 
-const view = await import('../js/view.ts');
-const dialogs = await import('../js/dialogs.ts');
+const view = await import('../src/ui/view.ts');
+const dialogs = await import('../src/ui/dialogs.ts');
 
 const player = {
   id: 0,

@@ -1,6 +1,6 @@
 // dialogs.ts – pytania, modal i ekran zwycięzcy
 
-import type { PlayerLike } from './types.ts';
+import type { PlayerLike } from '../game/types.ts';
 
 export function showQuestion(message: string, options: string[], onChoose: (index: number) => void): void {
   const questionBox = document.getElementById('question-box');

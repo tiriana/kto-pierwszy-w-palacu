@@ -71,32 +71,38 @@ Raport podaje liczbę ukończonych partii, średnią liczbę tur i decyzji oraz 
 ```
 index.html
 data/
-  board.json          – układ planszy i instancje pól
-  field-types.json    – typy pól: wygląd i reguły domyślne
-  animals.json        – postacie: dane i reguły zachowań
-sim.ts                – partie headless (silnik + bot) i raport
-serve.ts              – dev server: tsc, serwowanie, live reload
+  board.json             – układ planszy i instancje pól
+  field-types.json       – typy pól: wygląd i reguły domyślne
+  animals.json           – postacie: dane i reguły zachowań
+  schema/                – schematy JSON (podpowiedzi w edytorze, walidacja enumów)
 css/
-  style.css           – wygląd (bajkowy motyw, siatka planszy, pionki, modal, log)
-js/
-  types.ts            – typy domenowe (konfiguracja, zdarzenia, stan gry)
-  config.ts           – ładuje JSON-y i buduje planszę
-  config-validate.ts  – walidacja konfiguracji przy starcie
-  behaviors.ts        – rejestr zachowań pól i tur
-  behaviors-roll.ts   – zachowania rzutów i ruchów
-  rule-helpers.ts     – formatowanie tekstów i pytania
-  player.ts           – klasa Player (pozycja, flagi tury)
-  random.ts           – generator z ziarnem (mulberry32)
-  engine.ts           – stan gry, maszyna tur, zdarzenia i decyzje
-  turn.ts             – przebieg tury i rzutu
-  effects.ts          – wybór reguł pola
-  bot.ts              – bot: rzut albo losowa odpowiedź (bez logiki zwierząt)
-  board-view.ts       – rysowanie planszy i strzałek
-  view.ts             – pionki, kostka, panel graczy, dziennik
-  dialogs.ts          – pytania, modal i ekran zwycięzcy
-  setup.ts            – formularz startowy
-  session.ts          – składa grę z formularza (gracze, ziarno)
-  delays.ts           – opóźnienia animacji (prędkość, tryb natychmiastowy)
-  watchdog.ts         – bot, który nie podejmie decyzji, opuszcza stół
-  app.ts              – spina silnik z widokiem: kolejka zdarzeń, bot
+  style.css              – wygląd (bajkowy motyw, siatka planszy, pionki, modal, log)
+src/
+  core/                  – rdzeń gier turowych, zero wiedzy o tej grze
+    types.ts             – kontrakt: gracz, decyzja, zdarzenia, stan
+    runner.ts            – kolejność tur, oczekiwanie na decyzję, rezygnacje
+  game/                  – reguły tej gry
+    types.ts             – plansza, reguły, gracz, zdarzenia
+    config.ts            – ładuje JSON-y i buduje planszę
+    config-validate.ts   – walidacja konfiguracji przy starcie
+    behaviors.ts         – rejestr zachowań pól i tur
+    behaviors-roll.ts    – zachowania rzutów i ruchów
+    rule-helpers.ts      – formatowanie tekstów i pytania
+    player.ts            – klasa Player (pozycja, flagi tury)
+    random.ts            – generator z ziarnem (mulberry32)
+    engine.ts            – składa reguły na rdzeniu; rzut, ruch, zwycięstwo
+    turn.ts              – przebieg tury i rzutu
+    effects.ts           – wybór reguł pola
+    bot.ts               – bot: rzut albo losowa odpowiedź (bez logiki zwierząt)
+  ui/                    – warstwa przeglądarki
+    board-view.ts        – rysowanie planszy i strzałek
+    view.ts              – pionki, kostka, panel graczy, dziennik
+    dialogs.ts           – pytania, modal i ekran zwycięzcy
+    setup.ts             – formularz startowy
+    session.ts           – składa grę z formularza (gracze, ziarno)
+    delays.ts            – opóźnienia animacji (prędkość, tryb natychmiastowy)
+    watchdog.ts          – bot, który nie podejmie decyzji, opuszcza stół
+    app.ts               – spina silnik z widokiem: kolejka zdarzeń, bot, symulacje
+  sim.ts                 – partie headless (silnik + bot) i raport
+  serve.ts               – dev server: tsc, serwowanie, live reload
 ```

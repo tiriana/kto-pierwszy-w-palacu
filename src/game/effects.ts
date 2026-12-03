@@ -2,9 +2,9 @@
 
 import { CONFIG } from './config.ts';
 import { runRules, defaultField } from './behaviors.ts';
-import type { GameContext, PlayerLike, TurnYield } from './types.ts';
+import type { GameContext, PlayerLike, TurnRequest } from './types.ts';
 
-export function* applyField(ctx: GameContext, player: PlayerLike): Generator<TurnYield, boolean, number> {
+export function* applyField(ctx: GameContext, player: PlayerLike): Generator<TurnRequest, boolean, number> {
   const field = CONFIG.fields[player.position];
   if (!field || field.type === 'normal' || field.type === 'start' || field.type === 'meta') return false;
 

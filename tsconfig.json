@@ -3,7 +3,10 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2022", "DOM"],
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
     "strict": true,
     "noUncheckedIndexedAccess": false,
     "resolveJsonModule": true,
@@ -11,11 +14,18 @@
     "rewriteRelativeImportExtensions": true,
     "verbatimModuleSyntax": true,
     "outDir": "dist",
-    "rootDir": ".",
+    "rootDir": "src",
     "noEmitOnError": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["js/**/*.ts"],
-  "exclude": ["dist", "node_modules"]
+  "include": [
+    "src/core/**/*.ts",
+    "src/game/**/*.ts",
+    "src/ui/**/*.ts"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules"
+  ]
 }

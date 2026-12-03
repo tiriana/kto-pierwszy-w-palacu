@@ -5,12 +5,12 @@
   "type": "module",
   "description": "Lokalna gra planszowa dla 2–7 graczy w czystym HTML/CSS/TS",
   "scripts": {
-    "dev": "node serve.ts",
-    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "dev": "node src/serve.ts",
+    "build": "node scripts/copy-assets.mjs && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.test.json",
     "test": "node --test test/*.test.ts",
-    "sim": "node sim.ts",
-    "serve": "node serve.ts"
+    "sim": "node src/sim.ts",
+    "serve": "node src/serve.ts"
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0",

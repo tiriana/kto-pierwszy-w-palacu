@@ -1,6 +1,6 @@
 // board-view.ts – rysowanie planszy i strzałek skrótów/orłów
 
-import { CONFIG } from './config.ts';
+import { CONFIG } from '../game/config.ts';
 
 export function renderBoard(): void {
   const boardEl = document.getElementById('board');

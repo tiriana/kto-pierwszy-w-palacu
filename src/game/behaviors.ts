@@ -3,36 +3,36 @@
 import { CONFIG } from './config.ts';
 import { say, ask } from './rule-helpers.ts';
 import { ROLL_BEHAVIORS } from './behaviors-roll.ts';
-import type { BehaviorFn, BehaviorName, GameContext, PlayerLike, Rule, RuleValues, TurnYield, When } from './types.ts';
+import type { BehaviorFn, BehaviorName, GameContext, PlayerLike, Rule, RuleValues, TurnRequest, When } from './types.ts';
 
 interface LogRule { log: string; used?: boolean }
 
 const FIELD_BEHAVIORS = {
-  *waitOnRiver(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnYield, boolean, number> {
+  *waitOnRiver(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnRequest, boolean, number> {
     say(ctx, player, rule.log);
     player.waitingOnRiver = true;
     return true;
   },
 
-  *skipTurn(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnYield, boolean, number> {
+  *skipTurn(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnRequest, boolean, number> {
     say(ctx, player, rule.log);
     player.skippingTurn = true;
     return true;
   },
 
-  *fogNext(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnYield, boolean, number> {
+  *fogNext(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnRequest, boolean, number> {
     say(ctx, player, rule.log);
     player.fogActive = true;
     return true;
   },
 
-  *extraMove(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnYield, boolean, number> {
+  *extraMove(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnRequest, boolean, number> {
     say(ctx, player, rule.log);
     ctx.extra = true;
     return true;
   },
 
-  *ignoreField(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnYield, boolean, number> {
+  *ignoreField(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnRequest, boolean, number> {
     say(ctx, player, rule.log);
     return true;
   },
@@ -41,7 +41,7 @@ const FIELD_BEHAVIORS = {
     ctx: GameContext,
     player: PlayerLike,
     rule: LogRule
-  ): Generator<TurnYield, boolean, number> {
+  ): Generator<TurnRequest, boolean, number> {
     const target = ctx.field?.target;
     if (target === null || target === undefined) return true;
     say(ctx, player, rule.log, { target });
@@ -49,7 +49,7 @@ const FIELD_BEHAVIORS = {
     return true;
   },
 
-  *rollBack(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnYield, boolean, number> {
+  *rollBack(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnRequest, boolean, number> {
     const roll = ctx.roll(player);
     say(ctx, player, rule.log, { roll });
     ctx.move(player, Math.max(CONFIG.start, player.position - roll));
@@ -67,7 +67,7 @@ const FIELD_BEHAVIORS = {
       onPass?: { use?: BehaviorName; default?: boolean; ignore?: boolean; log?: string };
       onFail?: { use?: BehaviorName; default?: boolean; ignore?: boolean; log?: string };
     }
-  ): Generator<TurnYield, unknown, number> {
+  ): Generator<TurnRequest, unknown, number> {
     const roll = ctx.roll(player);
     say(ctx, player, rule.rollLog, { roll });
 
@@ -92,7 +92,7 @@ const FIELD_BEHAVIORS = {
       onFail?: { use?: BehaviorName; default?: boolean; ignore?: boolean; log?: string };
       onDecline?: { use?: BehaviorName; default?: boolean; ignore?: boolean; log?: string };
     }
-  ): Generator<TurnYield, unknown, number> {
+  ): Generator<TurnRequest, unknown, number> {
     const choice = yield* ask(player, rule);
     if (choice !== 0) return yield* runStep(ctx, player, rule.onDecline ?? { default: true });
 
@@ -110,7 +110,7 @@ const FIELD_BEHAVIORS = {
     ctx: GameContext,
     player: PlayerLike,
     rule: { ask: string; options: string[]; acceptLog: string; declineLog: string }
-  ): Generator<TurnYield, boolean, number> {
+  ): Generator<TurnRequest, boolean, number> {
     const target = ctx.field?.target ?? null;
     const extra = { roll: ctx.lastRoll, target };
     const choice = yield* ask(player, rule, extra);
@@ -131,14 +131,14 @@ export const BEHAVIOR_NAMES = Object.keys(BEHAVIORS) as BehaviorName[];
 
 type Step = { use?: BehaviorName; default?: boolean; ignore?: boolean; log?: string };
 
-function* runStep(ctx: GameContext, player: PlayerLike, step?: Step): Generator<TurnYield, unknown, number> {
+function* runStep(ctx: GameContext, player: PlayerLike, step?: Step): Generator<TurnRequest, unknown, number> {
   if (!step || step.default) return yield* defaultField(ctx, player);
   if (step.ignore) return true;
   const behavior = BEHAVIORS[step.use as BehaviorName] as unknown as BehaviorFn;
   return yield* behavior(ctx, player, step as Rule, {});
 }
 
-export function* defaultField(ctx: GameContext, player: PlayerLike): Generator<TurnYield, boolean, number> {
+export function* defaultField(ctx: GameContext, player: PlayerLike): Generator<TurnRequest, boolean, number> {
   const field = ctx.field;
   const type = field ? CONFIG.fieldTypes[field.type] : undefined;
   if (type && type.rules) yield* runRules(ctx, player, type.rules, { field: field ?? undefined });
@@ -173,7 +173,7 @@ export function* runRules(
   player: PlayerLike,
   rules: Rule[],
   values: RuleValues = {}
-): Generator<TurnYield, unknown, number> {
+): Generator<TurnRequest, unknown, number> {
   for (const rule of rules) {
     if (!matches(ctx, player, rule.when, values)) continue;
     const behavior = BEHAVIORS[rule.use] as unknown as BehaviorFn;

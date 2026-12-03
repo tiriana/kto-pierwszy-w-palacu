@@ -1,6 +1,6 @@
 // setup.ts – formularz startowy
 
-import { CONFIG } from './config.ts';
+import { CONFIG } from '../game/config.ts';
 
 export function buildSetupForm(count: number): void {
   const form = document.getElementById('players-form');

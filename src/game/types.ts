@@ -1,4 +1,6 @@
-// types.ts – typy domenowe współdzielone przez silnik, konfigurację i widok
+// types.ts – typy tej gry: plansza, reguły, gracz, zdarzenia
+
+import type { CoreEvent, Pending, RunnerPlayer, RunnerState, TurnRequest } from '../core/types.ts';
 
 export type BehaviorName =
   | 'waitOnRiver'
@@ -113,33 +115,19 @@ export interface RuleValues {
   [key: string]: unknown;
 }
 
-export type Question =
-  | { kind: 'answer'; message: string; options: string[] };
-
-export type TurnYield =
-  | { kind: 'roll'; label: string }
-  | { kind: 'continue'; label: string }
-  | Question;
-
-export type Pending = TurnYield & { playerId: number };
+export type Question = Extract<TurnRequest, { kind: 'answer' }>;
 
 export type GameEvent =
-  | { type: 'log'; text: string }
+  | CoreEvent
   | { type: 'roll'; value: number; playerId: number }
-  | { type: 'move'; playerId: number; from: number; to: number }
-  | { type: 'turn'; playerId: number }
-  | { type: 'win'; playerId: number }
-  | { type: 'resign'; playerId: number };
+  | { type: 'move'; playerId: number; from: number; to: number };
 
-export interface PlayerLike {
-  id: number;
-  name: string;
+export interface PlayerLike extends RunnerPlayer {
   emoji: string;
   color: string;
   position: number;
   animal: AnimalConfig;
   isBot: boolean;
-  resigned: boolean;
   skippingTurn: boolean;
   waitingOnRiver: boolean;
   fogActive: boolean;
@@ -147,14 +135,9 @@ export interface PlayerLike {
   resetTurnFlags(): void;
 }
 
-export interface GameState {
-  players: PlayerLike[];
-  currentIdx: number;
-  turn: number;
-  pending: Pending | null;
-  winner: PlayerLike | null;
-  over: boolean;
-}
+export type GameState = RunnerState<PlayerLike>;
+
+export type { Pending, TurnRequest };
 
 export interface Rng {
   next(): number;
@@ -179,7 +162,7 @@ export type BehaviorFn = (
   player: PlayerLike,
   rule: Rule,
   values: RuleValues
-) => Generator<TurnYield, unknown, number>;
+) => Generator<TurnRequest, unknown, number>;
 
 export interface Game {
   state: GameState;

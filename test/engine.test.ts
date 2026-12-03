@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 
-import { createGame } from '../js/engine.ts';
-import { CONFIG } from '../js/config.ts';
-import { createRng } from '../js/random.ts';
-import { botStep } from '../js/bot.ts';
-import { validateConfig } from '../js/config-validate.ts';
-import { BEHAVIOR_NAMES } from '../js/behaviors.ts';
-import type { Game, GameConfig, PlayerConfig } from '../js/types.ts';
+import { createGame } from '../src/game/engine.ts';
+import { CONFIG } from '../src/game/config.ts';
+import { createRng } from '../src/game/random.ts';
+import { botStep } from '../src/game/bot.ts';
+import { validateConfig } from '../src/game/config-validate.ts';
+import { BEHAVIOR_NAMES } from '../src/game/behaviors.ts';
+import type { Game, GameConfig, PlayerConfig } from '../src/game/types.ts';
 
 function bots(count: number): PlayerConfig[] {
   return CONFIG.animals.slice(0, count).map((animal, i) => ({
@@ -104,9 +104,9 @@ test('bot nie zagrywa za człowieka', () => {
   });
   game.start();
 
-  assert.equal(game.state.pending?.kind, 'roll');
+  assert.equal(game.state.pending?.kind, 'wait');
   assert.equal(botStep(game), false);
-  assert.equal(game.state.pending?.kind, 'roll');
+  assert.equal(game.state.pending?.kind, 'wait');
   assert.equal(game.state.turn, 1);
 });
 

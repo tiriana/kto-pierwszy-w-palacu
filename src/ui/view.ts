@@ -1,7 +1,7 @@
 // view.ts – pionki, kostka, panel graczy, dziennik, przycisk rzutu
 
-import { CONFIG } from './config.ts';
-import type { PlayerLike } from './types.ts';
+import { CONFIG } from '../game/config.ts';
+import type { PlayerLike } from '../game/types.ts';
 
 const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 

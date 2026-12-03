@@ -1,8 +1,8 @@
 // session.ts – tworzy grę z formularza startowego
 
-import { createGame } from './engine.ts';
-import { getAnimal } from './config.ts';
-import type { Game, PlayerConfig } from './types.ts';
+import { createGame } from '../game/engine.ts';
+import { getAnimal } from '../game/config.ts';
+import type { Game, PlayerConfig } from '../game/types.ts';
 
 function readPlayers(): PlayerConfig[] | null {
   const select = document.getElementById('player-count') as HTMLSelectElement;
