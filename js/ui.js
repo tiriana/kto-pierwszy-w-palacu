@@ -336,7 +336,9 @@ function renderPlayerList(players, currentIdx) {
 
   players.forEach((p, i) => {
     const card = document.createElement('div');
-    card.className = 'player-card' + (i === currentIdx ? ' player-card--active' : '');
+    card.className = 'player-card'
+      + (i === currentIdx ? ' player-card--active' : '')
+      + (p.resigned ? ' player-card--left' : '');
     card.style.borderColor = p.color;
 
     const statusIcon = [
@@ -349,7 +351,7 @@ function renderPlayerList(players, currentIdx) {
       <span class="pc-emoji" style="color:${p.color}">${p.emoji}</span>
       <div class="pc-info">
         <strong>${escapeHtml(p.name)}</strong>${statusIcon ? ' ' + statusIcon : ''}
-        <small>Pole: ${p.position} / ${META_FIELD}</small>
+        <small>${p.resigned ? 'Opuścił grę' : `Pole: ${p.position} / ${META_FIELD}`}</small>
       </div>
     `;
     listEl.appendChild(card);
@@ -470,6 +472,11 @@ function hideQuestion() {
   questionBox.classList.add('hidden');
 }
 
+function cancelQuestion() {
+  _questionCallback = null;
+  hideQuestion();
+}
+
 // ── Formularz startowy – generowanie pól graczy ──────────────────────────────
 
 function buildSetupForm(count) {
@@ -504,9 +511,18 @@ function buildSetupForm(count) {
     // Domyślne zwierzę: po kolei
     animalSel.value = ANIMALS[i % ANIMALS.length].id;
 
+    const botLabel = document.createElement('label');
+    botLabel.className = 'setup-bot';
+    const botCheckbox = document.createElement('input');
+    botCheckbox.type = 'checkbox';
+    botCheckbox.id   = `player-bot-${i}`;
+    botLabel.appendChild(botCheckbox);
+    botLabel.appendChild(document.createTextNode(' 🤖 Bot'));
+
     row.appendChild(document.createTextNode(`Gracz ${i + 1}: `));
     row.appendChild(nameInput);
     row.appendChild(animalSel);
+    row.appendChild(botLabel);
     form.appendChild(row);
   }
 }

@@ -5,6 +5,7 @@ const Game = {
   players: [],
   currentIdx: 0,
   phase: 'setup',   // 'setup' | 'turn-start' | 'waiting-roll' | 'rolling' | 'moving' | 'field' | 'extra-roll' | 'river-continue' | 'over'
+  turnId: 0,
   winner: null
 };
 
@@ -37,18 +38,20 @@ function startGame() {
   for (let i = 0; i < count; i++) {
     const name     = document.getElementById(`player-name-${i}`).value.trim() || `Gracz ${i + 1}`;
     const animalId = document.getElementById(`player-animal-${i}`).value;
+    const isBot    = document.getElementById(`player-bot-${i}`).checked;
 
     if (usedAnimals.includes(animalId)) {
       alert(`Zwierzę "${getAnimal(animalId).name}" jest już wybrane! Każde zwierzę może wybrać tylko jeden gracz.`);
       return;
     }
     usedAnimals.push(animalId);
-    playerData.push({ id: i, name, animalId, colorIndex: i });
+    playerData.push({ id: i, name: isBot ? `🤖 ${name}` : name, animalId, colorIndex: i, isBot });
   }
 
   Game.players    = playerData.map(d => new Player(d));
   Game.currentIdx = 0;
   Game.phase      = 'turn-start';
+  Game.turnId     = 0;
   Game.winner     = null;
 
   showScreen('game-screen');
@@ -56,12 +59,21 @@ function startGame() {
   renderPlayerList(Game.players, Game.currentIdx);
   updatePawns(Game.players);
   beginTurn();
+  startBots();
 }
 
 // ── Przebieg tury ─────────────────────────────────────────────────────────────
 
 function beginTurn() {
+  if (Game.phase === 'over') return;
+
   const player = currentPlayer();
+  if (player.resigned) {
+    nextTurn();
+    return;
+  }
+
+  Game.turnId++;
   player.resetTurnFlags();
   Game.phase = 'turn-start';
 
@@ -328,9 +340,24 @@ function doExtraMove() {
 // ── Koniec tury ───────────────────────────────────────────────────────────────
 
 function nextTurn() {
-  Game.currentIdx = (Game.currentIdx + 1) % Game.players.length;
+  const nextIdx = nextActiveIndex(Game.currentIdx);
+  if (nextIdx === null) {
+    Game.phase = 'over';
+    addLog('🛑 Wszyscy gracze opuścili grę.');
+    return;
+  }
+
+  Game.currentIdx = nextIdx;
   Game.phase      = 'turn-start';
   setTimeout(beginTurn, 400);
+}
+
+function nextActiveIndex(fromIdx) {
+  for (let step = 1; step <= Game.players.length; step++) {
+    const idx = (fromIdx + step) % Game.players.length;
+    if (!Game.players[idx].resigned) return idx;
+  }
+  return null;
 }
 
 // ── Pomocnicze ────────────────────────────────────────────────────────────────
