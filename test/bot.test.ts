@@ -52,3 +52,7 @@ test('bot omija bagno, chyba że postać je lubi', () => {
 test('bot zostaje na polu orła zamiast uciekać', () => {
   assert.equal(bestAnswer(['Zostań na polu', 'Uciekaj']), 0);
 });
+
+test('łabędź wybiera marsz, gdy trafia na lepszy skrót niż lot', () => {
+  assert.equal(bestAnswer(['Tak, leć 9 pól!', 'Nie, idź 3 pól'], playerOn('swan', 43)), 1);
+});
