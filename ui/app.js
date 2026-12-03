@@ -6,6 +6,7 @@ import { botStep } from '../game/bot.js';
 import * as view from './view.js';
 import * as dialogs from './dialogs.js';
 import * as board from './board-view.js';
+import { renderLegend } from './legend.js';
 import { delaysForSpeed, initialSpeed } from './delays.js';
 import { createWatchdog } from './watchdog.js';
 import { validateConfig } from '../game/config-validate.js';
@@ -305,6 +306,7 @@ function updateSimulationUi() {
 // ── Inicjalizacja ────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     board.renderBoard();
+    renderLegend();
     const countSel = document.getElementById('player-count');
     if (countSel) {
         countSel.addEventListener('change', () => buildSetupForm(parseInt(countSel.value)));
