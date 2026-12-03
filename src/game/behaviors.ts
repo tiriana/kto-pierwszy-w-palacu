@@ -3,7 +3,7 @@
 import { CONFIG } from './config.ts';
 import { say, ask, markUsed } from './rule-helpers.ts';
 import { ROLL_BEHAVIORS } from './behaviors-roll.ts';
-import type { BehaviorFn, BehaviorName, GameContext, PlayerLike, Rule, RuleValues, TurnRequest, When } from './types.ts';
+import type { BehaviorFn, BehaviorName, GameContext, PlayerLike, Rule, RuleValues, Step, TurnRequest, When } from './types.ts';
 
 interface LogRule { log: string; used?: boolean }
 
@@ -148,11 +148,11 @@ const BEHAVIORS = { ...FIELD_BEHAVIORS, ...ROLL_BEHAVIORS };
 
 export const BEHAVIOR_NAMES = Object.keys(BEHAVIORS) as BehaviorName[];
 
-type Step = { use?: BehaviorName; default?: boolean; ignore?: boolean; log?: string };
 
 function* runStep(ctx: GameContext, player: PlayerLike, step?: Step): Generator<TurnRequest, unknown, number> {
   if (!step || step.default) return yield* defaultField(ctx, player);
   if (step.ignore) return true;
+  if (step.stop) return false;
   const behavior = BEHAVIORS[step.use as BehaviorName] as unknown as BehaviorFn;
   return yield* behavior(ctx, player, step as Rule, {});
 }

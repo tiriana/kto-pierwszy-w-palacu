@@ -172,6 +172,9 @@
         },
         "log": {
           "type": "string"
+        },
+        "stop": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false

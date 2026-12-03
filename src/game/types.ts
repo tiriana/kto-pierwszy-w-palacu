@@ -33,6 +33,7 @@ export interface Step {
   use?: BehaviorName;
   default?: boolean;
   ignore?: boolean;
+  stop?: boolean;
   log?: string;
 }
 

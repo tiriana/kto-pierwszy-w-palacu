@@ -3,7 +3,7 @@
 import { CONFIG } from './config.ts';
 import { applyField } from './effects.ts';
 import { runRules } from './behaviors.ts';
-import { firstPassField, stopOnCrossedField } from './movement.ts';
+import { appliesToField, firstPassField, stopOnCrossedField } from './movement.ts';
 import type { GameContext, PlayerLike, RuleValues, TurnRequest } from './types.ts';
 
 export function* playTurn(ctx: GameContext, player: PlayerLike): Generator<TurnRequest, void, number> {
@@ -52,7 +52,19 @@ function* resolveRoll(ctx: GameContext, player: PlayerLike, raw: number): Genera
   let to = Math.min(CONFIG.meta, from + steps);
 
   const stop = stopOnCrossedField(player, from, to);
-  if (stop !== null) to = stop;
+  if (stop !== null) {
+    ctx.log(`🚶 ${player.name} → pole ${stop}`);
+    if (!ctx.move(player, stop)) return false;
+    if (stop === to) return false;
+
+    // Postać z regułą przejścia na rzece może spróbować ją przepłynąć.
+    const river = CONFIG.fields[stop];
+    const passRules = (player.animal.onField ?? [])
+      .filter(rule => rule.trigger === 'pass' && appliesToField(rule, river.type));
+    ctx.field = river;
+    const movedOn = yield* runRules(ctx, player, passRules, { field: river });
+    if (movedOn !== true) return false;
+  }
 
   // Pole przejścia (np. skrót kota): postać zatrzymuje się na nim na moment,
   // a jej zdolność decyduje, czy ruch kończy się tam, czy idzie dalej.
