@@ -3,13 +3,19 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Lokalna gra planszowa dla 2–5 graczy w czystym HTML/CSS/JS",
+  "description": "Lokalna gra planszowa dla 2–7 graczy w czystym HTML/CSS/TS",
   "scripts": {
-    "test": "node --test",
-    "sim": "node sim.js",
-    "serve": "node serve.js"
+    "dev": "node serve.ts",
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "node --test test/*.test.ts",
+    "sim": "node sim.ts",
+    "serve": "node serve.ts"
   },
   "devDependencies": {
-    "jsdom": "^29.1.1"
+    "@types/jsdom": "^28.0.0",
+    "@types/node": "^24.10.1",
+    "jsdom": "^29.1.1",
+    "typescript": "^7.0.2"
   }
 }

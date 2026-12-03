@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert';
 
-import { createGame } from '../js/engine.js';
-import { CONFIG } from '../js/config.js';
-import { createRng } from '../js/random.js';
-import { botStep } from '../js/bot.js';
-import { validateConfig } from '../js/config-validate.js';
+import { createGame } from '../js/engine.ts';
+import { CONFIG } from '../js/config.ts';
+import { createRng } from '../js/random.ts';
+import { botStep } from '../js/bot.ts';
+import { validateConfig } from '../js/config-validate.ts';
+import type { Game, GameConfig, PlayerConfig } from '../js/types.ts';
 
-function bots(count) {
+function bots(count: number): PlayerConfig[] {
   return CONFIG.animals.slice(0, count).map((animal, i) => ({
     name: `Bot ${i + 1}`,
     animal,
@@ -15,8 +16,8 @@ function bots(count) {
   }));
 }
 
-function playToEnd(game) {
-  const log = [];
+function playToEnd(game: Game): { log: string[]; decisions: number } {
+  const log: string[] = [];
   game.subscribe(event => { if (event.type === 'log') log.push(event.text); });
   game.start();
 
@@ -29,7 +30,7 @@ function playToEnd(game) {
 }
 
 test('plansza ma 123 unikalne pola, a skróty i orły prowadzą w dobrą stronę', () => {
-  const seen = new Set();
+  const seen = new Set<number>();
   for (const row of CONFIG.rows) {
     for (const id of row) {
       if (id === -1) continue;
@@ -67,6 +68,7 @@ test('boty same rozgrywają partie 2–7 graczy do końca', () => {
       playToEnd(game);
 
       assert.equal(game.state.over, true, `seed ${seed}, ${count} graczy`);
+      assert.ok(game.state.winner);
       assert.equal(game.state.winner.position, 123);
       for (const player of game.state.players) {
         assert.equal(player.resigned, false, 'bot nie powinien rezygnować w normalnej grze');
@@ -100,9 +102,9 @@ test('bot nie zagrywa za człowieka', () => {
   });
   game.start();
 
-  assert.equal(game.state.pending.kind, 'roll');
+  assert.equal(game.state.pending?.kind, 'roll');
   assert.equal(botStep(game), false);
-  assert.equal(game.state.pending.kind, 'roll');
+  assert.equal(game.state.pending?.kind, 'roll');
   assert.equal(game.state.turn, 1);
 });
 
@@ -114,8 +116,8 @@ test('rezygnacja usuwa gracza z obiegu, a bez graczy kończy grę', () => {
   assert.equal(game.state.players[1].resigned, true);
   assert.equal(game.state.over, false);
 
-  const current = game.state.players[game.state.currentIdx];
-  game.resign(current.id);
+  const currentPlayer = game.state.players[game.state.currentIdx];
+  game.resign(currentPlayer.id);
   assert.equal(game.state.over, true);
   assert.equal(game.state.pending, null);
 });
@@ -129,6 +131,6 @@ test('walidacja wykrywa zduplikowaną postać i nieznane zachowanie', () => {
   const unknown = {
     ...CONFIG,
     animals: [{ ...CONFIG.animals[0], onRoll: [{ use: 'nie-ma-takiego' }] }]
-  };
+  } as unknown as GameConfig;
   assert.throws(() => validateConfig(unknown), /nieznane zachowanie/);
 });

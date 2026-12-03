@@ -1,10 +1,18 @@
-// watchdog.js – bot, który nie podejmie decyzji, opuszcza stół
+// watchdog.ts – bot, który nie podejmie decyzji, opuszcza stół
 
-export function createWatchdog({ getEngine, onStuck, timeoutMs = 12000 }) {
+import type { Game, PlayerLike } from './types.ts';
+
+interface WatchdogOptions {
+  getEngine: () => Game | null;
+  onStuck: (player: PlayerLike) => void;
+  timeoutMs?: number;
+}
+
+export function createWatchdog({ getEngine, onStuck, timeoutMs = 12000 }: WatchdogOptions): () => void {
   let lastKey = '';
   let lastAt = Date.now();
 
-  return function check() {
+  return function check(): void {
     const engine = getEngine();
     if (!engine || engine.state.over) return;
 

@@ -1,34 +1,37 @@
-// app.js – spina silnik z widokiem: kolejka zdarzeń, opóźnienia, bot
+// app.ts – spina silnik z widokiem: kolejka zdarzeń, opóźnienia, bot
 
-import { createSession } from './session.js';
-import { buildSetupForm } from './setup.js';
-import { botStep } from './bot.js';
-import * as view from './view.js';
-import * as dialogs from './dialogs.js';
-import * as board from './board-view.js';
-import { delaysForSpeed, initialSpeed } from './delays.js';
-import { createWatchdog } from './watchdog.js';
-import { validateConfig } from './config-validate.js';
+import { createSession } from './session.ts';
+import { buildSetupForm } from './setup.ts';
+import { botStep } from './bot.ts';
+import * as view from './view.ts';
+import * as dialogs from './dialogs.ts';
+import * as board from './board-view.ts';
+import { delaysForSpeed, initialSpeed, type Delays } from './delays.ts';
+import { createWatchdog } from './watchdog.ts';
+import { validateConfig } from './config-validate.ts';
+import type { Game, GameEvent, PlayerLike } from './types.ts';
 
 validateConfig();
 
-let engine = null;
-let viewPositions = new Map();
-let delays = delaysForSpeed(initialSpeed(location.search));
-let queue = [];
+let engine: Game | null = null;
+let viewPositions = new Map<number, number>();
+let delays: Delays = delaysForSpeed(initialSpeed(location.search));
+let queue: GameEvent[] = [];
 let busy = false;
 
-function positionOf(player) {
+function positionOf(player: PlayerLike): number {
   return viewPositions.get(player.id) ?? player.position;
 }
 
-function playerById(id) {
-  return engine.state.players.find(p => p.id === id);
+function playerById(id: number): PlayerLike {
+  const player = engine?.state.players.find(p => p.id === id);
+  if (!player) throw new Error(`Nie ma gracza o id ${id}`);
+  return player;
 }
 
 // ── Start gry ────────────────────────────────────────────────────────────────
 
-function startGame() {
+function startGame(): void {
   const session = createSession();
   if (!session) return;
 
@@ -44,27 +47,27 @@ function startGame() {
 
   engine.subscribe(onEvent);
   engine.start();
-  drain();
+  void drain();
 }
 
 // ── Odtwarzanie zdarzeń silnika ──────────────────────────────────────────────
 
-function onEvent(event) {
+function onEvent(event: GameEvent): void {
   queue.push(event);
-  drain();
+  void drain();
 }
 
 // Każda zmiana stanu silnika kończy się drain(), bo decyzja może pojawić się
 // bez żadnego zdarzenia (np. odpowiedź „nie” kończy się od razu rzutem).
-function afterEngineCall() {
-  drain();
+function afterEngineCall(): void {
+  void drain();
 }
 
-async function drain() {
+async function drain(): Promise<void> {
   if (busy) return;
   busy = true;
   try {
-    while (queue.length) await applyEvent(queue.shift());
+    while (queue.length > 0) await applyEvent(queue.shift() as GameEvent);
   } catch (err) {
     console.error('[ui] błąd odtwarzania zdarzeń:', err);
     queue = [];
@@ -74,11 +77,11 @@ async function drain() {
   afterDrain();
 }
 
-function wait(ms) {
+function wait(ms: number): Promise<void> {
   return ms > 0 ? new Promise(resolve => setTimeout(resolve, ms)) : Promise.resolve();
 }
 
-async function applyEvent(event) {
+async function applyEvent(event: GameEvent): Promise<void> {
   switch (event.type) {
     case 'log':
       view.addLog(event.text);
@@ -86,7 +89,7 @@ async function applyEvent(event) {
 
     case 'turn':
       view.updateCurrentPlayer(playerById(event.playerId));
-      view.renderPlayerList(engine.state.players, engine.state.currentIdx, positionOf);
+      view.renderPlayerList(engine!.state.players, engine!.state.currentIdx, positionOf);
       await wait(delays.turn);
       break;
 
@@ -97,8 +100,8 @@ async function applyEvent(event) {
     case 'move':
       await view.animatePlayerMove(event.playerId, positionOf(playerById(event.playerId)), event.to, delays.move);
       viewPositions.set(event.playerId, event.to);
-      view.renderPawns(engine.state.players, positionOf);
-      view.renderPlayerList(engine.state.players, engine.state.currentIdx, positionOf);
+      view.renderPawns(engine!.state.players, positionOf);
+      view.renderPlayerList(engine!.state.players, engine!.state.currentIdx, positionOf);
       break;
 
     case 'win':
@@ -106,20 +109,21 @@ async function applyEvent(event) {
       break;
 
     case 'resign':
-      view.renderPlayerList(engine.state.players, engine.state.currentIdx, positionOf);
+      view.renderPlayerList(engine!.state.players, engine!.state.currentIdx, positionOf);
       break;
   }
 }
 
 // ── Decyzje: człowiek albo bot ───────────────────────────────────────────────
 
-function afterDrain() {
-  if (!engine || engine.state.over) return;
+function afterDrain(): void {
+  const game = engine;
+  if (!game || game.state.over) return;
 
-  const pending = engine.state.pending;
+  const pending = game.state.pending;
   if (!pending) return;
 
-  const player = engine.state.players[engine.state.currentIdx];
+  const player = game.state.players[game.state.currentIdx];
   if (player.isBot) {
     setTimeout(botAct, delays.turn);
     return;
@@ -127,7 +131,7 @@ function afterDrain() {
 
   if (pending.kind === 'answer') {
     dialogs.showQuestion(pending.message, pending.options, index => {
-      engine.answer(index);
+      game.answer(index);
       afterEngineCall();
     });
   } else {
@@ -135,29 +139,32 @@ function afterDrain() {
   }
 }
 
-function botAct() {
-  if (!engine || engine.state.over) return;
+function botAct(): void {
+  const game = engine;
+  if (!game || game.state.over) return;
   try {
-    botStep(engine);
+    botStep(game);
     afterEngineCall();
   } catch (err) {
-    const player = engine.state.players[engine.state.currentIdx];
-    reportAndResign(player, `błąd: ${err.message}`);
+    const player = game.state.players[game.state.currentIdx];
+    reportAndResign(player, `błąd: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
-function reportAndResign(player, report) {
+function reportAndResign(player: PlayerLike, report: string): void {
   const text = `🤖 ${player.name} utknął (${report}) – zgłasza problem i opuszcza grę.`;
   view.addLog(text);
   console.error(`[bot] ${text}`);
-  engine.resign(player.id);
+  engine?.resign(player.id);
   afterEngineCall();
 }
 
 const watchBots = createWatchdog({
   getEngine: () => engine,
-  onStuck: player => reportAndResign(player,
-    `faza: ${engine.state.pending?.kind}, tura: ${engine.state.turn}, pole: ${player.position}`)
+  onStuck: player => {
+    const game = engine;
+    reportAndResign(player, `faza: ${game?.state.pending?.kind}, tura: ${game?.state.turn}, pole: ${player.position}`);
+  }
 });
 setInterval(watchBots, 1000);
 
@@ -166,12 +173,14 @@ setInterval(watchBots, 1000);
 document.addEventListener('DOMContentLoaded', () => {
   board.renderBoard();
 
-  const countSel = document.getElementById('player-count');
-  countSel.addEventListener('change', () => buildSetupForm(parseInt(countSel.value)));
-  buildSetupForm(parseInt(countSel.value));
+  const countSel = document.getElementById('player-count') as HTMLSelectElement | null;
+  if (countSel) {
+    countSel.addEventListener('change', () => buildSetupForm(parseInt(countSel.value)));
+    buildSetupForm(parseInt(countSel.value));
+  }
 
-  document.getElementById('start-btn').addEventListener('click', startGame);
-  document.getElementById('roll-btn').addEventListener('click', () => {
+  document.getElementById('start-btn')?.addEventListener('click', startGame);
+  document.getElementById('roll-btn')?.addEventListener('click', () => {
     view.hideRollButton();
     if (engine) {
       engine.act();
@@ -179,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  const speedSel = document.getElementById('speed-select');
+  const speedSel = document.getElementById('speed-select') as HTMLSelectElement | null;
   if (speedSel) {
     speedSel.value = String(initialSpeed(location.search));
     speedSel.addEventListener('change', () => { delays = delaysForSpeed(speedSel.value); });

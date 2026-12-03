@@ -1,9 +1,11 @@
-// random.js – deterministyczny generator liczb pseudolosowych (mulberry32)
+// random.ts – deterministyczny generator liczb pseudolosowych (mulberry32)
 
-export function createRng(seed) {
+import type { Rng } from './types.ts';
+
+export function createRng(seed: number): Rng {
   let state = (Number(seed) >>> 0) || 0x9e3779b9;
 
-  function next() {
+  function next(): number {
     state = (state + 0x6d2b79f5) >>> 0;
     let t = state;
     t = Math.imul(t ^ (t >>> 15), t | 1);

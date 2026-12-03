@@ -1,28 +1,30 @@
-// engine.js – stan gry i maszyna tur; zero DOM, zero timerów
+// engine.ts – stan gry i maszyna tur; zero DOM, zero timerów
 
-import { CONFIG } from './config.js';
-import { Player } from './player.js';
-import { createRng } from './random.js';
-import { playTurn } from './turn.js';
+import { CONFIG } from './config.ts';
+import { Player } from './player.ts';
+import { createRng } from './random.ts';
+import { playTurn } from './turn.ts';
+import type { Game, GameContext, GameEvent, GameState, PlayerConfig, PlayerLike, TurnYield } from './types.ts';
 
-export function createGame({ players, seed }) {
+export function createGame({ players, seed }: { players: PlayerConfig[]; seed: number }): Game {
   const rng = createRng(seed);
-  const listeners = [];
-  const state = {
-    players: players.map((p, i) => new Player({ ...p, id: i })),
+  const listeners: Array<(event: GameEvent) => void> = [];
+
+  const state: GameState = {
+    players: players.map((p, i) => new Player({ id: i, name: p.name, animal: p.animal, isBot: p.isBot })),
     currentIdx: 0,
     turn: 0,
     pending: null,
     winner: null,
     over: false
   };
-  let turnGen = null;
+  let turnGen: Generator<TurnYield, void, number> | null = null;
 
-  const emit = event => { for (const fn of listeners) fn(event); };
-  const log = text => emit({ type: 'log', text });
-  const current = () => state.players[state.currentIdx];
+  const emit = (event: GameEvent): void => { for (const fn of listeners) fn(event); };
+  const log = (text: string): void => emit({ type: 'log', text });
+  const current = (): PlayerLike => state.players[state.currentIdx];
 
-  function markWinner(player) {
+  function markWinner(player: PlayerLike): void {
     state.over = true;
     state.winner = player;
     state.pending = null;
@@ -30,7 +32,7 @@ export function createGame({ players, seed }) {
     emit({ type: 'win', playerId: player.id });
   }
 
-  const ctx = {
+  const ctx: GameContext = {
     rng,
     state,
     emit,
@@ -39,14 +41,14 @@ export function createGame({ players, seed }) {
     extra: false,
     lastRoll: 0,
 
-    roll(player) {
+    roll(player: PlayerLike): number {
       const value = rng.int(6) + 1;
       ctx.lastRoll = value;
       emit({ type: 'roll', value, playerId: player.id });
       return value;
     },
 
-    move(player, to) {
+    move(player: PlayerLike, to: number): boolean {
       const from = player.position;
       player.position = Math.max(CONFIG.start, Math.min(CONFIG.meta, to));
       emit({ type: 'move', playerId: player.id, from, to: player.position });
@@ -56,10 +58,10 @@ export function createGame({ players, seed }) {
     }
   };
 
-  function step(input) {
+  function step(input?: number): void {
     if (!turnGen) return;
 
-    const result = turnGen.next(input);
+    const result = turnGen.next(input as number);
     if (result.done) {
       turnGen = null;
       state.pending = null;
@@ -70,13 +72,13 @@ export function createGame({ players, seed }) {
     state.pending = { ...result.value, playerId: current().id };
   }
 
-  function begin() {
+  function begin(): void {
     if (state.over) return;
     turnGen = playTurn(ctx, current());
     step();
   }
 
-  function nextActiveIndex(fromIdx) {
+  function nextActiveIndex(fromIdx: number): number | null {
     for (let i = 1; i <= state.players.length; i++) {
       const idx = (fromIdx + i) % state.players.length;
       if (!state.players[idx].resigned) return idx;
@@ -84,7 +86,7 @@ export function createGame({ players, seed }) {
     return null;
   }
 
-  function advance() {
+  function advance(): void {
     const next = nextActiveIndex(state.currentIdx);
     if (next === null) {
       state.over = true;
@@ -96,7 +98,7 @@ export function createGame({ players, seed }) {
     begin();
   }
 
-  function act() {
+  function act(): boolean {
     const pending = state.pending;
     if (!pending) return false;
 
@@ -119,7 +121,7 @@ export function createGame({ players, seed }) {
     return false;
   }
 
-  function answer(index) {
+  function answer(index: number): boolean {
     const pending = state.pending;
     if (!pending || pending.kind !== 'answer') return false;
     if (!Number.isInteger(index) || index < 0 || index >= pending.options.length) return false;
@@ -128,7 +130,7 @@ export function createGame({ players, seed }) {
     return true;
   }
 
-  function resign(playerId) {
+  function resign(playerId: number): boolean {
     const player = state.players.find(p => p.id === playerId);
     if (!player || player.resigned) return false;
 

@@ -2,13 +2,13 @@
 
 [![Zagraj w przeglądarce](https://img.shields.io/badge/Zagraj-w%20przegl%C4%85darce-7c3aed?style=for-the-badge&logo=googlechrome&logoColor=white)](https://tiriana.github.io/kto-pierwszy-w-palacu/)
 
-Gra planszowa dla 2–7 graczy zrealizowana jako **lokalny multiplayer** w czystym HTML/CSS/JS – bez bundlera i bez backendu.
+Gra planszowa dla 2–7 graczy zrealizowana jako **lokalny multiplayer** w HTML/CSS/TypeScript – bez bundlera i bez backendu.
 
-Kod używa modułów ES, więc lokalnie potrzebny jest prosty serwer statyczny: `npm run serve` i wejdź na `http://localhost:8080`. Demo działa pod adresem z odznaki.
+Kod to TypeScript kompilowany przez `tsc` (bez bundlera). Lokalnie: `npm run dev` – kompiluje, serwuje `http://localhost:8080` i przeładowuje stronę po zmianie pliku. `npm run build` tworzy `dist/` (to trafia na GitHub Pages). Demo działa pod adresem z odznaki.
 
 ## Jak zagrać
 
-1. Otwórz `index.html` w przeglądarce.
+1. Wejdź na adres z odznaki albo uruchom `npm run dev`.
 2. Wybierz liczbę graczy (2–7), wpisz imiona, wybierz zwierzęta i zaznacz 🤖 przy graczach, którzy mają grać automatycznie.
 3. Kliknij **Rozpocznij grę!** – gracze kolejno rzucają kostką.
 4. Wygrywa ten, kto pierwszy dotrze na **METĘ** (pole 123).
@@ -56,8 +56,8 @@ Zachowania (`js/behaviors.js`, `js/behaviors-roll.js`) to jedyny kod znający me
 Silnik nie dotyka DOM-u, więc partie można liczyć z linii poleceń:
 
 ```
-node sim.js --games 1000 --players 2-7 --seed 1
-node sim.js --games 500 --players 3 --animals swan,donkey,fox --json
+node sim.ts --games 1000 --players 2-7 --seed 1
+node sim.ts --games 500 --players 3 --animals swan,donkey,fox --json
 ```
 
 Raport podaje liczbę ukończonych partii, średnią liczbę tur i decyzji oraz zwycięstwa według zwierząt. Ten sam `--seed` daje identyczny raport.
@@ -70,27 +70,29 @@ data/
   board.json          – układ planszy i instancje pól
   field-types.json    – typy pól: wygląd i reguły domyślne
   animals.json        – postacie: dane i reguły zachowań
-sim.js                – partie headless (silnik + bot) i raport
+sim.ts                – partie headless (silnik + bot) i raport
+serve.ts              – dev server: tsc, serwowanie, live reload
 css/
   style.css           – wygląd (bajkowy motyw, siatka planszy, pionki, modal, log)
 js/
-  config.js           – ładuje JSON-y i buduje planszę
-  config-validate.js  – walidacja konfiguracji przy starcie
-  behaviors.js        – rejestr zachowań pól i tur
-  behaviors-roll.js   – zachowania rzutów i ruchów
-  rule-helpers.js     – formatowanie tekstów i pytania
-  player.js           – klasa Player (pozycja, flagi tury)
-  random.js           – generator z ziarnem (mulberry32)
-  engine.js           – stan gry, maszyna tur, zdarzenia i decyzje
-  turn.js             – przebieg tury i rzutu
-  effects.js          – wybór reguł pola
-  bot.js              – bot: rzut albo losowa odpowiedź (bez logiki zwierząt)
-  board-view.js       – rysowanie planszy i strzałek
-  view.js             – pionki, kostka, panel graczy, dziennik
-  dialogs.js          – pytania, modal i ekran zwycięzcy
-  setup.js            – formularz startowy
-  session.js          – składa grę z formularza (gracze, ziarno)
-  delays.js           – opóźnienia animacji (prędkość, tryb natychmiastowy)
-  watchdog.js         – bot, który nie podejmie decyzji, opuszcza stół
-  app.js              – spina silnik z widokiem: kolejka zdarzeń, bot
+  types.ts            – typy domenowe (konfiguracja, zdarzenia, stan gry)
+  config.ts           – ładuje JSON-y i buduje planszę
+  config-validate.ts  – walidacja konfiguracji przy starcie
+  behaviors.ts        – rejestr zachowań pól i tur
+  behaviors-roll.ts   – zachowania rzutów i ruchów
+  rule-helpers.ts     – formatowanie tekstów i pytania
+  player.ts           – klasa Player (pozycja, flagi tury)
+  random.ts           – generator z ziarnem (mulberry32)
+  engine.ts           – stan gry, maszyna tur, zdarzenia i decyzje
+  turn.ts             – przebieg tury i rzutu
+  effects.ts          – wybór reguł pola
+  bot.ts              – bot: rzut albo losowa odpowiedź (bez logiki zwierząt)
+  board-view.ts       – rysowanie planszy i strzałek
+  view.ts             – pionki, kostka, panel graczy, dziennik
+  dialogs.ts          – pytania, modal i ekran zwycięzcy
+  setup.ts            – formularz startowy
+  session.ts          – składa grę z formularza (gracze, ziarno)
+  delays.ts           – opóźnienia animacji (prędkość, tryb natychmiastowy)
+  watchdog.ts         – bot, który nie podejmie decyzji, opuszcza stół
+  app.ts              – spina silnik z widokiem: kolejka zdarzeń, bot
 ```

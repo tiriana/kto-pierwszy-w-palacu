@@ -1,6 +1,8 @@
-// dialogs.js – pytania, modal i ekran zwycięzcy
+// dialogs.ts – pytania, modal i ekran zwycięzcy
 
-export function showQuestion(message, options, onChoose) {
+import type { PlayerLike } from './types.ts';
+
+export function showQuestion(message: string, options: string[], onChoose: (index: number) => void): void {
   const questionBox = document.getElementById('question-box');
   const msgEl = document.getElementById('question-message');
   const btnsEl = document.getElementById('question-buttons');
@@ -9,10 +11,10 @@ export function showQuestion(message, options, onChoose) {
   msgEl.textContent = message;
   btnsEl.innerHTML = '';
 
-  options.forEach((opt, idx) => {
+  options.forEach((option, idx) => {
     const btn = document.createElement('button');
     btn.className = 'question-btn';
-    btn.textContent = opt;
+    btn.textContent = option;
     btn.addEventListener('click', () => {
       hideQuestion();
       onChoose(idx);
@@ -24,12 +26,12 @@ export function showQuestion(message, options, onChoose) {
   questionBox.focus();
 }
 
-export function hideQuestion() {
+export function hideQuestion(): void {
   const questionBox = document.getElementById('question-box');
   if (questionBox) questionBox.classList.add('hidden');
 }
 
-export function showModal(message, options, callback) {
+export function showModal(message: string, options: string[], callback: (index: number) => void): void {
   const modal = document.getElementById('modal');
   const msgEl = document.getElementById('modal-message');
   const btnsEl = document.getElementById('modal-buttons');
@@ -38,10 +40,10 @@ export function showModal(message, options, callback) {
   msgEl.textContent = message;
   btnsEl.innerHTML = '';
 
-  options.forEach((opt, idx) => {
+  options.forEach((option, idx) => {
     const btn = document.createElement('button');
     btn.className = 'modal-btn';
-    btn.textContent = opt;
+    btn.textContent = option;
     btn.addEventListener('click', () => {
       hideModal();
       callback(idx);
@@ -50,15 +52,15 @@ export function showModal(message, options, callback) {
   });
 
   modal.classList.remove('hidden');
-  document.getElementById('modal-box').focus();
+  document.getElementById('modal-box')?.focus();
 }
 
-export function hideModal() {
+export function hideModal(): void {
   const modal = document.getElementById('modal');
   if (modal) modal.classList.add('hidden');
 }
 
-export function showWinner(player) {
+export function showWinner(player: PlayerLike): void {
   showModal(
     `🏆 ${player.emoji} ${player.name} wygrywa! Dotarł/a do Srebrnego Pałacu! 🎉`,
     ['Zagraj ponownie'],

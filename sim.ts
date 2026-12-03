@@ -1,33 +1,58 @@
 #!/usr/bin/env node
-// sim.js – partie headless: silnik + bot, bez DOM i bez opóźnień
+// sim.ts – partie headless: silnik + bot, bez DOM i bez opóźnień
 
-import { createGame } from './js/engine.js';
-import { botStep } from './js/bot.js';
-import { CONFIG } from './js/config.js';
-import { validateConfig } from './js/config-validate.js';
+import { createGame } from './js/engine.ts';
+import { botStep } from './js/bot.ts';
+import { CONFIG } from './js/config.ts';
+import { validateConfig } from './js/config-validate.ts';
+import type { AnimalConfig, Game } from './js/types.ts';
 
-const DEFAULTS = { games: 100, players: '2-7', seed: 1, animals: null, json: false };
+interface Args {
+  games: number;
+  players: string;
+  seed: number;
+  animals: string[] | null;
+  json: boolean;
+}
+
+interface Report {
+  players: number;
+  animals: string[];
+  games: number;
+  seed: number;
+  unfinished: number;
+  avgTurns: number;
+  avgActions: number;
+  wins: Record<string, number>;
+}
+
+const DEFAULTS: Args = { games: 100, players: '2-7', seed: 1, animals: null, json: false };
 const MAX_ACTIONS = 100000;
 
-function parseArgs(argv) {
-  const args = { ...DEFAULTS };
+function parseArgs(argv: string[]): Args {
+  const args: Args = { ...DEFAULTS };
+
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--json') { args.json = true; continue; }
+
     const [flag, inline] = arg.split('=');
-    const value = inline !== undefined ? inline : argv[++i];
+    const value = inline ?? argv[++i];
     if (!value) continue;
+
     if (flag === '--games') args.games = Number(value);
     else if (flag === '--players') args.players = value;
     else if (flag === '--seed') args.seed = Number(value);
     else if (flag === '--animals') args.animals = value.split(',').map(s => s.trim()).filter(Boolean);
   }
+
   return args;
 }
 
-function playerCounts(text) {
-  const counts = [];
-  for (const part of String(text).split(',')) {
+function playerCounts(text: string): number[] {
+  const counts: number[] = [];
+
+  for (const part of text.split(',')) {
     const range = part.trim().match(/^(\d+)-(\d+)$/);
     if (range) {
       for (let n = Number(range[1]); n <= Number(range[2]); n++) counts.push(n);
@@ -35,15 +60,12 @@ function playerCounts(text) {
       counts.push(Number(part));
     }
   }
+
   return counts.filter(n => n >= 2 && n <= CONFIG.animals.length);
 }
 
-function playGame(animals, seed) {
-  const players = animals.map((animal, i) => ({
-    name: `Bot ${i + 1}`,
-    animal,
-    isBot: true
-  }));
+function playGame(animals: AnimalConfig[], seed: number): { game: Game; actions: number } {
+  const players = animals.map((animal, i) => ({ name: `Bot ${i + 1}`, animal, isBot: true }));
   const game = createGame({ players, seed });
   game.start();
 
@@ -52,11 +74,12 @@ function playGame(animals, seed) {
     if (!botStep(game)) break;
     actions++;
   }
+
   return { game, actions };
 }
 
-function runConfig({ games, count, animals, seed }) {
-  const wins = new Map();
+function runConfig({ games, count, animals, seed }: { games: number; count: number; animals: AnimalConfig[]; seed: number }): Report {
+  const wins = new Map<string, number>();
   let unfinished = 0;
   let turns = 0;
   let actions = 0;
@@ -66,11 +89,11 @@ function runConfig({ games, count, animals, seed }) {
     turns += game.state.turn;
     actions += used;
 
-    if (!game.state.over || !game.state.winner) {
+    const winner = game.state.winner;
+    if (!game.state.over || !winner) {
       unfinished++;
     } else {
-      const id = game.state.winner.animal.id;
-      wins.set(id, (wins.get(id) || 0) + 1);
+      wins.set(winner.animal.id, (wins.get(winner.animal.id) ?? 0) + 1);
     }
   }
 
@@ -86,7 +109,7 @@ function runConfig({ games, count, animals, seed }) {
   };
 }
 
-function printText(report) {
+function printText(report: Report): void {
   console.log(`${report.players} graczy: ${report.games} gier, przerwanych ${report.unfinished}, `
     + `śr. ${report.avgTurns} tur, śr. ${report.avgActions} decyzji`);
 
@@ -100,12 +123,22 @@ function printText(report) {
 validateConfig();
 
 const args = parseArgs(process.argv.slice(2));
-const reports = [];
+const reports: Report[] = [];
 
 for (const count of playerCounts(args.players)) {
-  const animals = args.animals && args.animals.length >= count
-    ? args.animals.slice(0, count).map(id => CONFIG.animals.find(a => a.id === id))
-    : CONFIG.animals.slice(0, count);
+  let animals = CONFIG.animals.slice(0, count);
+
+  if (args.animals) {
+    const chosen = args.animals.slice(0, count)
+      .map(id => CONFIG.animals.find(a => a.id === id))
+      .filter((a): a is AnimalConfig => a !== undefined);
+
+    if (chosen.length < count) {
+      console.error(`Nieznane zwierzę w --animals (dostępne: ${CONFIG.animals.map(a => a.id).join(', ')})`);
+      process.exit(1);
+    }
+    animals = chosen;
+  }
 
   reports.push(runConfig({ games: args.games, count, animals, seed: args.seed }));
 }

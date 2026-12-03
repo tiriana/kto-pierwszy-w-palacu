@@ -1,8 +1,8 @@
-// setup.js – formularz startowy
+// setup.ts – formularz startowy
 
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.ts';
 
-export function buildSetupForm(count) {
+export function buildSetupForm(count: number): void {
   const form = document.getElementById('players-form');
   if (!form) return;
   form.innerHTML = '';
@@ -18,17 +18,17 @@ export function buildSetupForm(count) {
     nameInput.id = `player-name-${i}`;
     nameInput.value = `Gracz ${i + 1}`;
 
-    const animalSel = document.createElement('select');
-    animalSel.className = 'setup-animal';
-    animalSel.id = `player-animal-${i}`;
+    const animalSelect = document.createElement('select');
+    animalSelect.className = 'setup-animal';
+    animalSelect.id = `player-animal-${i}`;
 
-    CONFIG.animals.forEach(a => {
-      const opt = document.createElement('option');
-      opt.value = a.id;
-      opt.textContent = `${a.emoji} ${a.name}`;
-      animalSel.appendChild(opt);
-    });
-    animalSel.value = CONFIG.animals[i % CONFIG.animals.length].id;
+    for (const animal of CONFIG.animals) {
+      const option = document.createElement('option');
+      option.value = animal.id;
+      option.textContent = `${animal.emoji} ${animal.name}`;
+      animalSelect.appendChild(option);
+    }
+    animalSelect.value = CONFIG.animals[i % CONFIG.animals.length].id;
 
     const botLabel = document.createElement('label');
     botLabel.className = 'setup-bot';
@@ -40,7 +40,7 @@ export function buildSetupForm(count) {
 
     row.appendChild(document.createTextNode(`Gracz ${i + 1}: `));
     row.appendChild(nameInput);
-    row.appendChild(animalSel);
+    row.appendChild(animalSelect);
     row.appendChild(botLabel);
     form.appendChild(row);
   }

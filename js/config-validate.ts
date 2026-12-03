@@ -1,27 +1,28 @@
-// config-validate.js – wykrywa literówki w JSON-ach zanim zacznie się gra
+// config-validate.ts – wykrywa literówki w JSON-ach zanim zacznie się gra
 
-import { CONFIG } from './config.js';
-import { BEHAVIOR_NAMES } from './behaviors.js';
+import { CONFIG } from './config.ts';
+import { BEHAVIOR_NAMES } from './behaviors.ts';
+import type { GameConfig, Rule } from './types.ts';
 
-const ANIMAL_HOOKS = ['onField', 'onRoll', 'onMove', 'onTurnStart'];
+const ANIMAL_HOOKS = ['onField', 'onRoll', 'onMove', 'onTurnStart'] as const;
 
-function checkRules(errors, label, rules) {
-  for (const rule of rules || []) {
+function checkRules(errors: string[], label: string, rules: Rule[] | undefined, config: GameConfig): void {
+  for (const rule of rules ?? []) {
     if (!BEHAVIOR_NAMES.includes(rule.use)) {
       errors.push(`${label}: nieznane zachowanie "${rule.use}"`);
     }
-    if (rule.when && rule.when.field !== undefined) {
+    if (rule.when?.field !== undefined) {
       const types = Array.isArray(rule.when.field) ? rule.when.field : [rule.when.field];
       for (const type of types) {
-        if (!CONFIG.fieldTypes[type]) errors.push(`${label}: nieznany typ pola "${type}"`);
+        if (!config.fieldTypes[type]) errors.push(`${label}: nieznany typ pola "${type}"`);
       }
     }
   }
 }
 
-export function validateConfig(config = CONFIG) {
-  const errors = [];
-  const ids = new Set();
+export function validateConfig(config: GameConfig = CONFIG): boolean {
+  const errors: string[] = [];
+  const ids = new Set<number>();
 
   for (const row of config.rows) {
     for (const id of row) {
@@ -42,15 +43,15 @@ export function validateConfig(config = CONFIG) {
     }
   }
 
-  const animalIds = new Set();
+  const animalIds = new Set<string>();
   for (const animal of config.animals) {
     if (animalIds.has(animal.id)) errors.push(`postać "${animal.id}" występuje dwa razy`);
     animalIds.add(animal.id);
-    for (const hook of ANIMAL_HOOKS) checkRules(errors, `postać ${animal.id}`, animal[hook]);
+    for (const hook of ANIMAL_HOOKS) checkRules(errors, `postać ${animal.id}`, animal[hook], config);
   }
 
   for (const [type, definition] of Object.entries(config.fieldTypes)) {
-    checkRules(errors, `pole ${type}`, definition.rules);
+    checkRules(errors, `pole ${type}`, definition.rules, config);
   }
 
   if (errors.length > 0) throw new Error(`Nieprawidłowa konfiguracja:\n${errors.join('\n')}`);

@@ -19,3 +19,5 @@ Thumbs.db
 # Sekrety lokalne
 .env
 .env.*
+
+dist/

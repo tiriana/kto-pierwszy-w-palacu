@@ -1,12 +1,12 @@
-// turn.js – przebieg jednej tury
+// turn.ts – przebieg jednej tury
 
-import { CONFIG } from './config.js';
-import { applyField } from './effects.js';
-import { runRules } from './behaviors.js';
+import { CONFIG } from './config.ts';
+import { applyField } from './effects.ts';
+import { runRules } from './behaviors.ts';
+import type { GameContext, PlayerLike, RuleValues, TurnYield } from './types.ts';
 
-export function* playTurn(ctx, player) {
-  const { state } = ctx;
-  state.turn++;
+export function* playTurn(ctx: GameContext, player: PlayerLike): Generator<TurnYield, void, number> {
+  ctx.state.turn++;
   ctx.emit({ type: 'turn', playerId: player.id });
   player.resetTurnFlags();
 
@@ -23,8 +23,8 @@ export function* playTurn(ctx, player) {
     return;
   }
 
-  const start = yield* runRules(ctx, player, player.animal.onTurnStart || [], {});
-  if (start && start.extraRoll) {
+  const start = (yield* runRules(ctx, player, player.animal.onTurnStart ?? [], {})) as { extraRoll?: boolean } | undefined;
+  if (start?.extraRoll) {
     yield* rollLoop(ctx, player, true);
     return;
   }
@@ -32,7 +32,7 @@ export function* playTurn(ctx, player) {
   yield* rollLoop(ctx, player, false);
 }
 
-function* rollLoop(ctx, player, extra) {
+function* rollLoop(ctx: GameContext, player: PlayerLike, extra: boolean): Generator<TurnYield, void, number> {
   let next = extra;
   do {
     const raw = yield { kind: 'roll', label: next ? '🎲 Dodatkowy ruch' : '🎲 Rzuć kostką' };
@@ -40,7 +40,7 @@ function* rollLoop(ctx, player, extra) {
   } while (next && !ctx.state.over);
 }
 
-function* resolveRoll(ctx, player, raw) {
+function* resolveRoll(ctx: GameContext, player: PlayerLike, raw: number): Generator<TurnYield, boolean, number> {
   let adjusted = raw;
 
   if (player.fogActive) {
@@ -51,8 +51,9 @@ function* resolveRoll(ctx, player, raw) {
     ctx.log(`${player.emoji} ${player.name} rzucił ${raw}.`);
   }
 
-  const values = { raw, adjusted, minVal: Math.max(1, adjusted - 1) };
-  const steps = (yield* runRules(ctx, player, player.animal.onRoll || [], values)) ?? adjusted;
+  const values: RuleValues = { raw, adjusted, minVal: Math.max(1, adjusted - 1) };
+  const result = yield* runRules(ctx, player, player.animal.onRoll ?? [], values);
+  const steps = typeof result === 'number' ? result : adjusted;
   const to = Math.min(CONFIG.meta, player.position + steps);
 
   ctx.log(`🚶 ${player.name} → pole ${to}`);
@@ -61,6 +62,6 @@ function* resolveRoll(ctx, player, raw) {
   const extra = yield* applyField(ctx, player);
   if (ctx.state.over) return false;
 
-  yield* runRules(ctx, player, player.animal.onMove || [], { extraMove: extra });
+  yield* runRules(ctx, player, player.animal.onMove ?? [], { extraMove: extra });
   return extra;
 }

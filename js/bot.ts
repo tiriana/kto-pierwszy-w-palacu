@@ -1,6 +1,8 @@
-// bot.js – bot podejmuje decyzje silnika: rzut albo losowa odpowiedź
+// bot.ts – bot podejmuje decyzje silnika: rzut albo losowa odpowiedź
 
-export function botStep(engine) {
+import type { Game } from './types.ts';
+
+export function botStep(engine: Game): boolean {
   const pending = engine.state.pending;
   if (!pending) return false;
 

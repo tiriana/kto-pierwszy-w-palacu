@@ -1,17 +1,18 @@
-// view.js – pionki, kostka, panel graczy, dziennik, przycisk rzutu
+// view.ts – pionki, kostka, panel graczy, dziennik, przycisk rzutu
 
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.ts';
+import type { PlayerLike } from './types.ts';
 
 const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
 // Wstawia dane gracza do szablonu HTML bez interpretowania ich jako znaczniki
-function escapeHtml(value) {
+function escapeHtml(value: string): string {
   return String(value).replace(/[&<>"']/g, ch => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[ch]);
+  } as Record<string, string>)[ch]);
 }
 
-export function showScreen(id) {
+export function showScreen(id: string): void {
   document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
   const el = document.getElementById(id);
   if (el) el.classList.remove('hidden');
@@ -19,7 +20,10 @@ export function showScreen(id) {
 
 // ── Pionki ───────────────────────────────────────────────────────────────────
 
-export function renderPawns(players, positionOf = p => p.position) {
+export function renderPawns(
+  players: PlayerLike[],
+  positionOf: (player: PlayerLike) => number = p => p.position
+): void {
   document.querySelectorAll('.field-pawns').forEach(el => { el.innerHTML = ''; });
 
   players.forEach(player => {
@@ -31,19 +35,19 @@ export function renderPawns(players, positionOf = p => p.position) {
     pawn.style.backgroundColor = player.color;
     pawn.title = player.name;
     pawn.textContent = player.emoji;
-    pawn.dataset.playerId = player.id;
+    pawn.dataset.playerId = String(player.id);
     pawnsEl.appendChild(pawn);
   });
 }
 
-function findPawn(playerId, position) {
+function findPawn(playerId: number, position: number): HTMLElement | null {
   const pawnsEl = document.getElementById(`pawns-${position}`);
   if (!pawnsEl) return null;
-  return Array.from(pawnsEl.querySelectorAll('.pawn'))
-    .find(p => parseInt(p.dataset.playerId) === playerId) || null;
+  return Array.from(pawnsEl.querySelectorAll<HTMLElement>('.pawn'))
+    .find(p => parseInt(p.dataset.playerId ?? '') === playerId) ?? null;
 }
 
-export function animatePlayerMove(playerId, from, to, duration) {
+export function animatePlayerMove(playerId: number, from: number, to: number, duration: number): Promise<void> {
   if (!duration || from === to) return Promise.resolve();
 
   const pawn = findPawn(playerId, from);
@@ -73,7 +77,7 @@ export function animatePlayerMove(playerId, from, to, duration) {
 
 // ── Kostka ───────────────────────────────────────────────────────────────────
 
-export function animateDice(value, duration = 800) {
+export function animateDice(value: number, duration = 800): Promise<void> {
   const diceEl = document.getElementById('dice-display');
   if (!diceEl) return Promise.resolve();
 
@@ -108,7 +112,11 @@ export function animateDice(value, duration = 800) {
 
 // ── Panel graczy ─────────────────────────────────────────────────────────────
 
-export function renderPlayerList(players, currentIdx, positionOf = p => p.position) {
+export function renderPlayerList(
+  players: PlayerLike[],
+  currentIdx: number,
+  positionOf: (player: PlayerLike) => number = p => p.position
+): void {
   const listEl = document.getElementById('players-list');
   if (!listEl) return;
   listEl.innerHTML = '<h4>🐾 Gracze</h4>';
@@ -121,9 +129,9 @@ export function renderPlayerList(players, currentIdx, positionOf = p => p.positi
     card.style.borderColor = p.color;
 
     const statusIcon = [
-      p.skippingTurn   ? '🚫' : '',
+      p.skippingTurn ? '🚫' : '',
       p.waitingOnRiver ? '💧' : '',
-      p.fogActive      ? '☁️' : ''
+      p.fogActive ? '☁️' : ''
     ].filter(Boolean).join(' ');
 
     card.innerHTML = `
@@ -137,7 +145,7 @@ export function renderPlayerList(players, currentIdx, positionOf = p => p.positi
   });
 }
 
-export function updateCurrentPlayer(player) {
+export function updateCurrentPlayer(player: PlayerLike): void {
   const nameEl = document.getElementById('current-player-name');
   if (nameEl) {
     nameEl.innerHTML = `${player.emoji} <strong>${escapeHtml(player.name)}</strong> – Twoja kolej!`;
@@ -148,7 +156,7 @@ export function updateCurrentPlayer(player) {
 
 const MAX_LOG = 10;
 
-export function addLog(msg) {
+export function addLog(msg: string): void {
   const logEl = document.getElementById('log-entries');
   if (!logEl) return;
 
@@ -158,23 +166,23 @@ export function addLog(msg) {
   logEl.prepend(entry);
 
   while (logEl.children.length > MAX_LOG) {
-    logEl.removeChild(logEl.lastChild);
+    logEl.removeChild(logEl.lastChild as Node);
   }
 }
 
 // ── Przycisk Rzuć / Kontynuuj ────────────────────────────────────────────────
 
-export function showRollButton(label) {
-  const btn = document.getElementById('roll-btn');
+export function showRollButton(label?: string): void {
+  const btn = document.getElementById('roll-btn') as HTMLButtonElement | null;
   if (!btn) return;
-  btn.textContent = label || 'Rzuć kostką';
+  btn.textContent = label ?? 'Rzuć kostką';
   btn.disabled = false;
   btn.style.display = 'block';
   btn.focus({ preventScroll: true });
 }
 
-export function hideRollButton() {
-  const btn = document.getElementById('roll-btn');
+export function hideRollButton(): void {
+  const btn = document.getElementById('roll-btn') as HTMLButtonElement | null;
   if (!btn) return;
   btn.disabled = true;
   btn.style.display = 'none';

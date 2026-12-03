@@ -1,9 +1,10 @@
-// board-view.js – rysowanie planszy i strzałek skrótów/orłów
+// board-view.ts – rysowanie planszy i strzałek skrótów/orłów
 
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.ts';
 
-export function renderBoard() {
+export function renderBoard(): void {
   const boardEl = document.getElementById('board');
+  if (!boardEl) return;
   boardEl.innerHTML = '';
 
   const displayRows = [...CONFIG.rows].reverse();
@@ -29,11 +30,11 @@ export function renderBoard() {
       }
 
       const field = CONFIG.fields[fieldId];
-      const meta = CONFIG.fieldTypes[field.type] || CONFIG.fieldTypes.normal;
+      const meta = CONFIG.fieldTypes[field.type] ?? CONFIG.fieldTypes.normal;
 
       cellEl.className = `field ${meta.css}${meta.double ? ' field-double' : ''}`;
       cellEl.id = `field-${fieldId}`;
-      cellEl.dataset.id = fieldId;
+      cellEl.dataset.id = String(fieldId);
 
       let targetBadge = '';
       if (field.target !== null) {
@@ -58,7 +59,7 @@ export function renderBoard() {
 }
 
 // Plansza jest ukryta przy wczytaniu, więc strzałki rysujemy dopiero po pokazaniu ekranu.
-export function refreshBoardLinks() {
+export function refreshBoardLinks(): void {
   const boardEl = document.getElementById('board');
   if (boardEl) renderBoardLinks(boardEl);
 }
@@ -69,7 +70,7 @@ window.addEventListener('resize', () => {
   boardLinkFrame = requestAnimationFrame(refreshBoardLinks);
 });
 
-function edgePoint(cx, cy, towardX, towardY, halfW, halfH) {
+function edgePoint(cx: number, cy: number, towardX: number, towardY: number, halfW: number, halfH: number): [number, number] {
   const dx = towardX - cx;
   const dy = towardY - cy;
   const scale = Math.min(
@@ -79,7 +80,7 @@ function edgePoint(cx, cy, towardX, towardY, halfW, halfH) {
   return [cx + dx * scale, cy + dy * scale];
 }
 
-function renderBoardLinks(boardEl) {
+function renderBoardLinks(boardEl: HTMLElement): void {
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const oldSvg = boardEl.querySelector('.board-links');
   if (oldSvg) oldSvg.remove();
@@ -91,12 +92,12 @@ function renderBoardLinks(boardEl) {
 
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'board-links');
-  svg.setAttribute('width', width);
-  svg.setAttribute('height', height);
+  svg.setAttribute('width', String(width));
+  svg.setAttribute('height', String(height));
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
 
   const defs = document.createElementNS(SVG_NS, 'defs');
-  const makeMarker = (id, color) => {
+  const makeMarker = (id: string, color: string): void => {
     const marker = document.createElementNS(SVG_NS, 'marker');
     marker.setAttribute('id', id);
     marker.setAttribute('viewBox', '0 0 10 10');
@@ -134,10 +135,10 @@ function renderBoardLinks(boardEl) {
     const [x2, y2] = edgePoint(bx, by, ax, ay, toRect.width / 2, toRect.height / 2);
 
     const line = document.createElementNS(SVG_NS, 'line');
-    line.setAttribute('x1', x1);
-    line.setAttribute('y1', y1);
-    line.setAttribute('x2', x2);
-    line.setAttribute('y2', y2);
+    line.setAttribute('x1', String(x1));
+    line.setAttribute('y1', String(y1));
+    line.setAttribute('x2', String(x2));
+    line.setAttribute('y2', String(y2));
     line.setAttribute('class', `board-link board-link--${field.type}`);
     line.setAttribute('marker-end', `url(#board-arrow-${field.type})`);
     svg.appendChild(line);
@@ -146,12 +147,12 @@ function renderBoardLinks(boardEl) {
   boardEl.appendChild(svg);
 }
 
-function setupFieldHoverListeners() {
+function setupFieldHoverListeners(): void {
   const board = document.getElementById('board');
   if (!board) return;
 
   document.querySelectorAll('[data-id]').forEach(fieldEl => {
-    const field = CONFIG.fields[parseInt(fieldEl.dataset.id)];
+    const field = CONFIG.fields[parseInt((fieldEl as HTMLElement).dataset.id ?? '0')];
     if (field && field.target !== null) fieldEl.classList.add('field-interactive');
   });
 
@@ -159,11 +160,11 @@ function setupFieldHoverListeners() {
   board.addEventListener('mouseleave', handleFieldMouseLeave, true);
 }
 
-function highlightTarget(event, add) {
-  const fieldEl = event.target.closest('[data-id]');
+function highlightTarget(event: Event, add: boolean): void {
+  const fieldEl = (event.target as HTMLElement | null)?.closest('[data-id]');
   if (!fieldEl) return;
 
-  const field = CONFIG.fields[parseInt(fieldEl.dataset.id)];
+  const field = CONFIG.fields[parseInt((fieldEl as HTMLElement).dataset.id ?? '0')];
   if (!field || field.target === null) return;
 
   fieldEl.classList.toggle('field-highlighted', add);
@@ -171,5 +172,5 @@ function highlightTarget(event, add) {
   if (targetEl) targetEl.classList.toggle('field-highlighted', add);
 }
 
-function handleFieldMouseEnter(event) { highlightTarget(event, true); }
-function handleFieldMouseLeave(event) { highlightTarget(event, false); }
+function handleFieldMouseEnter(event: Event): void { highlightTarget(event, true); }
+function handleFieldMouseLeave(event: Event): void { highlightTarget(event, false); }
