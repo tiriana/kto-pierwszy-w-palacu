@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// serve.js – serwer statyczny do lokalnego uruchomienia (moduły ES nie działają z file://)
+// serve.js – serwer statyczny z live reloadem do lokalnego developmentu
+// (moduły ES nie działają z file://)
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { watch } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 
 const ROOT = new URL('.', import.meta.url).pathname;
@@ -14,8 +16,47 @@ const TYPES = {
   '.svg': 'image/svg+xml'
 };
 
+const RELOAD_SCRIPT = `<script>new EventSource('/__reload').onmessage = () => location.reload();</script>`;
+
+const clients = new Set();
+let reloadTimer = null;
+
+function onChange(event, file) {
+  if (!file || !/\.(js|css|html)$/.test(file)) return;
+
+  clearTimeout(reloadTimer);
+  reloadTimer = setTimeout(() => {
+    for (const res of clients) res.write('data: reload\n\n');
+  }, 100);
+}
+
+performWatch(join(ROOT, 'js'));
+performWatch(join(ROOT, 'css'));
+performWatch(join(ROOT, 'index.html'));
+
+function performWatch(target) {
+  try {
+    watch(target, { recursive: true }, onChange);
+  } catch {
+    // katalog może nie istnieć – serwer i tak działa
+  }
+}
+
 createServer(async (req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+
+  if (pathname === '/__reload') {
+    res.writeHead(200, {
+      'content-type': 'text/event-stream',
+      'cache-control': 'no-store',
+      connection: 'keep-alive'
+    });
+    res.write('\n');
+    clients.add(res);
+    req.on('close', () => clients.delete(res));
+    return;
+  }
+
   const file = normalize(join(ROOT, pathname === '/' ? 'index.html' : pathname));
 
   if (!file.startsWith(ROOT)) {
@@ -24,8 +65,11 @@ createServer(async (req, res) => {
   }
 
   try {
-    const body = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+    let body = await readFile(file);
+    if (extname(file) === '.html') {
+      body = String(body).replace('</body>', `${RELOAD_SCRIPT}</body>`);
+    }
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(body);
   } catch {
     res.writeHead(404).end('404');
