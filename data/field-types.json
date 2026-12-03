@@ -1,4 +1,5 @@
 {
+  "$schema": "./schema/field-types.schema.json",
   "normal": {
     "label": "",
     "icon": "",
@@ -21,7 +22,10 @@
     "icon": "🏞️",
     "css": "field-river",
     "rules": [
-      { "use": "waitOnRiver", "log": "💧 {player} utknął na rzece – traci kolejkę." }
+      {
+        "use": "waitOnRiver",
+        "log": "💧 {player} utknął na rzece – traci kolejkę."
+      }
     ]
   },
   "swamp": {
@@ -29,7 +33,10 @@
     "icon": "🌿",
     "css": "field-swamp",
     "rules": [
-      { "use": "rollBack", "log": "🌿 {player} wpada w bagno! Rzut: {roll} – cofa się o {roll} pól." }
+      {
+        "use": "rollBack",
+        "log": "🌿 {player} wpada w bagno! Rzut: {roll} – cofa się o {roll} pól."
+      }
     ]
   },
   "forest": {
@@ -37,7 +44,10 @@
     "icon": "🌲",
     "css": "field-forest",
     "rules": [
-      { "use": "skipTurn", "log": "🌲 {player} gubi się w lesie – traci kolejkę." }
+      {
+        "use": "skipTurn",
+        "log": "🌲 {player} gubi się w lesie – traci kolejkę."
+      }
     ]
   },
   "shortcut": {
@@ -45,7 +55,10 @@
     "icon": "➡️",
     "css": "field-shortcut",
     "rules": [
-      { "use": "moveToTarget", "log": "➡️ {player} korzysta ze skrótu → pole {target}!" }
+      {
+        "use": "moveToTarget",
+        "log": "➡️ {player} korzysta ze skrótu → pole {target}!"
+      }
     ]
   },
   "eagle": {
@@ -53,7 +66,10 @@
     "icon": "🦅",
     "css": "field-eagle",
     "rules": [
-      { "use": "moveToTarget", "log": "🦅 {player} ucieka przed orłem → pole {target}!" }
+      {
+        "use": "moveToTarget",
+        "log": "🦅 {player} ucieka przed orłem → pole {target}!"
+      }
     ]
   },
   "fog": {
@@ -61,7 +77,10 @@
     "icon": "🌫️",
     "css": "field-fog",
     "rules": [
-      { "use": "fogNext", "log": "☁️ {player} gubi się w mgle – następna kolejka −3 od rzutu!" }
+      {
+        "use": "fogNext",
+        "log": "☁️ {player} gubi się w mgle – następna kolejka −3 od rzutu!"
+      }
     ]
   },
   "spring": {
@@ -69,7 +88,10 @@
     "icon": "💧",
     "css": "field-spring",
     "rules": [
-      { "use": "extraMove", "log": "✨ {player} trafia na magiczne źródło – dodatkowy ruch!" }
+      {
+        "use": "extraMove",
+        "log": "✨ {player} trafia na magiczne źródło – dodatkowy ruch!"
+      }
     ]
   }
 }

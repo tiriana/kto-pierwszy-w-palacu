@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
 
 import { createGame } from '../js/engine.ts';
 import { CONFIG } from '../js/config.ts';
 import { createRng } from '../js/random.ts';
 import { botStep } from '../js/bot.ts';
 import { validateConfig } from '../js/config-validate.ts';
+import { BEHAVIOR_NAMES } from '../js/behaviors.ts';
 import type { Game, GameConfig, PlayerConfig } from '../js/types.ts';
 
 function bots(count: number): PlayerConfig[] {
@@ -133,4 +135,26 @@ test('walidacja wykrywa zduplikowaną postać i nieznane zachowanie', () => {
     animals: [{ ...CONFIG.animals[0], onRoll: [{ use: 'nie-ma-takiego' }] }]
   } as unknown as GameConfig;
   assert.throws(() => validateConfig(unknown), /nieznane zachowanie/);
+});
+
+test('schema JSON zgadza się z rejestrem zachowań i typami pól', () => {
+  const animalsSchema = JSON.parse(
+    readFileSync(new URL('../data/schema/animals.schema.json', import.meta.url), 'utf8')
+  ) as { $defs: { rule: { properties: { use: { enum: string[] } } } } };
+
+  assert.deepEqual(
+    [...animalsSchema.$defs.rule.properties.use.enum].sort(),
+    [...BEHAVIOR_NAMES].sort(),
+    'enum use w schema musi równać się rejestrowi zachowań'
+  );
+
+  const typesSchema = JSON.parse(
+    readFileSync(new URL('../data/schema/field-types.schema.json', import.meta.url), 'utf8')
+  ) as { properties: Record<string, unknown> };
+
+  assert.deepEqual(
+    Object.keys(typesSchema.properties).sort(),
+    Object.keys(CONFIG.fieldTypes).sort(),
+    'schema musi znać dokładnie te typy pól'
+  );
 });

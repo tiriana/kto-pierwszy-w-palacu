@@ -7,6 +7,9 @@ import type { AnimalConfig, BoardData, Field, FieldTypeConfig, GameConfig } from
 
 const board = boardData as BoardData;
 const animals = (animalsData as { animals: AnimalConfig[] }).animals;
+const fieldTypeMap = Object.fromEntries(
+  Object.entries(fieldTypes as Record<string, unknown>).filter(([key]) => key !== '$schema')
+) as Record<string, FieldTypeConfig>;
 
 function buildFields(data: BoardData): Record<number, Field> {
   const fields: Record<number, Field> = { 0: { id: 0, type: 'normal', target: null } };
@@ -31,7 +34,7 @@ export const CONFIG: GameConfig = {
   start: board.start,
   meta: board.meta,
   rows: board.rows,
-  fieldTypes: fieldTypes as Record<string, FieldTypeConfig>,
+  fieldTypes: fieldTypeMap,
   fields: buildFields(board),
   animals
 };
