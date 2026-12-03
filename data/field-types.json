@@ -85,7 +85,7 @@
         "log": "☁️ {player} gubi się w mgle – następna kolejka −3 od rzutu!"
       }
     ],
-    "description": "Następny rzut mniejszy o 3."
+    "description": "Następny rzut mniejszy o 3 (minimum 1 pole)."
   },
   "spring": {
     "label": "Źródło",
