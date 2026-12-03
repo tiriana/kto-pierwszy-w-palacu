@@ -3,6 +3,17 @@
 import { say, ask, markUsed, fieldWord } from './rule-helpers.ts';
 import type { GameContext, PlayerLike, RuleValues, TurnRequest } from './types.ts';
 
+function targetVars(player: PlayerLike, target: PlayerLike): Record<string, unknown> {
+  const dist = target.position - player.position;
+  return {
+    dist,
+    fieldWord: fieldWord(dist),
+    target: target.position,
+    targetName: target.name,
+    targetEmoji: target.emoji
+  };
+}
+
 export const ROLL_BEHAVIORS = {
   *optionalLeap(
     ctx: GameContext,
@@ -57,30 +68,33 @@ export const ROLL_BEHAVIORS = {
   *chaseAhead(
     ctx: GameContext,
     player: PlayerLike,
-    rule: { within: number; ask: string; options: string[]; acceptLog: string; used?: boolean }
+    rule: { within: number; ask: string; multiAsk?: string; options: string[]; acceptLog: string; used?: boolean }
   ): Generator<TurnRequest, undefined, number> {
     const ahead = ctx.state.players.filter(p =>
       p.id !== player.id && !p.resigned &&
       p.position > player.position && p.position - player.position <= rule.within
-    );
+    ).sort((a, b) => b.position - a.position);
     if (ahead.length === 0) return undefined;
 
-    const target = ahead.reduce((a, b) => (a.position > b.position ? a : b));
-    const dist = target.position - player.position;
-    const extra = {
-      dist,
-      fieldWord: fieldWord(dist),
-      target: target.position,
-      targetName: target.name,
-      targetEmoji: target.emoji
-    };
-    const choice = yield* ask(player, rule, extra);
-
-    if (choice === 0) {
-      markUsed(player, rule);
-      say(ctx, player, rule.acceptLog, extra);
-      ctx.move(player, target.position);
+    let target: PlayerLike;
+    if (ahead.length === 1) {
+      target = ahead[0];
+      const choice = yield* ask(player, rule, targetVars(player, target));
+      if (choice !== 0) return undefined;
+    } else {
+      // Kilku kandydatów: gracz sam wybiera, kogo dogonić.
+      const options = [...ahead.map(p => p.name), rule.options[1] ?? 'Nie'];
+      const targets = ahead
+        .map(p => `${p.emoji} ${p.name} (${p.position - player.position} ${fieldWord(p.position - player.position)} przed Tobą)`)
+        .join(', ');
+      const choice = yield* ask(player, { ask: rule.multiAsk ?? rule.ask, options }, { targets });
+      if (choice >= ahead.length) return undefined;
+      target = ahead[choice];
     }
+
+    markUsed(player, rule);
+    say(ctx, player, rule.acceptLog, targetVars(player, target));
+    ctx.move(player, target.position);
     return undefined;
   },
 

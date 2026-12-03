@@ -64,3 +64,7 @@ test('lis rzuca na ucieczkę tylko z pól o złym efekcie', () => {
   assert.equal(escapeIndex(playerOn('fox', 10)), 1);
   assert.equal(escapeIndex(playerOn('fox', 12)), null);
 });
+
+test('imiona z cyframi nie są traktowane jak liczba pól', () => {
+  assert.equal(bestAnswer(['Gracz 2', 'Gracz 5', 'Nie']), 0);
+});

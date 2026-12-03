@@ -85,12 +85,10 @@ function firstPositive(options: string[]): number {
   return positive >= 0 ? positive : 0;
 }
 
+// Odległość liczymy tylko z opcją jednostki; „Gracz 2” to imię, nie ruch.
 function optionDistance(option: string): number | null {
-  const withUnit = option.match(/(\d+)\s*(?:pól|pola|pole)/i);
-  if (withUnit) return Number(withUnit[1]);
-
-  const plain = option.match(/\d+/);
-  return plain ? Number(plain[0]) : null;
+  const match = option.match(/(\d+)\s*(?:pól|pola|pole)/i);
+  return match ? Number(match[1]) : null;
 }
 
 // Wartość pola dla tego gracza: bazowa reguła typu pola, chyba że postać

@@ -45,7 +45,7 @@ Zasady z oryginalnej ulotki i karty zwierząt: [docs/zasady](docs/zasady/README.
 | 🐴 Osioł | Nie ucieka przed orłem; 6 = dodatkowy rzut i suma (maks. 12); 1 pole od źródła = wejście na źródło + dodatkowy rzut |
 | 🦊 Lis | Po zakończeniu ruchu może rzucić na ucieczkę (6 = ignoruje bagno, skrót, orła lub źródło); ignoruje las i mgłę |
 | 🐸 Żaba | Może odjąć 1 od rzutu; na rzece 4+ = przepływa; na bagnie dostaje dodatkowy ruch (raz w kolejce) |
-| 🐺 Wilk | Dogania pionek do 3 pól do przodu; na rzece 4+ przepływa; na orle 4+ wybiera, czy zostać (bot zostaje) |
+| 🐺 Wilk | Dogania wybrany pionek do 3 pól do przodu; na rzece 4+ przepływa; na orle 4+ wybiera, czy zostać (bot zostaje) |
 | 🐱 Kot | Skrót: przechodząc 4+ = może skorzystać, stając = od razu; las 4+ = brak kary; mgła 4+ = ignoruje |
 | 🦗 Świerszcz | 1 na kostce = wybierz 1-3 pola; ignoruje orła; las/bagno 4+ = ignoruje |
 
