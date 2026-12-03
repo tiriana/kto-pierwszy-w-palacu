@@ -1,0 +1,75 @@
+{
+  "normal": {
+    "label": "",
+    "icon": "",
+    "css": "field-normal"
+  },
+  "start": {
+    "label": "START",
+    "icon": "🏁",
+    "css": "field-start",
+    "double": true
+  },
+  "meta": {
+    "label": "META",
+    "icon": "🏆",
+    "css": "field-meta",
+    "double": true
+  },
+  "river": {
+    "label": "Rzeka",
+    "icon": "🏞️",
+    "css": "field-river",
+    "rules": [
+      { "use": "waitOnRiver", "log": "💧 {player} utknął na rzece – traci kolejkę." }
+    ]
+  },
+  "swamp": {
+    "label": "Bagno",
+    "icon": "🌿",
+    "css": "field-swamp",
+    "rules": [
+      { "use": "rollBack", "log": "🌿 {player} wpada w bagno! Rzut: {roll} – cofa się o {roll} pól." }
+    ]
+  },
+  "forest": {
+    "label": "Las",
+    "icon": "🌲",
+    "css": "field-forest",
+    "rules": [
+      { "use": "skipTurn", "log": "🌲 {player} gubi się w lesie – traci kolejkę." }
+    ]
+  },
+  "shortcut": {
+    "label": "Skrót",
+    "icon": "➡️",
+    "css": "field-shortcut",
+    "rules": [
+      { "use": "moveToTarget", "log": "➡️ {player} korzysta ze skrótu → pole {target}!" }
+    ]
+  },
+  "eagle": {
+    "label": "Orzeł",
+    "icon": "🦅",
+    "css": "field-eagle",
+    "rules": [
+      { "use": "moveToTarget", "log": "🦅 {player} ucieka przed orłem → pole {target}!" }
+    ]
+  },
+  "fog": {
+    "label": "Mgła",
+    "icon": "🌫️",
+    "css": "field-fog",
+    "rules": [
+      { "use": "fogNext", "log": "☁️ {player} gubi się w mgle – następna kolejka −3 od rzutu!" }
+    ]
+  },
+  "spring": {
+    "label": "Źródło",
+    "icon": "💧",
+    "css": "field-spring",
+    "rules": [
+      { "use": "extraMove", "log": "✨ {player} trafia na magiczne źródło – dodatkowy ruch!" }
+    ]
+  }
+}

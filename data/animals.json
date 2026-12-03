@@ -1,0 +1,209 @@
+{
+  "animals": [
+    {
+      "id": "swan",
+      "name": "Łabędź",
+      "emoji": "🦢",
+      "color": "#1565C0",
+      "onField": [
+        { "when": { "field": "river" }, "use": "ignoreField", "log": "{emoji} {player} – Łabędź leci ponad rzeką!" },
+        { "when": { "field": "swamp" }, "use": "ignoreField", "log": "{emoji} {player} – Łabędź unosi się ponad bagnem!" }
+      ],
+      "onRoll": [
+        {
+          "when": { "raw": 6, "unused": true },
+          "use": "optionalLeap",
+          "distance": 9,
+          "used": true,
+          "ask": "🦢 Łabędź wyrzucił 6! Czy chcesz przelecieć 9 pól zamiast {adjusted}?",
+          "options": ["Tak, leć 9 pól!", "Nie, idź {adjusted} pól"],
+          "acceptLog": "🦢 {player} leci 9 pól!"
+        }
+      ]
+    },
+    {
+      "id": "donkey",
+      "name": "Osioł",
+      "emoji": "🐴",
+      "color": "#880E4F",
+      "onField": [
+        { "when": { "field": "eagle" }, "use": "ignoreField", "log": "{emoji} {player} – Osioł nie boi się orła!" }
+      ],
+      "onTurnStart": [
+        {
+          "when": { "nextField": "spring", "unused": true },
+          "use": "springEntry",
+          "used": true,
+          "ask": "🐴 {player} stoi 1 pole przed źródłem! Czy chcesz przejść na źródło i dostać dodatkowy ruch?",
+          "options": ["Tak, na źródło!", "Nie, rzucaj normalnie"],
+          "acceptLog": "🐴 {player} używa zdolności Osła i przechodzi na źródło (pole {position})!",
+          "extraLog": "✨ Źródło! {player} dostaje dodatkowy ruch."
+        }
+      ],
+      "onRoll": [
+        {
+          "when": { "raw": 6, "unused": true },
+          "use": "bonusRoll",
+          "used": true,
+          "log": "🐴 {player} wyrzucił {raw} + bonus {bonus} = {total} pól!"
+        }
+      ]
+    },
+    {
+      "id": "fox",
+      "name": "Lis",
+      "emoji": "🦊",
+      "color": "#E65100",
+      "onField": [
+        { "when": { "field": "forest" }, "use": "ignoreField", "log": "{emoji} {player} – Lis nie traci się w lesie!" },
+        { "when": { "field": "fog" }, "use": "ignoreField", "log": "{emoji} {player} – Lis widzi przez mgłę!" },
+        {
+          "when": { "field": ["river", "swamp", "shortcut", "eagle"] },
+          "use": "escapeRoll",
+          "ask": "🦊 Lis może spróbować ucieczki od efektu pola! Rzucić kostką? (6 = ignorujesz pole)",
+          "options": ["Rzuć!", "Nie, przyjmij efekt"],
+          "rollLog": "🦊 {player} rzuca na ucieczkę: {roll}",
+          "successLog": "✅ Lis ucieka! Ignoruje pole.",
+          "failLog": "❌ Nie udało się uciec.",
+          "onFail": { "default": true },
+          "onDecline": { "default": true }
+        }
+      ]
+    },
+    {
+      "id": "frog",
+      "name": "Żaba",
+      "emoji": "🐸",
+      "color": "#1B5E20",
+      "onField": [
+        {
+          "when": { "field": "river" },
+          "use": "rollGate",
+          "min": 4,
+          "rollLog": "{emoji} {player} rzuca kostką na rzece: {roll}",
+          "passLog": "✅ Sukces! {player} przepływa rzekę!",
+          "onPass": { "ignore": true }
+        },
+        { "when": { "field": "swamp" }, "use": "extraMove", "log": "{emoji} {player} – Żaba kocha bagno! Dodatkowy ruch!" }
+      ],
+      "onRoll": [
+        {
+          "when": { "adjustedMin": 2 },
+          "use": "shiftMove",
+          "delta": -1,
+          "ask": "🐸 Żaba rzuciła {adjusted}. Czy chcesz odjąć 1 i przejść {minVal} pól?",
+          "options": ["Tak, {minVal} pól", "Nie, {adjusted} pól"]
+        }
+      ]
+    },
+    {
+      "id": "wolf",
+      "name": "Wilk",
+      "emoji": "🐺",
+      "color": "#4A148C",
+      "onField": [
+        {
+          "when": { "field": "river" },
+          "use": "rollGate",
+          "min": 4,
+          "rollLog": "{emoji} {player} rzuca kostką na rzece: {roll}",
+          "passLog": "✅ Sukces! {player} przepływa rzekę!",
+          "onPass": { "ignore": true }
+        },
+        {
+          "when": { "field": "eagle" },
+          "use": "rollGate",
+          "min": 4,
+          "rollLog": "{emoji} {player} rzuca kostką na polu orła: {roll}",
+          "passLog": "✅ Wilk odstraszy orła!",
+          "onPass": { "ignore": true }
+        }
+      ],
+      "onMove": [
+        {
+          "when": { "aheadWithin": 3 },
+          "use": "chaseAhead",
+          "within": 3,
+          "used": true,
+          "ask": "🐺 {player}! {targetEmoji} {targetName} jest tylko {dist} {fieldWord} przed Tobą. Dogonić?",
+          "options": ["Doganiaj!", "Nie"],
+          "acceptLog": "🐺 {player} dogania {targetName} na polu {target}!"
+        }
+      ]
+    },
+    {
+      "id": "cat",
+      "name": "Kot",
+      "emoji": "🐱",
+      "color": "#F57F17",
+      "onField": [
+        {
+          "when": { "field": "forest" },
+          "use": "rollGate",
+          "min": 4,
+          "rollLog": "{emoji} {player} rzuca kostką w lesie: {roll}",
+          "passLog": "✅ Kot zwinnie omija gęsty las!",
+          "onPass": { "ignore": true }
+        },
+        {
+          "when": { "field": "fog" },
+          "use": "rollGate",
+          "min": 4,
+          "rollLog": "{emoji} {player} rzuca kostką w mgle: {roll}",
+          "passLog": "✅ Kot czuje drogę przez mgłę!",
+          "onPass": { "ignore": true }
+        },
+        {
+          "when": { "field": "shortcut" },
+          "use": "rollGate",
+          "min": 4,
+          "rollLog": "{emoji} {player} rzuca kostką na skrócie: {roll}",
+          "onPass": {
+            "use": "optionalShortcut",
+            "ask": "🐱 Kot rzucił {roll}! Czy chcesz skorzystać ze skrótu → pole {target}?",
+            "options": ["Tak, skorzystaj!", "Nie, zostań"],
+            "acceptLog": "➡️ {player} korzysta ze skrótu → pole {target}!",
+            "declineLog": "{emoji} {player} rezygnuje ze skrótu."
+          },
+          "onFail": { "use": "moveToTarget", "log": "➡️ {player} przenosi się na pole {target}!" }
+        }
+      ]
+    },
+    {
+      "id": "cricket",
+      "name": "Świerszcz",
+      "emoji": "🦗",
+      "color": "#004D40",
+      "onField": [
+        {
+          "when": { "field": "forest" },
+          "use": "rollGate",
+          "min": 4,
+          "rollLog": "{emoji} {player} rzuca kostką w lesie: {roll}",
+          "passLog": "✅ Świerszcz przeskakuje przez las!",
+          "onPass": { "ignore": true }
+        },
+        {
+          "when": { "field": "swamp" },
+          "use": "rollGate",
+          "min": 4,
+          "rollLog": "{emoji} {player} rzuca kostką na bagnie: {roll}",
+          "passLog": "✅ Świerszcz przeskakuje bagno!",
+          "onPass": { "ignore": true }
+        },
+        { "when": { "field": "eagle" }, "use": "ignoreField", "log": "{emoji} {player} – Świerszcz nie boi się orła!" }
+      ],
+      "onRoll": [
+        {
+          "when": { "raw": 1, "unused": true },
+          "use": "chooseSteps",
+          "used": true,
+          "ask": "🦗 Świerszcz wyrzucił 1! Ile pól chcesz się przesunąć?",
+          "options": ["1 pole", "2 pola", "3 pola"],
+          "values": [1, 2, 3],
+          "acceptLog": "🦗 {player} wybrał przesunięcie o {steps} pol(a)."
+        }
+      ]
+    }
+  ]
+}

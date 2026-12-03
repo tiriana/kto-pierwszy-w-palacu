@@ -1,48 +1,49 @@
-// session.js – tworzy grę z formularza startowego
-
+// session.ts – tworzy grę z formularza startowego
 import { createGame } from './engine.js';
 import { getAnimal } from './config.js';
-
 function readPlayers() {
-  const count = parseInt(document.getElementById('player-count').value);
-  const players = [];
-  const usedAnimals = [];
-
-  for (let i = 0; i < count; i++) {
-    const name = document.getElementById(`player-name-${i}`).value.trim() || `Gracz ${i + 1}`;
-    const animalId = document.getElementById(`player-animal-${i}`).value;
-    const isBot = document.getElementById(`player-bot-${i}`).checked;
-
-    if (usedAnimals.includes(animalId)) {
-      alert(`Zwierzę "${animalId}" jest już wybrane! Każde zwierzę może wybrać tylko jeden gracz.`);
-      return null;
+    const select = document.getElementById('player-count');
+    const count = parseInt(select.value);
+    const players = [];
+    const usedAnimals = [];
+    for (let i = 0; i < count; i++) {
+        const nameInput = document.getElementById(`player-name-${i}`);
+        const animalSelect = document.getElementById(`player-animal-${i}`);
+        const botBox = document.getElementById(`player-bot-${i}`);
+        const name = nameInput.value.trim() || `Gracz ${i + 1}`;
+        const animalId = animalSelect.value;
+        const isBot = botBox.checked;
+        if (usedAnimals.includes(animalId)) {
+            alert(`Zwierzę "${animalId}" jest już wybrane! Każde zwierzę może wybrać tylko jeden gracz.`);
+            return null;
+        }
+        usedAnimals.push(animalId);
+        const animal = getAnimal(animalId);
+        if (!animal)
+            return null;
+        players.push({ name: isBot ? `🤖 ${name}` : name, animal, isBot });
     }
-    usedAnimals.push(animalId);
-    players.push({ name: isBot ? `🤖 ${name}` : name, animal: getAnimal(animalId), isBot });
-  }
-
-  return players;
+    return players;
 }
-
 function readSeed() {
-  const params = new URLSearchParams(location.search);
-  const fromUrl = Number(params.get('seed'));
-  const fromInput = Number(document.getElementById('seed-input')?.value);
-  const seed = fromUrl || fromInput || Math.floor(Math.random() * 1e9);
-
-  params.set('seed', seed);
-  try {
-    history.replaceState(null, '', `?${params}`);
-  } catch {
-    // file:// i inne konteksty bez historii – seed zostaje w dzienniku
-  }
-  return seed;
+    const params = new URLSearchParams(location.search);
+    const fromUrl = Number(params.get('seed'));
+    const seedInput = document.getElementById('seed-input');
+    const fromInput = Number(seedInput?.value);
+    const seed = fromUrl || fromInput || Math.floor(Math.random() * 1e9);
+    params.set('seed', String(seed));
+    try {
+        history.replaceState(null, '', `?${params}`);
+    }
+    catch {
+        // file:// i inne konteksty bez historii – seed zostaje w dzienniku
+    }
+    return seed;
 }
-
 export function createSession() {
-  const players = readPlayers();
-  if (!players) return null;
-
-  const seed = readSeed();
-  return { engine: createGame({ players, seed }), seed };
+    const players = readPlayers();
+    if (!players)
+        return null;
+    const seed = readSeed();
+    return { engine: createGame({ players, seed }), seed };
 }
