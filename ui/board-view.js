@@ -38,7 +38,7 @@ export function renderBoard() {
             cellEl.dataset.id = String(fieldId);
             let targetBadge = '';
             if (field.target !== null) {
-                const arrow = field.type === 'shortcut' ? '➡️' : '🔙';
+                const arrow = field.type === 'shortcut' ? '→' : '←';
                 targetBadge = `<span class="field-target">${arrow}${field.target}</span>`;
             }
             cellEl.innerHTML = `
@@ -132,8 +132,8 @@ function renderBoardLinks(boardEl) {
         marker.appendChild(path);
         defs.appendChild(marker);
     };
-    makeMarker('board-arrow-shortcut', '#a5d6a7');
-    makeMarker('board-arrow-eagle', '#ff4444');
+    makeMarker('board-arrow-shortcut', '#2D2D2A');
+    makeMarker('board-arrow-eagle', '#E67B73');
     svg.appendChild(defs);
     for (const field of Object.values(CONFIG.fields)) {
         if (field.target === null || (field.type !== 'shortcut' && field.type !== 'eagle'))
