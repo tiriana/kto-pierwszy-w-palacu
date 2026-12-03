@@ -11,7 +11,7 @@ export class Player {
     // Flagi stanu na kolejkę / rundę
     skippingTurn;
     fogActive;
-    abilityUsed;
+    usedAbilities;
     constructor({ id, name, animal, isBot }) {
         this.id = id;
         this.name = name;
@@ -22,12 +22,12 @@ export class Player {
         this.resigned = false;
         this.skippingTurn = false;
         this.fogActive = false;
-        this.abilityUsed = false;
+        this.usedAbilities = new Set();
     }
     get emoji() {
         return this.animal.emoji;
     }
     resetTurnFlags() {
-        this.abilityUsed = false;
+        this.usedAbilities = new Set();
     }
 }

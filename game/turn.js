@@ -10,11 +10,7 @@ export function* playTurn(ctx, player) {
         ctx.log(`🌲 ${player.name} traci kolejkę w lesie.`);
         return;
     }
-    const start = (yield* runRules(ctx, player, player.animal.onTurnStart ?? [], {}));
-    if (start?.extraRoll) {
-        yield* rollLoop(ctx, player, true);
-        return;
-    }
+    yield* runRules(ctx, player, player.animal.onTurnStart ?? [], {});
     yield* rollLoop(ctx, player, false);
 }
 function* rollLoop(ctx, player, extra) {
@@ -80,5 +76,5 @@ function* resolveRoll(ctx, player, raw) {
     if (ctx.state.over)
         return false;
     yield* runRules(ctx, player, player.animal.onMove ?? [], { extraMove: extra });
-    return extra;
+    return ctx.extra;
 }

@@ -111,7 +111,7 @@ export function* defaultField(ctx, player) {
         yield* runRules(ctx, player, type.rules, { field: field ?? undefined });
     return true;
 }
-function matches(ctx, player, when = {}, values = {}) {
+function matches(ctx, player, when = {}, values = {}, use) {
     if (when.field !== undefined) {
         const types = Array.isArray(when.field) ? when.field : [when.field];
         if (!ctx.field || !types.includes(ctx.field.type))
@@ -121,7 +121,7 @@ function matches(ctx, player, when = {}, values = {}) {
         return false;
     if (when.adjustedMin !== undefined && !((values.adjusted ?? 0) >= when.adjustedMin))
         return false;
-    if (when.unused && player.abilityUsed)
+    if (when.unused && use !== undefined && player.usedAbilities.has(use))
         return false;
     if (when.nextField !== undefined) {
         const next = CONFIG.fields[player.position + 1];
@@ -138,7 +138,7 @@ function matches(ctx, player, when = {}, values = {}) {
 }
 export function* runRules(ctx, player, rules, values = {}) {
     for (const rule of rules) {
-        if (!matches(ctx, player, rule.when, values))
+        if (!matches(ctx, player, rule.when, values, rule.use))
             continue;
         const behavior = BEHAVIORS[rule.use];
         const result = yield* behavior(ctx, player, rule, values);

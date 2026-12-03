@@ -17,8 +17,8 @@ export function* ask(player, rule, extra = {}) {
     };
 }
 export function markUsed(player, rule) {
-    if (rule.used)
-        player.abilityUsed = true;
+    if (rule.used && rule.use)
+        player.usedAbilities.add(rule.use);
 }
 export function fieldWord(dist) {
     return dist === 1 ? 'pole' : 'pola';
