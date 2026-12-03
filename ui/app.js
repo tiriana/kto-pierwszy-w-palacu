@@ -396,6 +396,15 @@ function clearSimulationResults() {
     simulationGames = 0;
     updateSimulationUi();
 }
+function gamesWord(n) {
+    const last = n % 10;
+    const tens = n % 100;
+    if (n === 1)
+        return 'grę';
+    if (last >= 2 && last <= 4 && (tens < 12 || tens > 14))
+        return 'gry';
+    return 'gier';
+}
 function updateSimulationUi() {
     const progress = document.getElementById('sim-progress');
     const results = document.getElementById('sim-results-view');
@@ -407,16 +416,16 @@ function updateSimulationUi() {
         stopBtn.disabled = !simulation?.running;
     if (progress) {
         if (!simulation) {
-            progress.textContent = simulationGames > 0 ? `Ostatnie: ${simulationGames} gier` : '';
+            progress.textContent = simulationGames > 0 ? `Ostatnie: ${simulationGames} ${gamesWord(simulationGames)}` : '';
         }
         else if (simulation.running) {
             progress.textContent = `Gra ${simulation.done + 1} / ${simulation.total}`;
         }
         else if (simulation.done >= simulation.total) {
-            progress.textContent = `Zakończono ${simulation.done} gier`;
+            progress.textContent = `Zakończono ${simulation.done} ${gamesWord(simulation.done)}`;
         }
         else {
-            progress.textContent = `Zatrzymano po ${simulation.done} grach`;
+            progress.textContent = `Zatrzymano po ${simulation.done} ${gamesWord(simulation.done)}`;
         }
     }
     if (!results)
