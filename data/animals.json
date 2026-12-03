@@ -327,11 +327,9 @@
       "onRoll": [
         {
           "when": {
-            "raw": 1,
-            "unused": true
+            "raw": 1
           },
           "use": "chooseSteps",
-          "used": true,
           "ask": "🦗 Świerszcz wyrzucił 1! Ile pól chcesz się przesunąć?",
           "options": [
             "1 pole",
@@ -346,7 +344,7 @@
           "acceptLog": "🦗 {player} wybrał przesunięcie o {steps} pol(a)."
         }
       ],
-      "description": "W lesie i na bagnie rzuca 4+ i przeskakuje. Nie boi się orła. Sam wybiera, czy iść 1, 2 czy 3 pola."
+      "description": "W lesie i na bagnie rzuca 4+ i przeskakuje. Nie boi się orła. Przy każdej jedynce wybiera, czy iść 1, 2 czy 3 pola."
     }
   ]
 }
