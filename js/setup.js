@@ -1,6 +1,6 @@
 // setup.js – formularz startowy
 
-import { ANIMALS } from './animals.js';
+import { CONFIG } from './config.js';
 
 export function buildSetupForm(count) {
   const form = document.getElementById('players-form');
@@ -22,13 +22,13 @@ export function buildSetupForm(count) {
     animalSel.className = 'setup-animal';
     animalSel.id = `player-animal-${i}`;
 
-    ANIMALS.forEach(a => {
+    CONFIG.animals.forEach(a => {
       const opt = document.createElement('option');
       opt.value = a.id;
       opt.textContent = `${a.emoji} ${a.name}`;
       animalSel.appendChild(opt);
     });
-    animalSel.value = ANIMALS[i % ANIMALS.length].id;
+    animalSel.value = CONFIG.animals[i % CONFIG.animals.length].id;
 
     const botLabel = document.createElement('label');
     botLabel.className = 'setup-bot';

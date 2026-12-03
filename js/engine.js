@@ -1,6 +1,6 @@
 // engine.js – stan gry i maszyna tur; zero DOM, zero timerów
 
-import { START_FIELD, META_FIELD } from './board.js';
+import { CONFIG } from './config.js';
 import { Player } from './player.js';
 import { createRng } from './random.js';
 import { playTurn } from './turn.js';
@@ -9,7 +9,7 @@ export function createGame({ players, seed }) {
   const rng = createRng(seed);
   const listeners = [];
   const state = {
-    players: players.map((p, i) => new Player({ ...p, id: i, colorIndex: i })),
+    players: players.map((p, i) => new Player({ ...p, id: i })),
     currentIdx: 0,
     turn: 0,
     pending: null,
@@ -35,18 +35,22 @@ export function createGame({ players, seed }) {
     state,
     emit,
     log,
+    field: null,
+    extra: false,
+    lastRoll: 0,
 
     roll(player) {
       const value = rng.int(6) + 1;
+      ctx.lastRoll = value;
       emit({ type: 'roll', value, playerId: player.id });
       return value;
     },
 
     move(player, to) {
       const from = player.position;
-      player.position = Math.max(START_FIELD, Math.min(META_FIELD, to));
+      player.position = Math.max(CONFIG.start, Math.min(CONFIG.meta, to));
       emit({ type: 'move', playerId: player.id, from, to: player.position });
-      if (player.position < META_FIELD) return true;
+      if (player.position < CONFIG.meta) return true;
       markWinner(player);
       return false;
     }
@@ -99,6 +103,7 @@ export function createGame({ players, seed }) {
     if (pending.kind === 'roll') {
       const player = current();
       const value = rng.int(6) + 1;
+      ctx.lastRoll = value;
       state.pending = null;
       emit({ type: 'roll', value, playerId: player.id });
       step(value);

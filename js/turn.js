@@ -1,8 +1,8 @@
 // turn.js – przebieg jednej tury
 
-import { BOARD, META_FIELD } from './board.js';
+import { CONFIG } from './config.js';
 import { applyField } from './effects.js';
-import { preMoveAbility, postMoveAbility } from './abilities.js';
+import { runRules } from './behaviors.js';
 
 export function* playTurn(ctx, player) {
   const { state } = ctx;
@@ -23,23 +23,10 @@ export function* playTurn(ctx, player) {
     return;
   }
 
-  if (player.animalId === 'donkey' && !player.abilityUsed) {
-    const next = BOARD[player.position + 1];
-    if (next && next.type === 'spring') {
-      const choice = yield {
-        kind: 'answer',
-        message: `🐴 ${player.name} stoi 1 pole przed źródłem! Czy chcesz przejść na źródło i dostać dodatkowy ruch?`,
-        options: ['Tak, na źródło!', 'Nie, rzucaj normalnie']
-      };
-      if (choice === 0) {
-        player.abilityUsed = true;
-        ctx.log(`🐴 ${player.name} używa zdolności Osła i przechodzi na źródło (pole ${player.position + 1})!`);
-        if (!ctx.move(player, player.position + 1)) return;
-        ctx.log(`✨ Źródło! ${player.name} dostaje dodatkowy ruch.`);
-        yield* rollLoop(ctx, player, true);
-        return;
-      }
-    }
+  const start = yield* runRules(ctx, player, player.animal.onTurnStart || [], {});
+  if (start && start.extraRoll) {
+    yield* rollLoop(ctx, player, true);
+    return;
   }
 
   yield* rollLoop(ctx, player, false);
@@ -54,7 +41,6 @@ function* rollLoop(ctx, player, extra) {
 }
 
 function* resolveRoll(ctx, player, raw) {
-  const { state } = ctx;
   let adjusted = raw;
 
   if (player.fogActive) {
@@ -65,14 +51,16 @@ function* resolveRoll(ctx, player, raw) {
     ctx.log(`${player.emoji} ${player.name} rzucił ${raw}.`);
   }
 
-  const steps = yield* preMoveAbility(ctx, player, raw, adjusted);
-  const to = Math.min(META_FIELD, player.position + steps);
+  const values = { raw, adjusted, minVal: Math.max(1, adjusted - 1) };
+  const steps = (yield* runRules(ctx, player, player.animal.onRoll || [], values)) ?? adjusted;
+  const to = Math.min(CONFIG.meta, player.position + steps);
 
   ctx.log(`🚶 ${player.name} → pole ${to}`);
   if (!ctx.move(player, to)) return false;
 
   const extra = yield* applyField(ctx, player);
-  if (state.over) return false;
+  if (ctx.state.over) return false;
 
-  return yield* postMoveAbility(ctx, player, extra);
+  yield* runRules(ctx, player, player.animal.onMove || [], { extraMove: extra });
+  return extra;
 }

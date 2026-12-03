@@ -1,6 +1,7 @@
 // session.js – tworzy grę z formularza startowego
 
 import { createGame } from './engine.js';
+import { getAnimal } from './config.js';
 
 function readPlayers() {
   const count = parseInt(document.getElementById('player-count').value);
@@ -17,7 +18,7 @@ function readPlayers() {
       return null;
     }
     usedAnimals.push(animalId);
-    players.push({ name: isBot ? `🤖 ${name}` : name, animalId, isBot });
+    players.push({ name: isBot ? `🤖 ${name}` : name, animal: getAnimal(animalId), isBot });
   }
 
   return players;

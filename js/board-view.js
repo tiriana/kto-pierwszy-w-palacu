@@ -1,28 +1,15 @@
 // board-view.js – rysowanie planszy i strzałek skrótów/orłów
 
-import { BOARD, BOARD_ROWS, START_FIELD, META_FIELD } from './board.js';
-
-export const FIELD_TYPE_META = {
-  normal:   { label: '',     icon: '',    css: 'field-normal'   },
-  start:    { label: 'START', icon: '🏁', css: 'field-start'   },
-  meta:     { label: 'META',  icon: '🏆', css: 'field-meta'    },
-  river:    { label: 'Rzeka',  icon: '🏞️', css: 'field-river'   },
-  swamp:    { label: 'Bagno',  icon: '🌿', css: 'field-swamp'   },
-  forest:   { label: 'Las',    icon: '🌲', css: 'field-forest'  },
-  shortcut: { label: 'Skrót',  icon: '➡️', css: 'field-shortcut'},
-  eagle:    { label: 'Orzeł',  icon: '🦅', css: 'field-eagle'   },
-  fog:      { label: 'Mgła',   icon: '🌫️', css: 'field-fog'     },
-  spring:   { label: 'Źródło', icon: '💧', css: 'field-spring'  }
-};
+import { CONFIG } from './config.js';
 
 export function renderBoard() {
   const boardEl = document.getElementById('board');
   boardEl.innerHTML = '';
 
-  const displayRows = [...BOARD_ROWS].reverse();
+  const displayRows = [...CONFIG.rows].reverse();
 
   displayRows.forEach((row, rowIdx) => {
-    const srcRowIdx = BOARD_ROWS.length - 1 - rowIdx;
+    const srcRowIdx = CONFIG.rows.length - 1 - rowIdx;
     const isPathRow = srcRowIdx % 2 === 0;
     const laneIdx = Math.floor(srcRowIdx / 2);
     const dirClass = !isPathRow
@@ -41,10 +28,10 @@ export function renderBoard() {
         return;
       }
 
-      const field = BOARD[fieldId];
-      const meta = FIELD_TYPE_META[field.type] || FIELD_TYPE_META.normal;
+      const field = CONFIG.fields[fieldId];
+      const meta = CONFIG.fieldTypes[field.type] || CONFIG.fieldTypes.normal;
 
-      cellEl.className = `field ${meta.css}${(field.type === 'start' || field.type === 'meta') ? ' field-double' : ''}`;
+      cellEl.className = `field ${meta.css}${meta.double ? ' field-double' : ''}`;
       cellEl.id = `field-${fieldId}`;
       cellEl.dataset.id = fieldId;
 
@@ -128,11 +115,10 @@ function renderBoardLinks(boardEl) {
   makeMarker('board-arrow-eagle', '#ff4444');
   svg.appendChild(defs);
 
-  for (let fieldId = START_FIELD; fieldId <= META_FIELD; fieldId++) {
-    const field = BOARD[fieldId];
-    if (!field || field.target === null || (field.type !== 'shortcut' && field.type !== 'eagle')) continue;
+  for (const field of Object.values(CONFIG.fields)) {
+    if (field.target === null || (field.type !== 'shortcut' && field.type !== 'eagle')) continue;
 
-    const fromEl = document.getElementById(`field-${fieldId}`);
+    const fromEl = document.getElementById(`field-${field.id}`);
     const toEl = document.getElementById(`field-${field.target}`);
     if (!fromEl || !toEl) continue;
 
@@ -165,7 +151,7 @@ function setupFieldHoverListeners() {
   if (!board) return;
 
   document.querySelectorAll('[data-id]').forEach(fieldEl => {
-    const field = BOARD[parseInt(fieldEl.dataset.id)];
+    const field = CONFIG.fields[parseInt(fieldEl.dataset.id)];
     if (field && field.target !== null) fieldEl.classList.add('field-interactive');
   });
 
@@ -177,7 +163,7 @@ function highlightTarget(event, add) {
   const fieldEl = event.target.closest('[data-id]');
   if (!fieldEl) return;
 
-  const field = BOARD[parseInt(fieldEl.dataset.id)];
+  const field = CONFIG.fields[parseInt(fieldEl.dataset.id)];
   if (!field || field.target === null) return;
 
   fieldEl.classList.toggle('field-highlighted', add);
