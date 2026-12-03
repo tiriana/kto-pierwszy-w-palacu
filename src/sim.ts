@@ -2,7 +2,7 @@
 // sim.ts – partie headless: silnik + bot, bez DOM i bez opóźnień
 
 import { createGame } from './game/engine.ts';
-import { botStep } from './game/bot.ts';
+import { botStep, type BotStyle } from './game/bot.ts';
 import { CONFIG } from './game/config.ts';
 import { validateConfig } from './game/config-validate.ts';
 import type { AnimalConfig, Game } from './game/types.ts';
@@ -12,6 +12,7 @@ interface Args {
   players: string;
   seed: number;
   animals: string[] | null;
+  bot: BotStyle;
   json: boolean;
 }
 
@@ -26,7 +27,7 @@ interface Report {
   wins: Record<string, number>;
 }
 
-const DEFAULTS: Args = { games: 100, players: '2-7', seed: 1, animals: null, json: false };
+const DEFAULTS: Args = { games: 100, players: '2-7', seed: 1, animals: null, bot: 'smart', json: false };
 const MAX_ACTIONS = 100000;
 
 function parseArgs(argv: string[]): Args {
@@ -44,6 +45,7 @@ function parseArgs(argv: string[]): Args {
     else if (flag === '--players') args.players = value;
     else if (flag === '--seed') args.seed = Number(value);
     else if (flag === '--animals') args.animals = value.split(',').map(s => s.trim()).filter(Boolean);
+    else if (flag === '--bot') args.bot = value === 'random' ? 'random' : 'smart';
   }
 
   return args;
@@ -64,14 +66,14 @@ function playerCounts(text: string): number[] {
   return counts.filter(n => n >= 2 && n <= CONFIG.animals.length);
 }
 
-function playGame(animals: AnimalConfig[], seed: number): { game: Game; actions: number } {
+function playGame(animals: AnimalConfig[], seed: number, bot: BotStyle): { game: Game; actions: number } {
   const players = animals.map((animal, i) => ({ name: `Bot ${i + 1}`, animal, isBot: true }));
   const game = createGame({ players, seed });
   game.start();
 
   let actions = 0;
   while (!game.state.over && actions < MAX_ACTIONS) {
-    if (!botStep(game)) break;
+    if (!botStep(game, bot)) break;
     actions++;
   }
 
@@ -85,7 +87,7 @@ function runConfig({ games, count, animals, seed }: { games: number; count: numb
   let actions = 0;
 
   for (let i = 0; i < games; i++) {
-    const { game, actions: used } = playGame(animals, seed + i);
+    const { game, actions: used } = playGame(animals, seed + i, args.bot);
     turns += game.state.turn;
     actions += used;
 

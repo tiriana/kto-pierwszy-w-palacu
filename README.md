@@ -13,6 +13,8 @@ Kod to TypeScript kompilowany przez `tsc` (bez bundlera). Lokalnie: `npm run dev
 3. Kliknij **Rozpocznij grę!** – gracze kolejno rzucają kostką.
 4. Wygrywa ten, kto pierwszy dotrze na **METĘ** (pole 123).
 
+Boty domyślnie grają zachłannie: w pytaniach wybierają opcję, która posuwa najdalej (np. lot łabędzia zamiast zwykłego ruchu), a w formularzu można przełączyć je na losowe.
+
 Ziarno (`?seed=123` lub pole w formularzu) sprawia, że kości są powtarzalne: ten sam seed i te same odpowiedzi dają identyczną partię. Prędkość (`?speed=4`, `?delay=0` lub przełącznik w panelu) przyspiesza animacje — dostępne są 1×, 4×, 8×, 16× i tryb natychmiastowy.
 
 ## Symulacje w przeglądarce
@@ -53,15 +55,16 @@ Plansza, typy pól i postacie to dane w `data/`:
 2. `data/field-types.json` – wygląd i domyślne reguły typu pola (rzeka, bagno, las...).
 3. `data/animals.json` – postacie: dane oraz reguły `{ on, when, use }` wybierające zachowania.
 
-Zachowania (`js/behaviors.js`, `js/behaviors-roll.js`) to jedyny kod znający mechanikę. Postać nie zawiera kodu — wybiera nazwane zachowanie z parametrami, a pole — swoje reguły domyślne. `js/config-validate.js` sprawdza przy starcie, czy nie ma literówek w nazwach zachowań, typach pól i celach skrótów.
+Zachowania (`src/game/behaviors.ts`, `src/game/behaviors-roll.ts`) to jedyny kod znający mechanikę. Postać nie zawiera kodu — wybiera nazwane zachowanie z parametrami, a pole — swoje reguły domyślne. `src/game/config-validate.ts` sprawdza przy starcie, czy nie ma literówek w nazwach zachowań, typach pól i celach skrótów.
 
 ## Symulacje bez przeglądarki
 
 Silnik nie dotyka DOM-u, więc partie można liczyć z linii poleceń:
 
 ```
-node sim.ts --games 1000 --players 2-7 --seed 1
-node sim.ts --games 500 --players 3 --animals swan,donkey,fox --json
+node src/sim.ts --games 1000 --players 2-7 --seed 1
+node src/sim.ts --games 500 --players 3 --animals swan,donkey,fox --json
+node src/sim.ts --games 500 --players 7 --seed 1 --bot random
 ```
 
 Raport podaje liczbę ukończonych partii, średnią liczbę tur i decyzji oraz zwycięstwa według zwierząt. Ten sam `--seed` daje identyczny raport.

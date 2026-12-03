@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert';
+
+import { bestAnswer, pickAnswer } from '../src/game/bot.ts';
+
+test('bot wybiera opcję z największą liczbą pól', () => {
+  assert.equal(bestAnswer(['Tak, 2 pól', 'Nie, 3 pól']), 1);
+  assert.equal(bestAnswer(['Tak, leć 9 pól!', 'Nie, idź 4 pól']), 0);
+  assert.equal(bestAnswer(['1 pole', '2 pola', '3 pola']), 2);
+});
+
+test('bez liczb bot bierze pierwszą opcję bez przeczenia', () => {
+  assert.equal(bestAnswer(['Rzuć!', 'Nie, przyjmij efekt']), 0);
+  assert.equal(bestAnswer(['Doganiaj!', 'Nie']), 0);
+  assert.equal(bestAnswer(['Nie, czekaj', 'Tak, idź']), 1);
+});
+
+test('losowy bot pyta generator o indeks', () => {
+  const options = ['a', 'b', 'c'];
+  assert.equal(pickAnswer(options, 'random', n => n - 1), 2);
+  assert.equal(pickAnswer(options, 'smart', () => {
+    throw new Error('smart nie losuje');
+  }), 0);
+});

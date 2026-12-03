@@ -3,7 +3,7 @@
 import { CONFIG } from '../game/config.ts';
 import { createSession } from './session.ts';
 import { buildSetupForm } from './setup.ts';
-import { botStep } from '../game/bot.ts';
+import { botStep, type BotStyle } from '../game/bot.ts';
 import * as view from './view.ts';
 import * as dialogs from './dialogs.ts';
 import * as board from './board-view.ts';
@@ -25,6 +25,7 @@ interface Simulation {
 let engine: Game | null = null;
 let viewPositions = new Map<number, number>();
 let delays: Delays = delaysForSpeed(initialSpeed(location.search));
+let botStyle: BotStyle = 'smart';
 let queue: GameEvent[] = [];
 let busy = false;
 let generation = 0;
@@ -178,7 +179,7 @@ function botAct(): void {
   const game = engine;
   if (!game || game.state.over) return;
   try {
-    botStep(game);
+    botStep(game, botStyle);
     afterEngineCall();
   } catch (err) {
     const player = game.state.players[game.state.currentIdx];
@@ -375,6 +376,14 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('sim-start')?.addEventListener('click', startSimulation);
   document.getElementById('sim-stop')?.addEventListener('click', stopSimulation);
   document.getElementById('sim-clear')?.addEventListener('click', clearSimulationResults);
+
+  const botStyleSel = document.getElementById('bot-style') as HTMLSelectElement | null;
+  if (botStyleSel) {
+    botStyle = botStyleSel.value === 'random' ? 'random' : 'smart';
+    botStyleSel.addEventListener('change', () => {
+      botStyle = botStyleSel.value === 'random' ? 'random' : 'smart';
+    });
+  }
 
   const speedSel = document.getElementById('speed-select') as HTMLSelectElement | null;
   if (speedSel) {
