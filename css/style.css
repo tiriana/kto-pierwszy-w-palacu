@@ -48,31 +48,29 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 
 /* ── Szkielet ────────────────────────────────────────────────────────────── */
 .app-shell {
-  display: grid;
-  grid-template-rows: 44px minmax(0, 1fr);
   height: 100dvh;
   padding: 8px 12px;
-  gap: 8px;
 }
-
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-}
-
-.app-title { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
-.app-title h1 { font-size: 1.15rem; white-space: nowrap; }
-.app-subtitle { font-size: .8rem; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .main-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
   gap: 12px;
+  height: 100%;
   min-height: 0;
 }
+
+.side-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 2px;
+}
+.side-header h1 { font-size: 1.05rem; white-space: nowrap; }
+.app-subtitle { font-size: .78rem; opacity: .7; }
+.side-header .secondary-btn { margin-top: 3px; }
 
 .board-column {
   display: grid;
@@ -92,7 +90,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 
 .sidebar {
   display: grid;
-  grid-template-rows: 132px 320px minmax(0, 1fr) 84px;
+  grid-template-rows: auto 132px 320px minmax(0, 1fr) 84px;
   gap: 8px;
   min-height: 0;
 }
@@ -626,11 +624,11 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 /* ── Responsywność ───────────────────────────────────────────────────────── */
 @media (max-width: 1100px) {
   body { overflow: auto; }
-  .app-shell { height: auto; min-height: 100dvh; grid-template-rows: auto auto; }
-  .app-subtitle { display: none; }
-  .main-workspace { grid-template-columns: 1fr; }
+  .app-shell { height: auto; min-height: 100dvh; }
+  .main-workspace { grid-template-columns: 1fr; height: auto; }
+  .side-header { margin-top: 4px; }
   .board-wrapper { overflow: auto; min-height: 55vh; justify-content: flex-start; align-items: flex-start; }
-  .sidebar { grid-template-rows: 132px 320px 260px 84px; }
+  .sidebar { grid-template-rows: auto 132px 320px 260px 84px; }
 }
 
 @media (max-width: 640px) {
