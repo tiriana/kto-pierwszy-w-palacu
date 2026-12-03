@@ -53,7 +53,7 @@
   },
   "shortcut": {
     "label": "Skrót",
-    "icon": "➡️",
+    "icon": "➜",
     "css": "field-shortcut",
     "rules": [
       {
