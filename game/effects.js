@@ -7,7 +7,9 @@ export function* applyField(ctx, player, mode = 'land') {
         return false;
     ctx.field = field;
     ctx.extra = false;
-    const rules = (player.animal.onField ?? []).filter(rule => mode === 'land' || rule.trigger === 'pass');
+    // Reguła z triggerem "pass" działa tylko wtedy, gdy pole jest przechodzone,
+    // a nie kiedy ruch się na nim kończy.
+    const rules = (player.animal.onField ?? []).filter(rule => mode === 'pass' ? rule.trigger === 'pass' : rule.trigger !== 'pass');
     const handled = yield* runRules(ctx, player, rules, { field });
     // Przy przejściu nie działa domyślna reguła pola – liczy się tylko zdolność postaci.
     if (mode === 'land' && handled === undefined)
