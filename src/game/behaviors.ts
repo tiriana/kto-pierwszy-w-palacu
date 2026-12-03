@@ -164,14 +164,14 @@ export function* defaultField(ctx: GameContext, player: PlayerLike): Generator<T
   return true;
 }
 
-function matches(ctx: GameContext, player: PlayerLike, when: When = {}, values: RuleValues = {}): boolean {
+function matches(ctx: GameContext, player: PlayerLike, when: When = {}, values: RuleValues = {}, use?: BehaviorName): boolean {
   if (when.field !== undefined) {
     const types = Array.isArray(when.field) ? when.field : [when.field];
     if (!ctx.field || !types.includes(ctx.field.type)) return false;
   }
   if (when.raw !== undefined && when.raw !== values.raw) return false;
   if (when.adjustedMin !== undefined && !((values.adjusted ?? 0) >= when.adjustedMin)) return false;
-  if (when.unused && player.abilityUsed) return false;
+  if (when.unused && use !== undefined && player.usedAbilities.has(use)) return false;
 
   if (when.nextField !== undefined) {
     const next = CONFIG.fields[player.position + 1];
@@ -194,7 +194,7 @@ export function* runRules(
   values: RuleValues = {}
 ): Generator<TurnRequest, unknown, number> {
   for (const rule of rules) {
-    if (!matches(ctx, player, rule.when, values)) continue;
+    if (!matches(ctx, player, rule.when, values, rule.use)) continue;
     const behavior = BEHAVIORS[rule.use] as unknown as BehaviorFn;
     const result = yield* behavior(ctx, player, rule, values);
     if (result !== undefined) return result;

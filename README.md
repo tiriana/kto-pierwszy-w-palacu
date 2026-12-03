@@ -42,7 +42,7 @@ Zasady z oryginalnej ulotki i karty zwierząt: [docs/zasady](docs/zasady/README.
 | Zwierzę | Specjalne zdolności |
 |---|---|
 | 🦢 Łabędź | Ignoruje rzekę i bagno; przy 6 → lot na 9 pól zamiast ruchu (raz na turę, także przy mgle) |
-| 🐴 Osioł | Nie ucieka przed orłem; 6 = dodatkowy rzut i suma (maks. 12); 1 pole od źródła = wejście na źródło + dodatkowy rzut |
+| 🐴 Osioł | Nie ucieka przed orłem; 6 = dodatkowy rzut i suma (maks. 12, po mgle −3); zatrzymanie 1 pole przed źródłem = wejście na źródło + dodatkowy rzut |
 | 🦊 Lis | Po zakończeniu ruchu może rzucić na ucieczkę (6 = ignoruje bagno, skrót, orła lub źródło); ignoruje las i mgłę |
 | 🐸 Żaba | Może odjąć 1 od rzutu; na rzece 4+ = przepływa; na bagnie dostaje dodatkowy ruch (raz w kolejce) |
 | 🐺 Wilk | Dogania wybrany pionek do 3 pól do przodu; na rzece 4+ przepływa; na orle 4+ wybiera, czy zostać (bot zostaje) |

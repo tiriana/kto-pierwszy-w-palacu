@@ -15,12 +15,7 @@ export function* playTurn(ctx: GameContext, player: PlayerLike): Generator<TurnR
     return;
   }
 
-  const start = (yield* runRules(ctx, player, player.animal.onTurnStart ?? [], {})) as { extraRoll?: boolean } | undefined;
-  if (start?.extraRoll) {
-    yield* rollLoop(ctx, player, true);
-    return;
-  }
-
+  yield* runRules(ctx, player, player.animal.onTurnStart ?? [], {});
   yield* rollLoop(ctx, player, false);
 }
 
@@ -91,5 +86,5 @@ function* resolveRoll(ctx: GameContext, player: PlayerLike, raw: number): Genera
   if (ctx.state.over) return false;
 
   yield* runRules(ctx, player, player.animal.onMove ?? [], { extraMove: extra });
-  return extra;
+  return ctx.extra;
 }

@@ -15,7 +15,7 @@ export class Player {
   // Flagi stanu na kolejkę / rundę
   skippingTurn: boolean;
   fogActive: boolean;
-  abilityUsed: boolean;
+  usedAbilities: Set<string>;
 
   constructor({ id, name, animal, isBot }: { id: number; name: string; animal: AnimalConfig; isBot?: boolean }) {
     this.id = id;
@@ -28,7 +28,7 @@ export class Player {
 
     this.skippingTurn = false;
     this.fogActive = false;
-    this.abilityUsed = false;
+    this.usedAbilities = new Set();
   }
 
   get emoji(): string {
@@ -36,6 +36,6 @@ export class Player {
   }
 
   resetTurnFlags(): void {
-    this.abilityUsed = false;
+    this.usedAbilities = new Set();
   }
 }

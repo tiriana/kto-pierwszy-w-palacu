@@ -37,9 +37,10 @@ export const ROLL_BEHAVIORS = {
     values: RuleValues
   ): Generator<TurnRequest, number, number> {
     const bonus = ctx.roll(player);
-    const total = (values.raw ?? 0) + bonus;
+    const base = values.adjusted ?? values.raw ?? 0;
+    const total = base + bonus;
     markUsed(player, rule);
-    say(ctx, player, rule.log, { raw: values.raw, bonus, total });
+    say(ctx, player, rule.log, { raw: values.raw, base, bonus, total });
     return total;
   },
 
@@ -102,14 +103,16 @@ export const ROLL_BEHAVIORS = {
     ctx: GameContext,
     player: PlayerLike,
     rule: { ask: string; options: string[]; acceptLog: string; extraLog: string; used?: boolean }
-  ): Generator<TurnRequest, { extraRoll: boolean } | undefined, number> {
+  ): Generator<TurnRequest, boolean, number> {
     const choice = yield* ask(player, rule);
-    if (choice !== 0) return undefined;
+    if (choice !== 0) return false;
+
+    if (!ctx.move(player, player.position + 1)) return false;
 
     markUsed(player, rule);
-    say(ctx, player, rule.acceptLog, { position: player.position + 1 });
-    if (!ctx.move(player, player.position + 1)) return undefined;
+    say(ctx, player, rule.acceptLog, { position: player.position });
     say(ctx, player, rule.extraLog);
-    return { extraRoll: true };
+    ctx.extra = true;
+    return true;
   }
 };

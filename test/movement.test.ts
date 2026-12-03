@@ -11,7 +11,7 @@ function playerOn(animalId: string, position: number): PlayerLike {
   return {
     id: 0, name: 'Gracz', emoji: '', color: '', position, animal,
     isBot: false, resigned: false, skippingTurn: false,
-    fogActive: false, abilityUsed: false, resetTurnFlags() {}
+    fogActive: false, usedAbilities: new Set(), resetTurnFlags() {}
   };
 }
 

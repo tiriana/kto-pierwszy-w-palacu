@@ -27,8 +27,8 @@ export function* ask(
   };
 }
 
-export function markUsed(player: PlayerLike, rule: { used?: boolean }): void {
-  if (rule.used) player.abilityUsed = true;
+export function markUsed(player: PlayerLike, rule: { used?: boolean; use?: string }): void {
+  if (rule.used && rule.use) player.usedAbilities.add(rule.use);
 }
 
 export function fieldWord(dist: number): string {

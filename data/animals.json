@@ -55,23 +55,6 @@
           "log": "{emoji} {player} – Osioł nie boi się orła!"
         }
       ],
-      "onTurnStart": [
-        {
-          "when": {
-            "nextField": "spring",
-            "unused": true
-          },
-          "use": "springEntry",
-          "used": true,
-          "ask": "🐴 {player} stoi 1 pole przed źródłem! Czy chcesz przejść na źródło i dostać dodatkowy ruch?",
-          "options": [
-            "Tak, na źródło!",
-            "Nie, rzucaj normalnie"
-          ],
-          "acceptLog": "🐴 {player} używa zdolności Osła i przechodzi na źródło (pole {position})!",
-          "extraLog": "✨ Źródło! {player} dostaje dodatkowy ruch."
-        }
-      ],
       "onRoll": [
         {
           "when": {
@@ -80,10 +63,27 @@
           },
           "use": "bonusRoll",
           "used": true,
-          "log": "🐴 {player} wyrzucił {raw} + bonus {bonus} = {total} pól!"
+          "log": "🐴 {player}: {base} + bonus {bonus} = {total} pól!"
         }
       ],
-      "description": "Nie boi się orła. Gdy wyrzuci 6, rzuca jeszcze raz i sumuje wynik (maks. 12). Stojąc przed źródłem, może wejść na nie i dostać dodatkowy rzut (raz w kolejce)."
+      "description": "Nie boi się orła. Gdy wyrzuci 6, rzuca jeszcze raz i sumuje wynik (mgła obniża sumę o 3). Zatrzymując się 1 pole przed źródłem, może na nie wejść i dostać dodatkowy rzut.",
+      "onMove": [
+        {
+          "when": {
+            "nextField": "spring",
+            "unused": true
+          },
+          "use": "springEntry",
+          "used": true,
+          "ask": "🐴 {player} stanął 1 pole przed źródłem! Czy chcesz przejść na źródło i dostać dodatkowy ruch?",
+          "options": [
+            "Tak, na źródło!",
+            "Nie, dziękuję"
+          ],
+          "acceptLog": "🐴 {player} używa zdolności Osła i przechodzi na źródło (pole {position})!",
+          "extraLog": "✨ Źródło! {player} dostaje dodatkowy ruch."
+        }
+      ]
     },
     {
       "id": "fox",

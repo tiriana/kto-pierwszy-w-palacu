@@ -135,7 +135,7 @@ export interface PlayerLike extends RunnerPlayer {
   isBot: boolean;
   skippingTurn: boolean;
   fogActive: boolean;
-  abilityUsed: boolean;
+  usedAbilities: Set<string>;
   resetTurnFlags(): void;
 }
 
