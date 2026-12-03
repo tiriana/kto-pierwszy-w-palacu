@@ -13,6 +13,7 @@ validateConfig();
 let engine = null;
 let viewPositions = new Map();
 let delays = delaysForSpeed(initialSpeed(location.search));
+let botStyle = 'smart';
 let queue = [];
 let busy = false;
 let generation = 0;
@@ -149,7 +150,7 @@ function botAct() {
     if (!game || game.state.over)
         return;
     try {
-        botStep(game);
+        botStep(game, botStyle);
         afterEngineCall();
     }
     catch (err) {
@@ -331,6 +332,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('sim-start')?.addEventListener('click', startSimulation);
     document.getElementById('sim-stop')?.addEventListener('click', stopSimulation);
     document.getElementById('sim-clear')?.addEventListener('click', clearSimulationResults);
+    const botStyleSel = document.getElementById('bot-style');
+    if (botStyleSel) {
+        botStyle = botStyleSel.value === 'random' ? 'random' : 'smart';
+        botStyleSel.addEventListener('change', () => {
+            botStyle = botStyleSel.value === 'random' ? 'random' : 'smart';
+        });
+    }
     const speedSel = document.getElementById('speed-select');
     if (speedSel) {
         speedSel.value = String(initialSpeed(location.search));
