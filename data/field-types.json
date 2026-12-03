@@ -37,7 +37,7 @@
         "log": "🌿 {player} wpada w bagno! Rzut: {roll} – cofa się o {roll} pól."
       }
     ],
-    "description": "Cofasz się o tyle pól, ile wyrzucisz."
+    "description": "Cofasz się o tyle pól, ile wyrzucisz. Pole, na którym się zatrzymasz, nic nie robi."
   },
   "forest": {
     "label": "Las",

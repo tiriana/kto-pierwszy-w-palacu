@@ -47,6 +47,7 @@ const FIELD_BEHAVIORS = {
   *rollBack(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnRequest, boolean, number> {
     const roll = ctx.roll(player);
     say(ctx, player, rule.log, { roll });
+    // Cofanie to przeniesienie, więc rzeka i skróty na drodze nic nie zatrzymują.
     ctx.move(player, Math.max(CONFIG.start, player.position - roll));
     return true;
   },
