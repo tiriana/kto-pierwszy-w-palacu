@@ -82,7 +82,8 @@
             "chooseSteps",
             "shiftMove",
             "chaseAhead",
-            "springEntry"
+            "springEntry",
+            "rollToStay"
           ]
         },
         "when": {
