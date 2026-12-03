@@ -2,11 +2,18 @@
 
 import boardData from '../../data/board.json' with { type: 'json' };
 import animalsData from '../../data/animals.json' with { type: 'json' };
+import houseRules from '../../data/house-rules.json' with { type: 'json' };
 import fieldTypes from '../../data/field-types.json' with { type: 'json' };
 import type { AnimalConfig, BoardData, Field, FieldTypeConfig, GameConfig } from './types.ts';
 
 const board = boardData as BoardData;
-const animals = (animalsData as { animals: AnimalConfig[] }).animals;
+const printAnimals = (animalsData as { animals: AnimalConfig[] }).animals;
+const houseOverrides = (houseRules as { animals: Record<string, Partial<AnimalConfig>> }).animals;
+const houseAnimals = printAnimals.map(animal =>
+  houseOverrides[animal.id] ? { ...animal, ...houseOverrides[animal.id] } : animal
+);
+
+export type Ruleset = 'print' | 'house';
 const fieldTypeMap = Object.fromEntries(
   Object.entries(fieldTypes as Record<string, unknown>).filter(([key]) => key !== '$schema')
 ) as Record<string, FieldTypeConfig>;
@@ -37,8 +44,12 @@ export const CONFIG: GameConfig = {
   river: board.river ?? [],
   fieldTypes: fieldTypeMap,
   fields: buildFields(board),
-  animals
+  animals: printAnimals
 };
+
+export function setRuleset(rules: Ruleset): void {
+  CONFIG.animals = rules === 'house' ? houseAnimals : printAnimals;
+}
 
 export function getAnimal(id: string): AnimalConfig | null {
   return CONFIG.animals.find(a => a.id === id) ?? null;

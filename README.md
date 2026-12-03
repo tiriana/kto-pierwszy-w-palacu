@@ -58,8 +58,23 @@ Plansza, typy pól i postacie to dane w `data/`:
 1. `data/board.json` – układ wężyka, instancje pól (`{ "15": { "type": "shortcut", "target": 21 } }`) oraz kafelki rzeki na tle (`river`: proste, łuki i trójniki z obrotem).
 2. `data/field-types.json` – wygląd i domyślne reguły typu pola (rzeka, bagno, las...).
 3. `data/animals.json` – postacie: dane oraz reguły `{ on, when, use }` wybierające zachowania.
+4. `data/house-rules.json` – zasady domowe: nadpisania postaci względem `data/animals.json` (tylko zmienione pola; reszta zostaje z druku).
 
 Zachowania (`src/game/behaviors.ts`, `src/game/behaviors-roll.ts`) to jedyny kod znający mechanikę. Postać nie zawiera kodu — wybiera nazwane zachowanie z parametrami, a pole — swoje reguły domyślne. `src/game/config-validate.ts` sprawdza przy starcie, czy nie ma literówek w nazwach zachowań, typach pól i celach skrótów.
+
+## Zasady domowe
+
+Przełącznik **Zasady** w panelu (albo `?rules=house`) zamienia moc postaci na wersję domową. `data/house-rules.json` nadpisuje tylko wybrane pola, więc każda zmiana jest widoczna w jednym miejscu:
+
+1. **Żaba** nie odejmuje już 1 od rzutu — zostaje jej przepływanie rzeki na 4+ i dodatkowy ruch na bagnie.
+2. **Łabędź** przy szóstce leci 6 pól zamiast 9.
+3. **Kot** przy 5 lub 6 idzie o 1 pole dalej.
+4. **Lis** przy 5 lub 6 idzie o 1 pole dalej.
+5. **Świerszcz** przy jedynce wybiera 1 albo 2 pola (nie 3).
+6. **Wilk** dogania gracza do 2 pól przed sobą (nie 3).
+7. **Osioł** bez zmian.
+
+W 15 000 partiach z mądrym botem i losowymi ziarnami oryginalne zasady dają żabie 49% i łabędziowi 27% (kot i lis po 1%), a domowe mieszczą wszystkie postacie w 11–17% przy średnim polu 98–103.
 
 ## Symulacje bez przeglądarki
 
@@ -70,6 +85,8 @@ node src/sim.ts --games 1000
 node src/sim.ts --games 500 --config moj.config.json --json
 node src/sim.ts --games 500 --bot random --seed 42
 node src/sim.ts --games 500 --config losowy.config.json  # "seed": "random"
+node src/sim.ts --games 5000 --rules house
+node src/sim.ts --games 5000 --rules print   # domyślne, oryginalne
 ```
 
 Raport podaje dla każdej postaci liczbę wygranych, procent i średnie pole, na którym kończyła partie, oraz liczbę partii przerwanych. Domyślna konfiguracja to wszyscy bohaterowie z mądrym botem. Kolejność graczy jest losowana w każdej partii (osobnym generatorem, więc ten sam seed daje te same kości i tę samą kolejność).

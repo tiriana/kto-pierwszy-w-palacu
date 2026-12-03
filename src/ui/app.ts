@@ -1,6 +1,6 @@
 // app.ts – spina silnik z widokiem: tryb konfiguracji i gry, kolejka zdarzeń, bot, symulacje
 
-import { CONFIG } from '../game/config.ts';
+import { CONFIG, setRuleset, type Ruleset } from '../game/config.ts';
 import { createSession } from './session.ts';
 import { getSlotModes, renderSetupSlots, setAllBots, setSlotsChangeListener } from './setup.ts';
 import { botStep, type BotStyle } from '../game/bot.ts';
@@ -12,6 +12,10 @@ import { closeRules, openRules, renderLegend } from './legend.ts';
 import { delaysForSpeed, initialSpeed, type Delays } from './delays.ts';
 import { createWatchdog } from './watchdog.ts';
 import { validateConfig } from '../game/config-validate.ts';
+
+const rulesParam = new URLSearchParams(location.search).get('rules');
+const initialRules: Ruleset = rulesParam === 'house' ? 'house' : 'print';
+setRuleset(initialRules);
 import type { Game, GameEvent, PlayerLike } from '../game/types.ts';
 import type { SlotMode } from './session.ts';
 
@@ -559,6 +563,28 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('rules-btn')?.addEventListener('click', openRules);
   document.getElementById('rules-close')?.addEventListener('click', closeRules);
   document.getElementById('rules-overlay')?.addEventListener('click', closeRules);
+
+  const rulesSel = document.getElementById('rules-mode') as HTMLSelectElement | null;
+  if (rulesSel) {
+    rulesSel.value = initialRules;
+    rulesSel.addEventListener('change', () => {
+      const rules: Ruleset = rulesSel.value === 'house' ? 'house' : 'print';
+      setRuleset(rules);
+
+      const params = new URLSearchParams(location.search);
+      if (rules === 'house') params.set('rules', 'house');
+      else params.delete('rules');
+      try {
+        const query = params.toString();
+        history.replaceState(null, '', query ? `?${query}` : location.pathname);
+      } catch {
+        // bez historii zostaje sama zmiana w tej sesji
+      }
+
+      renderLegend();
+      showSetup();
+    });
+  }
 
   const botStyleSel = document.getElementById('bot-style') as HTMLSelectElement | null;
   if (botStyleSel) {

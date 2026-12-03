@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { createGame } from './game/engine.ts';
 import { botStep, type BotStyle } from './game/bot.ts';
-import { CONFIG } from './game/config.ts';
+import { CONFIG, setRuleset, type Ruleset } from './game/config.ts';
 import { validateConfig } from './game/config-validate.ts';
 import type { AnimalConfig } from './game/types.ts';
 
@@ -20,6 +20,7 @@ interface Args {
   seed?: number;
   bot?: BotStyle;
   players?: number;
+  rules: Ruleset;
   json: boolean;
 }
 
@@ -34,12 +35,13 @@ interface Report {
   games: number;
   seed: number | 'random';
   bot: BotStyle;
+  rules: Ruleset;
   unfinished: number;
   animals: Record<string, AnimalReport>;
 }
 
 const DEFAULT_CONFIG = 'sim.config.json';
-const DEFAULTS: Args = { games: 100, config: DEFAULT_CONFIG, json: false };
+const DEFAULTS: Args = { games: 100, config: DEFAULT_CONFIG, rules: 'print', json: false };
 const MAX_ACTIONS = 100000;
 
 function parseArgs(argv: string[]): Args {
@@ -58,6 +60,7 @@ function parseArgs(argv: string[]): Args {
     else if (flag === '--seed') args.seed = Number(value);
     else if (flag === '--players') args.players = Number(value);
     else if (flag === '--bot') args.bot = value === 'random' ? 'random' : 'smart';
+    else if (flag === '--rules') args.rules = value === 'house' ? 'house' : 'print';
   }
 
   return args;
@@ -115,7 +118,7 @@ function playGame(animals: AnimalConfig[], seed: number, bot: BotStyle) {
   return game;
 }
 
-function run({ games, animals, seed, bot }: { games: number; animals: AnimalConfig[]; seed: number | null; bot: BotStyle }): Report {
+function run({ games, animals, seed, bot, rules }: { games: number; animals: AnimalConfig[]; seed: number | null; bot: BotStyle; rules: Ruleset }): Report {
   const stats = new Map<string, AnimalReport>();
   for (const animal of animals) stats.set(animal.id, { wins: 0, games: 0, avgField: 0 });
 
@@ -146,6 +149,7 @@ function run({ games, animals, seed, bot }: { games: number; animals: AnimalConf
     games,
     seed: seed === null ? 'random' : seed,
     bot,
+    rules,
     unfinished,
     animals: Object.fromEntries(stats)
   };
@@ -153,7 +157,7 @@ function run({ games, animals, seed, bot }: { games: number; animals: AnimalConf
 
 function printText(report: Report): void {
   console.log(`${report.players} graczy, ${report.games} gier, seed ${report.seed}, bot ${report.bot}, `
-    + `przerwanych ${report.unfinished}`);
+    + `zasady ${report.rules === 'house' ? 'domowe' : 'oryginalne'}, przerwanych ${report.unfinished}`);
 
   const rows = Object.entries(report.animals).sort((a, b) => b[1].wins - a[1].wins);
   for (const [animalId, stat] of rows) {
@@ -170,6 +174,7 @@ if (args.seed !== undefined && (!Number.isInteger(args.seed) || args.seed < 1)) 
   fail('--seed musi być liczbą całkowitą ≥ 1');
 }
 const config = loadConfig(args.config);
+setRuleset(args.rules);
 validateConfig();
 
 const players = args.players ?? config.players;
@@ -182,7 +187,8 @@ const report = run({
   games: args.games,
   animals: CONFIG.animals.slice(0, players),
   seed: args.seed ?? config.seed,
-  bot: args.bot ?? config.bot
+  bot: args.bot ?? config.bot,
+  rules: args.rules
 });
 
 if (args.json) console.log(JSON.stringify(report, null, 2));

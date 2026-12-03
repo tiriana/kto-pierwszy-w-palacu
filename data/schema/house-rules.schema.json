@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Zasady domowe",
+  "description": "Nadpisania postaci względem data/animals.json; brakujące pola biorą się z zasad oryginalnych.",
+  "type": "object",
+  "required": [
+    "animals"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "animals": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "onField": {
+            "$ref": "./animals.schema.json#/$defs/rules"
+          },
+          "onRoll": {
+            "$ref": "./animals.schema.json#/$defs/rules"
+          },
+          "onMove": {
+            "$ref": "./animals.schema.json#/$defs/rules"
+          },
+          "onTurnStart": {
+            "$ref": "./animals.schema.json#/$defs/rules"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

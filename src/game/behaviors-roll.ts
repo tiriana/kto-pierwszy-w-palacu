@@ -15,6 +15,17 @@ function targetVars(player: PlayerLike, target: PlayerLike): Record<string, unkn
 }
 
 export const ROLL_BEHAVIORS = {
+  *addSteps(
+    ctx: GameContext,
+    player: PlayerLike,
+    rule: { delta: number; log?: string },
+    values: RuleValues
+  ): Generator<TurnRequest, number, number> {
+    const steps = (values.adjusted ?? 0) + rule.delta;
+    if (rule.log) say(ctx, player, rule.log, { ...values, steps });
+    return steps;
+  },
+
   *optionalLeap(
     ctx: GameContext,
     player: PlayerLike,
