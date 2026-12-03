@@ -216,6 +216,9 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 }
 
 #board {
+  --river-edge: #37456b;
+  --river-fill: #56699c;
+  --river-bank: #eff4fb;
   display: inline-flex;
   flex-direction: column;
   gap: 2px;
@@ -224,6 +227,32 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   border: 1px solid var(--clr-border);
   border-radius: var(--radius);
   position: relative;
+}
+
+/* Rzeka leży pod kartami pól; karty rzeki mają własny pasek. */
+.river-layer {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  grid-template-columns: repeat(17, var(--field-size));
+  grid-auto-rows: var(--field-size);
+  gap: 2px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.river-tile {
+  position: relative;
+  min-width: 0;
+}
+
+.river-tile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .board-row {
@@ -322,7 +351,16 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 .field-normal   { background: #f5f0e0; color: #333; }
 .field-start    { background: #c8f7c5; color: #1a5e1a; border-color: #4caf50; }
 .field-meta     { background: #fff176; color: #5d4037; border-color: #ffd600; }
-.field-river    { background: #b3e5fc; color: #01579b; border-color: #29b6f6; }
+.field-river {
+  background: linear-gradient(to right,
+    var(--river-bank) 0 24%,
+    var(--river-edge) 24% 27%,
+    var(--river-fill) 27% 73%,
+    var(--river-edge) 73% 76%,
+    var(--river-bank) 76%);
+  color: #10233f;
+  border-color: #8fa4cf;
+}
 .field-swamp    { background: #c5e1a5; color: #33691e; border-color: #8bc34a; }
 .field-forest   { background: #7cb342; color: #103d14; border-color: #2e7d32; }
 .field-shortcut { background: #81c784; color: #0b3d20; border-color: #2e7d32; }

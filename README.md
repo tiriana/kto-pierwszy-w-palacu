@@ -53,7 +53,7 @@ Zasady z oryginalnej ulotki i karty zwierząt: [docs/zasady](docs/zasady/README.
 
 Plansza, typy pól i postacie to dane w `data/`:
 
-1. `data/board.json` – układ wężyka oraz instancje pól (`{ "15": { "type": "shortcut", "target": 21 } }`).
+1. `data/board.json` – układ wężyka, instancje pól (`{ "15": { "type": "shortcut", "target": 21 } }`) oraz kafelki rzeki na tle (`river`: proste, łuki i trójniki z obrotem).
 2. `data/field-types.json` – wygląd i domyślne reguły typu pola (rzeka, bagno, las...).
 3. `data/animals.json` – postacie: dane oraz reguły `{ on, when, use }` wybierające zachowania.
 

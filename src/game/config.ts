@@ -34,6 +34,7 @@ export const CONFIG: GameConfig = {
   start: board.start,
   meta: board.meta,
   rows: board.rows,
+  river: board.river ?? [],
   fieldTypes: fieldTypeMap,
   fields: buildFields(board),
   animals

@@ -1,6 +1,18 @@
-// board-view.ts – rysowanie planszy i strzałek skrótów/orłów
+// board-view.ts – rysowanie planszy, rzeki i strzałek skrótów/orłów
 
 import { CONFIG } from '../game/config.ts';
+import type { RiverTile } from '../game/types.ts';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// Ramiona wychodzą 3 jednostki poza kafelek, żeby rzeka nie pękała w 2px szczelinach.
+const OVERSHOOT = 3;
+const EDGE = 100 + OVERSHOOT;
+export const RIVER_PATHS: Record<RiverTile['tile'], string> = {
+  straight: `M -${OVERSHOOT} 50 L ${EDGE} 50`,
+  bend: `M 50 -${OVERSHOOT} L 50 18 Q 50 50 82 50 L ${EDGE} 50`,
+  tee: `M -${OVERSHOOT} 50 L ${EDGE} 50 M 50 50 L 50 ${EDGE}`
+};
 
 export function renderBoard(): void {
   const boardEl = document.getElementById('board');
@@ -55,7 +67,44 @@ export function renderBoard(): void {
     boardEl.appendChild(rowEl);
   });
 
+  renderRiver(boardEl);
   setupFieldHoverListeners();
+}
+
+function renderRiver(boardEl: HTMLElement): void {
+  const layer = document.createElement('div');
+  layer.className = 'river-layer';
+
+  for (const tile of CONFIG.river) {
+    const cell = document.createElement('div');
+    cell.className = 'river-tile';
+    cell.style.gridRow = String(tile.row + 1);
+    cell.style.gridColumn = String(tile.col + 1);
+    if (tile.rotate) cell.style.transform = `rotate(${tile.rotate}deg)`;
+    cell.appendChild(riverTileSvg(tile.tile));
+    layer.appendChild(cell);
+  }
+
+  boardEl.appendChild(layer);
+}
+
+function riverTileSvg(kind: RiverTile['tile']): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.style.overflow = 'visible';
+
+  for (const [color, width] of [['var(--river-edge)', 52], ['var(--river-fill)', 46]] as const) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', RIVER_PATHS[kind]);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', String(width));
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+  }
+
+  return svg;
 }
 
 // Plansza jest ukryta przy wczytaniu, więc strzałki rysujemy dopiero po pokazaniu ekranu.
@@ -81,7 +130,6 @@ function edgePoint(cx: number, cy: number, towardX: number, towardY: number, hal
 }
 
 function renderBoardLinks(boardEl: HTMLElement): void {
-  const SVG_NS = 'http://www.w3.org/2000/svg';
   const oldSvg = boardEl.querySelector('.board-links');
   if (oldSvg) oldSvg.remove();
 

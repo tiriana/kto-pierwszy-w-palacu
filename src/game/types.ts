@@ -89,10 +89,18 @@ export interface Field {
   target: number | null;
 }
 
+export interface RiverTile {
+  row: number;
+  col: number;
+  tile: 'straight' | 'bend' | 'tee';
+  rotate?: 0 | 90 | 180 | 270;
+}
+
 export interface BoardData {
   start: number;
   meta: number;
   rows: number[][];
+  river?: RiverTile[];
   fields: Record<string, { type: string; target?: number }>;
 }
 
@@ -100,6 +108,7 @@ export interface GameConfig {
   start: number;
   meta: number;
   rows: number[][];
+  river: RiverTile[];
   fieldTypes: Record<string, FieldTypeConfig>;
   fields: Record<number, Field>;
   animals: AnimalConfig[];
