@@ -110,7 +110,8 @@
             "field": [
               "swamp",
               "shortcut",
-              "eagle"
+              "eagle",
+              "spring"
             ]
           },
           "use": "escapeRoll",
@@ -130,7 +131,7 @@
           }
         }
       ],
-      "description": "W lesie i mgle nie ma kary. Przed efektem pola może rzucić na ucieczkę (6 = ignoruje pole)."
+      "description": "W lesie i mgle rzuca 4+ i ignoruje pole. Po ruchu może rzucić 6 i zignorować bagno, skrót, orła lub źródło."
     },
     {
       "id": "frog",
