@@ -17,7 +17,7 @@ Boty domyślnie grają zachłannie, ale oceniają pole docelowe: skrót, źród�
 
 Cała gra mieści się na jednym ekranie: plansza po lewej, a po prawej tytuł z przyciskiem zasad, karta akcji (konfiguracja albo tura), siedem slotów zwierząt (każdy przełącza się człowiek → bot → brak), dziennik zdarzeń / wyniki symulacji i ustawienia symulacji. Zasady i postacie otwierają się w oknie nakładki.
 
-Ziarno (`?seed=123` lub pole w formularzu) sprawia, że kości są powtarzalne: ten sam seed i te same odpowiedzi dają identyczną partię. Prędkość (`?speed=4`, `?delay=0` lub przełącznik w panelu) przyspiesza animacje — dostępne są 1×, 4×, 8×, 16× i tryb natychmiastowy.
+Ziarno (`?seed=123` lub pole w formularzu) sprawia, że kości są powtarzalne: ten sam seed i te same odpowiedzi dają identyczną partię. Ziarno obowiązuje jedną grę — po starcie znika z adresu i z pola, więc kolejna partia losuje nowe (chyba że wpiszesz je ponownie). Prędkość (`?speed=4`, `?delay=0` lub przełącznik w panelu) przyspiesza animacje — dostępne są 1×, 4×, 8×, 16× i tryb natychmiastowy.
 
 ## Symulacje w przeglądarce
 
