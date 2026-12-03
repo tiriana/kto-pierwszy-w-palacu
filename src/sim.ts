@@ -1,33 +1,45 @@
 #!/usr/bin/env node
-// sim.ts – partie headless: silnik + bot, bez DOM i bez opóźnień
+// sim.ts – partie headless z pliku konfiguracyjnego
 
+import { readFileSync } from 'node:fs';
 import { createGame } from './game/engine.ts';
 import { botStep, type BotStyle } from './game/bot.ts';
 import { CONFIG } from './game/config.ts';
 import { validateConfig } from './game/config-validate.ts';
-import type { AnimalConfig, Game } from './game/types.ts';
+import type { AnimalConfig } from './game/types.ts';
+
+interface SimConfig {
+  players: number;
+  bot: BotStyle;
+  seed: number;
+}
 
 interface Args {
   games: number;
-  players: string;
-  seed: number;
-  animals: string[] | null;
-  bot: BotStyle;
+  config: string;
+  seed?: number;
+  bot?: BotStyle;
+  players?: number;
   json: boolean;
+}
+
+interface AnimalReport {
+  wins: number;
+  games: number;
+  avgField: number;
 }
 
 interface Report {
   players: number;
-  animals: string[];
   games: number;
   seed: number;
+  bot: BotStyle;
   unfinished: number;
-  avgTurns: number;
-  avgActions: number;
-  wins: Record<string, number>;
+  animals: Record<string, AnimalReport>;
 }
 
-const DEFAULTS: Args = { games: 100, players: '2-7', seed: 1, animals: null, bot: 'smart', json: false };
+const DEFAULT_CONFIG = 'sim.config.json';
+const DEFAULTS: Args = { games: 100, config: DEFAULT_CONFIG, json: false };
 const MAX_ACTIONS = 100000;
 
 function parseArgs(argv: string[]): Args {
@@ -42,31 +54,51 @@ function parseArgs(argv: string[]): Args {
     if (!value) continue;
 
     if (flag === '--games') args.games = Number(value);
-    else if (flag === '--players') args.players = value;
+    else if (flag === '--config') args.config = value;
     else if (flag === '--seed') args.seed = Number(value);
-    else if (flag === '--animals') args.animals = value.split(',').map(s => s.trim()).filter(Boolean);
+    else if (flag === '--players') args.players = Number(value);
     else if (flag === '--bot') args.bot = value === 'random' ? 'random' : 'smart';
   }
 
   return args;
 }
 
-function playerCounts(text: string): number[] {
-  const counts: number[] = [];
-
-  for (const part of text.split(',')) {
-    const range = part.trim().match(/^(\d+)-(\d+)$/);
-    if (range) {
-      for (let n = Number(range[1]); n <= Number(range[2]); n++) counts.push(n);
-    } else if (Number(part)) {
-      counts.push(Number(part));
-    }
+function loadConfig(path: string): SimConfig {
+  let raw: string;
+  try {
+    raw = readFileSync(path, 'utf8');
+  } catch {
+    fail(`nie mogę odczytać pliku konfiguracji: ${path}`);
   }
 
-  return counts.filter(n => n >= 2 && n <= CONFIG.animals.length);
+  let data: Record<string, unknown>;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    fail(`plik konfiguracji nie jest poprawnym JSON-em: ${path}`);
+  }
+
+  const players = Number(data.players);
+  if (!Number.isInteger(players) || players < 2 || players > CONFIG.animals.length) {
+    fail(`"players" musi być liczbą 2–${CONFIG.animals.length}`);
+  }
+
+  if (data.bot !== undefined && data.bot !== 'smart' && data.bot !== 'random') {
+    fail('"bot" musi być "smart" albo "random"');
+  }
+  const bot: BotStyle = data.bot === 'random' ? 'random' : 'smart';
+  const seed = data.seed === undefined ? 1 : Number(data.seed);
+  if (!Number.isInteger(seed) || seed < 1) fail('"seed" musi być liczbą całkowitą ≥ 1');
+
+  return { players, bot, seed };
 }
 
-function playGame(animals: AnimalConfig[], seed: number, bot: BotStyle): { game: Game; actions: number } {
+function fail(message: string): never {
+  console.error(`Błąd: ${message}`);
+  process.exit(1);
+}
+
+function playGame(animals: AnimalConfig[], seed: number, bot: BotStyle) {
   const players = animals.map((animal, i) => ({ name: `Bot ${i + 1}`, animal, isBot: true }));
   const game = createGame({ players, seed });
   game.start();
@@ -77,76 +109,74 @@ function playGame(animals: AnimalConfig[], seed: number, bot: BotStyle): { game:
     actions++;
   }
 
-  return { game, actions };
+  return game;
 }
 
-function runConfig({ games, count, animals, seed }: { games: number; count: number; animals: AnimalConfig[]; seed: number }): Report {
-  const wins = new Map<string, number>();
+function run({ games, animals, seed, bot }: { games: number; animals: AnimalConfig[]; seed: number; bot: BotStyle }): Report {
+  const stats = new Map<string, AnimalReport>();
+  for (const animal of animals) stats.set(animal.id, { wins: 0, games: 0, avgField: 0 });
+
+  const fields = new Map<string, number>();
   let unfinished = 0;
-  let turns = 0;
-  let actions = 0;
 
   for (let i = 0; i < games; i++) {
-    const { game, actions: used } = playGame(animals, seed + i, args.bot);
-    turns += game.state.turn;
-    actions += used;
-
+    const game = playGame(animals, seed + i, bot);
     const winner = game.state.winner;
-    if (!game.state.over || !winner) {
-      unfinished++;
-    } else {
-      wins.set(winner.animal.id, (wins.get(winner.animal.id) ?? 0) + 1);
+    if (!game.state.over || !winner) unfinished++;
+
+    for (const player of game.state.players) {
+      const stat = stats.get(player.animal.id);
+      if (!stat) continue;
+      stat.games++;
+      stat.wins += winner && player.id === winner.id ? 1 : 0;
+      fields.set(player.animal.id, (fields.get(player.animal.id) ?? 0) + player.position);
     }
   }
 
+  for (const [animalId, stat] of stats) {
+    stat.avgField = Number(((fields.get(animalId) ?? 0) / Math.max(1, stat.games)).toFixed(1));
+  }
+
   return {
-    players: count,
-    animals: animals.map(a => a.id),
+    players: animals.length,
     games,
     seed,
+    bot,
     unfinished,
-    avgTurns: Number((turns / games).toFixed(1)),
-    avgActions: Number((actions / games).toFixed(1)),
-    wins: Object.fromEntries(wins)
+    animals: Object.fromEntries(stats)
   };
 }
 
 function printText(report: Report): void {
-  console.log(`${report.players} graczy: ${report.games} gier, przerwanych ${report.unfinished}, `
-    + `śr. ${report.avgTurns} tur, śr. ${report.avgActions} decyzji`);
+  console.log(`${report.players} graczy, ${report.games} gier, seed ${report.seed}, bot ${report.bot}, `
+    + `przerwanych ${report.unfinished}`);
 
-  for (const [animalId, wins] of Object.entries(report.wins).sort((a, b) => b[1] - a[1])) {
+  const rows = Object.entries(report.animals).sort((a, b) => b[1].wins - a[1].wins);
+  for (const [animalId, stat] of rows) {
     const animal = CONFIG.animals.find(a => a.id === animalId);
-    const pct = Math.round((wins / report.games) * 100);
-    console.log(`  ${animal ? animal.emoji + ' ' + animal.name : animalId}: ${wins} (${pct}%)`);
+    const name = animal ? `${animal.emoji} ${animal.name}` : animalId;
+    const pct = Math.round((stat.wins / Math.max(1, stat.games)) * 100);
+    const avg = stat.avgField.toFixed(1).replace('.', ',');
+    console.log(`  ${name} — ${stat.wins} wygranych (${pct}%) · śr. pole ${avg}`);
   }
 }
-
-validateConfig();
 
 const args = parseArgs(process.argv.slice(2));
-const reports: Report[] = [];
+const config = loadConfig(args.config);
+validateConfig();
 
-for (const count of playerCounts(args.players)) {
-  let animals = CONFIG.animals.slice(0, count);
-
-  if (args.animals) {
-    const chosen = args.animals.slice(0, count)
-      .map(id => CONFIG.animals.find(a => a.id === id))
-      .filter((a): a is AnimalConfig => a !== undefined);
-
-    if (chosen.length < count) {
-      console.error(`Nieznane zwierzę w --animals (dostępne: ${CONFIG.animals.map(a => a.id).join(', ')})`);
-      process.exit(1);
-    }
-    animals = chosen;
-  }
-
-  reports.push(runConfig({ games: args.games, count, animals, seed: args.seed }));
+const players = args.players ?? config.players;
+if (!Number.isInteger(players) || players < 2 || players > CONFIG.animals.length) {
+  fail(`--players musi być liczbą 2–${CONFIG.animals.length}`);
 }
+if (!Number.isInteger(args.games) || args.games < 1) fail('--games musi być liczbą ≥ 1');
 
-if (args.json) {
-  console.log(JSON.stringify(reports, null, 2));
-} else {
-  reports.forEach(printText);
-}
+const report = run({
+  games: args.games,
+  animals: CONFIG.animals.slice(0, players),
+  seed: args.seed ?? config.seed,
+  bot: args.bot ?? config.bot
+});
+
+if (args.json) console.log(JSON.stringify(report, null, 2));
+else printText(report);

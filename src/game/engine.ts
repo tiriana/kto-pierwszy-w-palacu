@@ -13,9 +13,17 @@ export function createGame({ players, seed }: { players: PlayerConfig[]; seed: n
   const emit = (event: GameEvent): void => { for (const fn of listeners) fn(event); };
   const log = (text: string): void => emit({ type: 'log', text });
 
+  // Kolejność tur losuje osobny generator, więc kości padają tak samo dla danego ziarna
+  const order = [...players];
+  const orderRng = createRng(seed + 1);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = orderRng.int(i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+
   let ctx: GameContext;
   const runner = createRunner<PlayerLike>({
-    players: players.map((p, i) => new Player({ id: i, name: p.name, animal: p.animal, isBot: p.isBot })),
+    players: order.map((p, i) => new Player({ id: i, name: p.name, animal: p.animal, isBot: p.isBot })),
     playTurn: player => playTurn(ctx, player),
     emit
   });

@@ -59,15 +59,15 @@ Zachowania (`src/game/behaviors.ts`, `src/game/behaviors-roll.ts`) to jedyny kod
 
 ## Symulacje bez przeglądarki
 
-Silnik nie dotyka DOM-u, więc partie można liczyć z linii poleceń:
+Silnik nie dotyka DOM-u, więc partie można liczyć z linii poleceń. Konfiguracja siedzi w `sim.config.json` (liczba graczy, bot, ziarno), a liczbę gier podajesz w wywołaniu:
 
 ```
-node src/sim.ts --games 1000 --players 2-7 --seed 1
-node src/sim.ts --games 500 --players 3 --animals swan,donkey,fox --json
-node src/sim.ts --games 500 --players 7 --seed 1 --bot random
+node src/sim.ts --games 1000
+node src/sim.ts --games 500 --config moj.config.json --json
+node src/sim.ts --games 500 --bot random --seed 42
 ```
 
-Raport podaje liczbę ukończonych partii, średnią liczbę tur i decyzji oraz zwycięstwa według zwierząt. Ten sam `--seed` daje identyczny raport.
+Raport podaje dla każdej postaci liczbę wygranych, procent i średnie pole, na którym kończyła partie, oraz liczbę partii przerwanych. Domyślna konfiguracja to wszyscy bohaterowie z mądrym botem. Kolejność graczy jest losowana w każdej partii (osobnym generatorem, więc ten sam seed daje te same kości i tę samą kolejność).
 
 ## Struktura plików
 
@@ -107,5 +107,6 @@ src/
     watchdog.ts          – bot, który nie podejmie decyzji, opuszcza stół
     app.ts               – spina silnik z widokiem: kolejka zdarzeń, bot, symulacje
   sim.ts                 – partie headless (silnik + bot) i raport
+sim.config.json          – domyślna konfiguracja symulacji CLI
   serve.ts               – dev server: tsc, serwowanie, live reload
 ```
