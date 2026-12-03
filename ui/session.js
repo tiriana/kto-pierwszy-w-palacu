@@ -11,15 +11,20 @@ export function participants(modes) {
     });
     return players;
 }
-function readSeed() {
+// Ziarno jest jednorazowe: po starcie znika z adresu i z pola, więc kolejna
+// gra losuje nowe. Wpisane albo podane w adresie obowiązuje tylko tę grę.
+function takeSeed() {
     const params = new URLSearchParams(location.search);
-    const fromUrl = Number(params.get('seed'));
     const seedInput = document.getElementById('seed-input');
     const fromInput = Number(seedInput?.value);
-    const seed = fromUrl || fromInput || Math.floor(Math.random() * 1e9);
-    params.set('seed', String(seed));
+    const fromUrl = Number(params.get('seed'));
+    const seed = fromInput || fromUrl || Math.floor(Math.random() * 1e9);
+    if (seedInput)
+        seedInput.value = '';
+    params.delete('seed');
+    const query = params.toString();
     try {
-        history.replaceState(null, '', `?${params}`);
+        history.replaceState(null, '', query ? `?${query}` : location.pathname);
     }
     catch {
         // file:// i inne konteksty bez historii – seed zostaje w dzienniku
@@ -32,6 +37,6 @@ export function createSession(modes, forcedSeed) {
         alert('Potrzeba co najmniej dwóch graczy – ustaw w slotach człowieka albo bota.');
         return null;
     }
-    const seed = forcedSeed ?? readSeed();
+    const seed = forcedSeed ?? takeSeed();
     return { engine: createGame({ players, seed }), seed };
 }
