@@ -8,14 +8,14 @@
   },
   "start": {
     "label": "START",
-    "icon": "🏁",
+    "icon": "➜",
     "css": "field-start",
     "double": true,
     "description": "Start gry."
   },
   "meta": {
     "label": "META",
-    "icon": "🏆",
+    "icon": "🏰",
     "css": "field-meta",
     "double": true,
     "description": "Kto dotrze tu pierwszy, wygrywa."
@@ -29,7 +29,7 @@
   },
   "swamp": {
     "label": "Bagno",
-    "icon": "🌿",
+    "icon": "🐊",
     "css": "field-swamp",
     "rules": [
       {
@@ -77,7 +77,7 @@
   },
   "fog": {
     "label": "Mgła",
-    "icon": "🌫️",
+    "icon": "☁️",
     "css": "field-fog",
     "rules": [
       {
@@ -89,7 +89,7 @@
   },
   "spring": {
     "label": "Źródło",
-    "icon": "💧",
+    "icon": "⛲",
     "css": "field-spring",
     "rules": [
       {
