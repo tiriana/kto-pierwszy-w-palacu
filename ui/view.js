@@ -105,7 +105,6 @@ export function renderPlayerList(players, currentIdx, positionOf = p => p.positi
         card.style.borderColor = p.color;
         const statusIcon = [
             p.skippingTurn ? '🚫' : '',
-            p.waitingOnRiver ? '💧' : '',
             p.fogActive ? '☁️' : ''
         ].filter(Boolean).join(' ');
         card.innerHTML = `

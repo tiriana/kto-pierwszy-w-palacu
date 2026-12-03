@@ -1,13 +1,8 @@
 // behaviors.ts – jedyny kod znający mechanikę; postacie i pola tylko go wybierają
 import { CONFIG } from './config.js';
-import { say, ask } from './rule-helpers.js';
+import { say, ask, markUsed } from './rule-helpers.js';
 import { ROLL_BEHAVIORS } from './behaviors-roll.js';
 const FIELD_BEHAVIORS = {
-    *waitOnRiver(ctx, player, rule) {
-        say(ctx, player, rule.log);
-        player.waitingOnRiver = true;
-        return true;
-    },
     *skipTurn(ctx, player, rule) {
         say(ctx, player, rule.log);
         player.skippingTurn = true;
@@ -21,6 +16,7 @@ const FIELD_BEHAVIORS = {
     *extraMove(ctx, player, rule) {
         say(ctx, player, rule.log);
         ctx.extra = true;
+        markUsed(player, rule);
         return true;
     },
     *ignoreField(ctx, player, rule) {

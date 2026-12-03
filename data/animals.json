@@ -108,7 +108,6 @@
         {
           "when": {
             "field": [
-              "river",
               "swamp",
               "shortcut",
               "eagle"
@@ -153,10 +152,12 @@
         },
         {
           "when": {
-            "field": "swamp"
+            "field": "swamp",
+            "unused": true
           },
           "use": "extraMove",
-          "log": "{emoji} {player} – Żaba kocha bagno! Dodatkowy ruch!"
+          "log": "{emoji} {player} – Żaba kocha bagno! Dodatkowy ruch!",
+          "used": true
         }
       ],
       "onRoll": [
@@ -261,20 +262,10 @@
           "use": "rollGate",
           "min": 4,
           "rollLog": "{emoji} {player} rzuca kostką na skrócie: {roll}",
-          "onPass": {
-            "use": "optionalShortcut",
-            "ask": "🐱 Kot rzucił {roll}! Czy chcesz skorzystać ze skrótu → pole {target}?",
-            "options": [
-              "Tak, skorzystaj!",
-              "Nie, zostań"
-            ],
-            "acceptLog": "➡️ {player} korzysta ze skrótu → pole {target}!",
-            "declineLog": "{emoji} {player} rezygnuje ze skrótu."
-          },
           "onFail": {
-            "use": "moveToTarget",
-            "log": "➡️ {player} przenosi się na pole {target}!"
-          }
+            "ignore": true
+          },
+          "trigger": "pass"
         }
       ],
       "description": "W lesie i mgle rzuca 4+ i ignoruje pole. Na skrócie rzuca 4+, żeby wybrać skrót, inaczej przenosi go tam siłą."

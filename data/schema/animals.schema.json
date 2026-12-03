@@ -68,7 +68,6 @@
       "properties": {
         "use": {
           "enum": [
-            "waitOnRiver",
             "skipTurn",
             "fogNext",
             "extraMove",
@@ -143,14 +142,17 @@
         "extraLog": {
           "type": "string"
         },
-        "onPass": {
-          "$ref": "#/$defs/step"
-        },
         "onFail": {
           "$ref": "#/$defs/step"
         },
         "onDecline": {
           "$ref": "#/$defs/step"
+        },
+        "trigger": {
+          "enum": [
+            "land",
+            "pass"
+          ]
         }
       },
       "additionalProperties": false

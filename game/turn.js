@@ -2,17 +2,12 @@
 import { CONFIG } from './config.js';
 import { applyField } from './effects.js';
 import { runRules } from './behaviors.js';
+import { firstPassField, stopOnCrossedField } from './movement.js';
 export function* playTurn(ctx, player) {
     player.resetTurnFlags();
     if (player.skippingTurn) {
         player.skippingTurn = false;
         ctx.log(`🌲 ${player.name} traci kolejkę w lesie.`);
-        return;
-    }
-    if (player.waitingOnRiver) {
-        player.waitingOnRiver = false;
-        ctx.log(`💧 ${player.name} rusza dalej po postoju na rzece.`);
-        yield { kind: 'wait', label: 'Kontynuuj ▶' };
         return;
     }
     const start = (yield* runRules(ctx, player, player.animal.onTurnStart ?? [], {}));
@@ -43,11 +38,32 @@ function* resolveRoll(ctx, player, raw) {
     const values = { raw, adjusted, minVal: Math.max(1, adjusted - 1) };
     const result = yield* runRules(ctx, player, player.animal.onRoll ?? [], values);
     const steps = typeof result === 'number' ? result : adjusted;
-    const to = Math.min(CONFIG.meta, player.position + steps);
-    ctx.log(`🚶 ${player.name} → pole ${to}`);
-    if (!ctx.move(player, to))
-        return false;
-    const extra = yield* applyField(ctx, player);
+    const from = player.position;
+    let to = Math.min(CONFIG.meta, from + steps);
+    const stop = stopOnCrossedField(player, from, to);
+    if (stop !== null)
+        to = stop;
+    // Pole przejścia (np. skrót kota): postać zatrzymuje się na nim na moment,
+    // a jej zdolność decyduje, czy ruch kończy się tam, czy idzie dalej.
+    const passField = firstPassField(player, from, to);
+    if (passField !== null) {
+        ctx.log(`🚶 ${player.name} → pole ${passField}`);
+        if (!ctx.move(player, passField))
+            return false;
+        yield* applyField(ctx, player, 'pass');
+        if (ctx.state.over)
+            return false;
+        if (player.position !== passField) {
+            yield* runRules(ctx, player, player.animal.onMove ?? [], { extraMove: false });
+            return false;
+        }
+    }
+    if (player.position !== to) {
+        ctx.log(`🚶 ${player.name} → pole ${to}`);
+        if (!ctx.move(player, to))
+            return false;
+    }
+    const extra = yield* applyField(ctx, player, 'land');
     if (ctx.state.over)
         return false;
     yield* runRules(ctx, player, player.animal.onMove ?? [], { extraMove: extra });

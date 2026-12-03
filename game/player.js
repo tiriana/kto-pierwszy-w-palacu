@@ -10,7 +10,6 @@ export class Player {
     resigned;
     // Flagi stanu na kolejkę / rundę
     skippingTurn;
-    waitingOnRiver;
     fogActive;
     abilityUsed;
     constructor({ id, name, animal, isBot }) {
@@ -22,7 +21,6 @@ export class Player {
         this.isBot = !!isBot;
         this.resigned = false;
         this.skippingTurn = false;
-        this.waitingOnRiver = false;
         this.fogActive = false;
         this.abilityUsed = false;
     }

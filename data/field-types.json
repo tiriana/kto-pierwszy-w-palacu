@@ -24,13 +24,8 @@
     "label": "Rzeka",
     "icon": "🏞️",
     "css": "field-river",
-    "rules": [
-      {
-        "use": "waitOnRiver",
-        "log": "💧 {player} utknął na rzece – traci kolejkę."
-      }
-    ],
-    "description": "Postój: tracisz kolejkę."
+    "description": "Zatrzymujesz się przy rzece; w następnej kolejce ruszasz dalej.",
+    "stopOnPass": true
   },
   "swamp": {
     "label": "Bagno",

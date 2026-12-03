@@ -1,5 +1,6 @@
 // bot.ts – bot podejmuje decyzje silnika; nie zna reguł postaci
 import { CONFIG } from './config.js';
+import { stopOnCrossedField } from './movement.js';
 export function botStep(engine, style = 'smart') {
     const pending = engine.state.pending;
     if (!pending)
@@ -27,7 +28,8 @@ export function bestAnswer(options, player) {
         if (distance === null)
             return;
         const landing = Math.min(CONFIG.meta, player.position + distance);
-        const score = landing >= CONFIG.meta ? 1000 : landing + fieldValue(player, landing);
+        const effective = stopOnCrossedField(player, player.position, landing) ?? landing;
+        const score = effective >= CONFIG.meta ? 1000 : effective + fieldValue(player, effective);
         if (score > bestScore) {
             best = index;
             bestScore = score;
@@ -88,7 +90,7 @@ function baseFieldValue(field) {
             value += (field.target ?? field.id) - field.id;
         else if (rule.use === 'extraMove')
             value += 3.5;
-        else if (rule.use === 'rollBack' || rule.use === 'skipTurn' || rule.use === 'waitOnRiver')
+        else if (rule.use === 'rollBack' || rule.use === 'skipTurn')
             value -= 3.5;
         else if (rule.use === 'fogNext')
             value -= 3;
