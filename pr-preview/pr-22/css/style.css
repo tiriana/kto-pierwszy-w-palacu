@@ -1,0 +1,595 @@
+/* style.css – bajkowy, kolorowy wygląd gry */
+
+/* ── Reset & podstawy ────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --clr-bg:       #1a0533;
+  --clr-panel:    rgba(255,255,255,0.07);
+  --clr-border:   rgba(255,255,255,0.15);
+  --clr-text:     #f0e6ff;
+  --clr-heading:  #ffd700;
+  --field-size:   56px;
+  --direction-arrow-size: .58rem;
+  --direction-arrow-opacity: 0.75;
+  --radius:       10px;
+  --shadow:       0 4px 18px rgba(0,0,0,0.5);
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: radial-gradient(ellipse at top, #2d0b5e 0%, #0d001f 100%);
+  min-height: 100vh;
+  color: var(--clr-text);
+}
+
+h1, h2, h3, h4 { color: var(--clr-heading); }
+
+.hidden { display: none !important; }
+
+.screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 20px;
+}
+
+/* ── Ekran startowy ──────────────────────────────────────────────────────── */
+#setup-screen {
+  max-width: 600px;
+  width: 100%;
+  margin: 40px auto;
+  background: var(--clr-panel);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 32px;
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow);
+}
+
+#setup-screen h1 {
+  font-size: 2.2rem;
+  text-align: center;
+  margin-bottom: 8px;
+  text-shadow: 0 0 20px #ffd700aa;
+}
+
+#setup-screen > p {
+  text-align: center;
+  opacity: .75;
+  margin-bottom: 24px;
+}
+
+#player-count-section {
+  margin-bottom: 20px;
+  font-size: 1rem;
+}
+
+#player-count-section select {
+  margin-left: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #2d0b5e;
+  color: var(--clr-text);
+  border: 1px solid var(--clr-border);
+  font-size: 1rem;
+}
+
+.setup-player-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: .95rem;
+}
+
+.setup-name, .setup-animal {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #1e0040;
+  color: var(--clr-text);
+  border: 1px solid var(--clr-border);
+  font-size: .95rem;
+}
+.setup-name { flex: 1; }
+.setup-animal { flex: 1.2; }
+
+#start-btn {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border: none;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 15px #7c3aed55;
+  transition: transform .12s, box-shadow .12s;
+}
+#start-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px #7c3aed88; }
+
+/* ── Ekran gry ───────────────────────────────────────────────────────────── */
+#game-screen {
+  width: 100%;
+  padding: 10px;
+}
+
+#game-area {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+
+/* ── Plansza ─────────────────────────────────────────────────────────────── */
+#board-container {
+  flex: 1;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+#board {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  position: relative;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(17, var(--field-size));
+  gap: 2px;
+  position: relative;
+  z-index: 1;
+}
+
+.board-links {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.board-link {
+  fill: none;
+  stroke-width: 3;
+  opacity: 1;
+}
+.board-link--shortcut { stroke: #a5d6a7; }
+.board-link--eagle { stroke: #ff4444; }
+
+.board-row--path::after {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: var(--direction-arrow-size);
+  opacity: var(--direction-arrow-opacity);
+}
+.board-row--dir-right::after { content: '→'; }
+.board-row--dir-left::after  { content: '←'; }
+
+.board-row--dir-left::after {
+  left: 4px;
+  right: auto;
+}
+
+/* ── Pole planszy ────────────────────────────────────────────────────────── */
+.field {
+  width: var(--field-size);
+  height: var(--field-size);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: .68rem;
+  border: 2px solid transparent;
+  transition: border-color .2s;
+  overflow: visible;
+}
+.field:hover { border-color: #ffd700; z-index: 1; }
+.field.field-interactive { cursor: pointer; }
+.field.field-highlighted { border-color: #ff9800; background-color: rgba(255, 152, 0, 0.2); }
+.field-double { grid-column: span 2; width: auto; }
+
+.field-num {
+  font-size: .55rem;
+  opacity: .6;
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  line-height: 1;
+}
+
+.field-icon { font-size: 1.4rem; line-height: 1; }
+
+.field-target {
+  font-size: .5rem;
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  opacity: .85;
+  background: rgba(0,0,0,.35);
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+
+.field-pawns {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  z-index: 10;
+}
+/* Pionki na wspólnym polu zachodzą na siebie, żeby nie wychodziły poza kratkę */
+.field-pawns .pawn + .pawn { margin-left: -10px; }
+
+/* Typy pól */
+.field-empty    { background: transparent; border: none; pointer-events: none; }
+.field-normal   { background: #f5f0e0; color: #333; }
+.field-start    { background: #c8f7c5; color: #1a5e1a; border-color: #4caf50; }
+.field-meta     { background: #fff176; color: #5d4037; border-color: #ffd600; }
+.field-river    { background: #b3e5fc; color: #01579b; border-color: #29b6f6; }
+.field-swamp    { background: #c5e1a5; color: #33691e; border-color: #8bc34a; }
+.field-forest   { background: #7cb342; color: #103d14; border-color: #2e7d32; }
+.field-shortcut { background: #81c784; color: #0b3d20; border-color: #2e7d32; }
+.field-eagle    { background: #ef9a9a; color: #5d0b0b; border-color: #d32f2f; }
+.field-fog      { background: #eceff1; color: #455a64; border-color: #b0bec5; }
+.field-spring   { background: #b39ddb; color: #311b92; border-color: #5e35b1; }
+
+/* ── Pionek ──────────────────────────────────────────────────────────────── */
+.pawn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .9rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,.5);
+  cursor: default;
+  transition: transform .25s;
+  position: relative;
+  z-index: 10;
+}
+
+.pawn.moving-smooth {
+  animation: pawnMoveSmooth var(--move-duration, 500ms) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes pawnMoveSmooth {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(var(--move-x, 0), var(--move-y, 0));
+  }
+}
+
+/* ── Panel boczny ────────────────────────────────────────────────────────── */
+#side-panel {
+  width: 240px;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Tura */
+#current-player-info {
+  background: var(--clr-panel);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 14px;
+  backdrop-filter: blur(4px);
+}
+
+#current-player-name {
+  font-size: 1rem;
+  color: var(--clr-heading);
+  margin-bottom: 10px;
+}
+
+#dice-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+#dice-display {
+  font-size: 3rem;
+  line-height: 1;
+  transition: transform .1s;
+}
+#dice-display.rolling  { animation: shake .07s infinite; }
+#dice-display.rolled   { animation: pop .25s ease; }
+
+@keyframes shake {
+  0%  { transform: rotate(-12deg); }
+  50% { transform: rotate(12deg); }
+  100%{ transform: rotate(-12deg); }
+}
+@keyframes pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+#roll-btn {
+  padding: 10px 18px;
+  font-size: .95rem;
+  font-weight: bold;
+  border: none;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 3px 10px #f59e0b55;
+  transition: transform .1s, box-shadow .1s;
+  width: 100%;
+}
+#roll-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 14px #f59e0b88; }
+#roll-btn:disabled { opacity: .5; cursor: default; }
+
+/* Lista graczy */
+#players-list {
+  background: var(--clr-panel);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 12px;
+  backdrop-filter: blur(4px);
+}
+
+#players-list h4 {
+  font-size: .85rem;
+  margin-bottom: 8px;
+  color: var(--clr-heading);
+}
+
+.player-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  margin-bottom: 6px;
+  background: rgba(255,255,255,.04);
+  font-size: .82rem;
+  transition: background .2s;
+}
+.player-card--active {
+  background: rgba(255,215,0,.12);
+  border-color: currentColor;
+}
+.player-card--left { opacity: .45; }
+
+.setup-bot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .85rem;
+  white-space: nowrap;
+}
+
+.pc-emoji  { font-size: 1.3rem; }
+.pc-info   { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.pc-info small { opacity: .65; font-size: .72rem; }
+
+/* Długie imię bez spacji nie może rozepchnąć panelu ani modala */
+.pc-info, .log-entry, #current-player-name, #modal-message, #question-message {
+  overflow-wrap: anywhere;
+}
+
+/* Dziennik */
+#event-log {
+  background: var(--clr-panel);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 12px;
+  backdrop-filter: blur(4px);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+#event-log h4 {
+  font-size: .85rem;
+  margin-bottom: 8px;
+  color: var(--clr-heading);
+  position: sticky;
+  top: 0;
+  background: #1a0533;
+  padding-bottom: 4px;
+}
+
+.log-entry {
+  font-size: .77rem;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  line-height: 1.4;
+  opacity: .9;
+}
+.log-entry:first-child { opacity: 1; font-weight: 600; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 3px; }
+
+/* ── Modal ────────────────────────────────────────────────────────────────── */
+#modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.65);
+  backdrop-filter: blur(3px);
+}
+
+#modal-box {
+  position: relative;
+  background: linear-gradient(135deg, #2d0b5e, #1a0533);
+  border: 1px solid #7c3aed;
+  border-radius: 14px;
+  padding: 28px 32px;
+  max-width: 440px;
+  width: 90%;
+  box-shadow: 0 8px 40px rgba(124,58,237,.5);
+  text-align: center;
+  animation: modalIn .22s ease;
+}
+
+@keyframes modalIn {
+  from { transform: scale(.85); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+#modal-message {
+  font-size: 1rem;
+  line-height: 1.55;
+  margin-bottom: 20px;
+  color: var(--clr-text);
+}
+
+#modal-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.modal-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 10px #7c3aed44;
+  transition: transform .1s, box-shadow .1s;
+}
+.modal-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 16px #7c3aed77; }
+.modal-btn:nth-child(2) { background: linear-gradient(135deg, #374151, #1f2937); }
+
+/* ── Question Box (in side panel) ────────────────────────────────────────── */
+#question-box {
+  background: var(--clr-panel);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 12px;
+  backdrop-filter: blur(4px);
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  animation: questionSlideIn .22s ease;
+}
+
+@keyframes questionSlideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+#question-box h4 {
+  font-size: .85rem;
+  margin-bottom: 8px;
+  color: var(--clr-heading);
+}
+
+#question-message {
+  font-size: .82rem;
+  line-height: 1.4;
+  margin-bottom: 12px;
+  color: var(--clr-text);
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+#question-buttons {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.question-btn {
+  flex: 1;
+  min-width: 60px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px #7c3aed44;
+  transition: transform .1s, box-shadow .1s;
+}
+.question-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 12px #7c3aed77; }
+.question-btn:nth-child(2) { background: linear-gradient(135deg, #374151, #1f2937); }
+
+/* ── Legenda ─────────────────────────────────────────────────────────────── */
+#legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  background: var(--clr-panel);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  margin-top: 4px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .7rem;
+  padding: 3px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+/* ── Responsywność ───────────────────────────────────────────────────────── */
+@media (max-width: 1400px) { :root { --field-size: 50px; } }
+
+@media (max-width: 1100px) {
+  :root { --field-size: 40px; }
+  #game-area { flex-direction: column; align-items: stretch; }
+  #side-panel { width: 100%; flex-direction: row; flex-wrap: wrap; }
+  #side-panel > * { flex: 1; min-width: 180px; }
+}
+
+@media (max-width: 800px) { :root { --field-size: 34px; } }
+@media (max-width: 640px) { :root { --field-size: 30px; } }
+
+@media (max-width: 480px) {
+  #setup-screen { padding: 20px; }
+  .setup-player-row { flex-wrap: wrap; }
+  .setup-name, .setup-animal { flex: 1 1 100%; }
+}
