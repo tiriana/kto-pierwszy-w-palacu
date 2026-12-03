@@ -338,6 +338,26 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 /* ── Karta info: dziennik / opis / wyniki ────────────────────────────────── */
 .info-card { display: flex; flex-direction: column; }
 
+.info-head { height: 22px; flex: none; display: flex; align-items: center; min-width: 0; }
+
+.info-tabs { display: flex; gap: 3px; min-width: 0; }
+
+.info-tab {
+  padding: 1px 7px;
+  font-size: .7rem;
+  border: 1px solid var(--clr-border);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: #FFFFFF;
+  color: var(--clr-text);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: .65;
+}
+.info-tab.is-active { background: #FCEBC8; opacity: 1; font-weight: 600; }
+
 #info-body {
   flex: 1;
   min-height: 0;

@@ -98,19 +98,21 @@ function playerById(id: number): PlayerLike {
 
 // ── Karta info: dziennik, opis postaci albo wyniki ───────────────────────────
 
-function setInfoView(kind: 'log' | 'bio' | 'results'): void {
-  document.getElementById('log-entries')?.classList.toggle('hidden', kind !== 'log');
-  document.getElementById('info-bio')?.classList.toggle('hidden', kind !== 'bio');
-  document.getElementById('sim-results-view')?.classList.toggle('hidden', kind !== 'results');
+type InfoView = 'log' | 'results' | 'bio';
+let infoKind: InfoView = 'bio';
 
-  const title = document.getElementById('info-title');
-  if (title) {
-    title.textContent = kind === 'log'
-      ? '📋 Dziennik zdarzeń'
-      : kind === 'bio'
-        ? '📖 Postacie'
-        : '📊 Wyniki symulacji';
-  }
+// Karta informacyjna ma dwie zakładki (dziennik i wyniki); opis postaci jest
+// osobnym widokiem przed grą, bez zakładek, więc nic nie zmienia wysokości.
+function showInfo(kind: InfoView): void {
+  infoKind = kind;
+  document.getElementById('log-entries')?.classList.toggle('hidden', kind !== 'log');
+  document.getElementById('sim-results-view')?.classList.toggle('hidden', kind !== 'results');
+  document.getElementById('info-bio')?.classList.toggle('hidden', kind !== 'bio');
+  document.getElementById('info-tabs')?.classList.toggle('hidden', kind === 'bio');
+  document.getElementById('info-title')?.classList.toggle('hidden', kind !== 'bio');
+
+  document.getElementById('tab-log')?.classList.toggle('is-active', kind === 'log');
+  document.getElementById('tab-results')?.classList.toggle('is-active', kind === 'results');
 }
 
 function showBio(animalId: string): void {
@@ -194,15 +196,15 @@ function showSetup(): void {
   clearPawns();
   view.hideRollButton();
   showBio(bioAnimalId);
-  setInfoView('bio');
+  showInfo('bio');
   fitBoard();
   board.refreshBoardLinks();
 }
 
-function startGame(forcedSeed?: number): void {
+function startGame(forcedSeed?: number, keepView = false): void {
   const session = createSession(getSlotModes(), forcedSeed);
   if (!session) {
-    setInfoView('bio');
+    showInfo('bio');
     return;
   }
 
@@ -217,7 +219,7 @@ function startGame(forcedSeed?: number): void {
 
   const logEl = document.getElementById('log-entries');
   if (logEl) logEl.innerHTML = '';
-  setInfoView('log');
+  showInfo(keepView ? infoKind : simulation?.running ? 'results' : 'log');
 
   view.renderPlayerSlots(engine.state.players, 0, positionOf);
   view.renderPawns(engine.state.players, positionOf);
@@ -407,6 +409,7 @@ function startSimulation(): void {
     gameFinished: false
   };
   updateSimulationUi();
+  showInfo('results');
   startGame(simulation.baseSeed);
 }
 
@@ -452,7 +455,7 @@ function finishSimulationGame(winner: PlayerLike | null): void {
 function startNextSimulationGame(): void {
   if (!simulation || !simulation.running) return;
   simulation.gameFinished = false;
-  startGame(simulation.baseSeed + simulation.done);
+  startGame(simulation.baseSeed + simulation.done, true);
 }
 
 function clearSimulationResults(): void {
@@ -519,8 +522,6 @@ function updateSimulationUi(): void {
     results.appendChild(row);
   }
 
-  const hasResults = simulation !== null || simulationGames > 0 || simulationStuck > 0 || simulationUnfinished > 0;
-  setInfoView(hasResults ? 'results' : mode === 'game' ? 'log' : 'bio');
 }
 
 // ── Inicjalizacja ────────────────────────────────────────────────────────────
@@ -556,6 +557,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  document.getElementById('tab-log')?.addEventListener('click', () => showInfo('log'));
+  document.getElementById('tab-results')?.addEventListener('click', () => {
+    showInfo('results');
+    updateSimulationUi();
+  });
   document.getElementById('sim-start')?.addEventListener('click', startSimulation);
   document.getElementById('sim-stop')?.addEventListener('click', stopSimulation);
   document.getElementById('sim-clear')?.addEventListener('click', clearSimulationResults);
