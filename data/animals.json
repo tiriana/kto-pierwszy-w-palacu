@@ -39,7 +39,7 @@
           "acceptLog": "🦢 {player} leci 9 pól!"
         }
       ],
-      "description": "Leci ponad rzeką i bagnem. Przy szóstce może przelecieć 9 pól."
+      "description": "Leci ponad rzeką i bagnem. Przy szóstce może przelecieć 9 pól zamiast iść (raz na turę, także przy mgle)."
     },
     {
       "id": "donkey",
