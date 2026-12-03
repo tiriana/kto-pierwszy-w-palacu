@@ -1,7 +1,7 @@
 // bot.ts – bot podejmuje decyzje silnika; nie zna reguł postaci
 
 import { CONFIG } from './config.ts';
-import { stopOnCrossedField } from './movement.ts';
+import { appliesToField, stopOnCrossedField } from './movement.ts';
 import type { Field, Game, PlayerLike, Rule } from './types.ts';
 
 export type BotStyle = 'smart' | 'random';
@@ -14,9 +14,24 @@ export function botStep(engine: Game, style: BotStyle = 'smart'): boolean {
   if (!player.isBot || player.resigned) return false;
 
   if (pending.kind === 'answer') {
+    const escape = escapeIndex(player);
+    if (escape !== null) return engine.answer(escape);
+
     return engine.answer(pickAnswer(pending.options, style, n => engine.random(n), player));
   }
   return engine.act();
+}
+
+// Ucieczka lisa: rzucać opłaca się tylko na polach o negatywnym efekcie;
+// przy źródle czy skrócie lepiej przyjąć efekt.
+export function escapeIndex(player: PlayerLike): number | null {
+  const field = CONFIG.fields[player.position];
+  if (!field) return null;
+
+  const escapes = (player.animal.onField ?? []).some(rule => rule.use === 'escapeRoll' && appliesToField(rule, field.type));
+  if (!escapes) return null;
+
+  return fieldValue(player, player.position) < 0 ? 0 : 1;
 }
 
 export function pickAnswer(

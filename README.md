@@ -43,7 +43,7 @@ Zasady z oryginalnej ulotki i karty zwierząt: [docs/zasady](docs/zasady/README.
 |---|---|
 | 🦢 Łabędź | Ignoruje rzekę i bagno; przy 6 → lot na 9 pól zamiast ruchu (raz na turę, także przy mgle) |
 | 🐴 Osioł | Nie ucieka przed orłem; 6 = dodatkowy rzut i suma (maks. 12); 1 pole od źródła = wejście na źródło + dodatkowy rzut |
-| 🦊 Lis | Po zakończeniu ruchu może rzucić na ucieczkę (6 = ignoruje bagno, skrót lub orła); ignoruje las i mgłę |
+| 🦊 Lis | Po zakończeniu ruchu może rzucić na ucieczkę (6 = ignoruje bagno, skrót, orła lub źródło); ignoruje las i mgłę |
 | 🐸 Żaba | Może odjąć 1 od rzutu; na rzece 4+ = przepływa; na bagnie dostaje dodatkowy ruch (raz w kolejce) |
 | 🐺 Wilk | Dogania pionek do 3 pól do przodu; na rzece 4+ przepływa; na orle 4+ wybiera, czy zostać (bot zostaje) |
 | 🐱 Kot | Skrót: przechodząc 4+ = może skorzystać, stając = od razu; las 4+ = brak kary; mgła 4+ = ignoruje |

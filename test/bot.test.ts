@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 
-import { bestAnswer, pickAnswer } from '../src/game/bot.ts';
+import { bestAnswer, escapeIndex, pickAnswer } from '../src/game/bot.ts';
 import { CONFIG } from '../src/game/config.ts';
 import type { PlayerLike } from '../src/game/types.ts';
 
@@ -55,4 +55,12 @@ test('bot zostaje na polu orła zamiast uciekać', () => {
 
 test('łabędź wybiera marsz, gdy trafia na lepszy skrót niż lot', () => {
   assert.equal(bestAnswer(['Tak, leć 9 pól!', 'Nie, idź 3 pól'], playerOn('swan', 43)), 1);
+});
+
+test('lis rzuca na ucieczkę tylko z pól o złym efekcie', () => {
+  assert.equal(escapeIndex(playerOn('fox', 13)), 0);
+  assert.equal(escapeIndex(playerOn('fox', 19)), 0);
+  assert.equal(escapeIndex(playerOn('fox', 15)), 1);
+  assert.equal(escapeIndex(playerOn('fox', 10)), 1);
+  assert.equal(escapeIndex(playerOn('fox', 12)), null);
 });

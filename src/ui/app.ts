@@ -7,6 +7,7 @@ import { botStep, type BotStyle } from '../game/bot.ts';
 import * as view from './view.ts';
 import * as dialogs from './dialogs.ts';
 import * as board from './board-view.ts';
+import { appliesToField } from '../game/movement.ts';
 import { renderLegend } from './legend.ts';
 import { delaysForSpeed, initialSpeed, type Delays } from './delays.ts';
 import { createWatchdog } from './watchdog.ts';
@@ -30,6 +31,39 @@ let botStyle: BotStyle = 'smart';
 let queue: GameEvent[] = [];
 let busy = false;
 let generation = 0;
+
+const SPRING_ALWAYS_KEY = 'kpl.alwaysUseSpring';
+const SPRING_ALWAYS_LABEL = 'Zawsze korzystaj ze źródła (nie pytaj ponownie)';
+
+let springAlways = readSpringAlways();
+
+function readSpringAlways(): boolean {
+  try {
+    return localStorage.getItem(SPRING_ALWAYS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function rememberSpringAlways(): void {
+  springAlways = true;
+  try {
+    localStorage.setItem(SPRING_ALWAYS_KEY, '1');
+  } catch {
+    // np. tryb prywatny – preferencja zostaje tylko w tej sesji
+  }
+}
+
+// Lis na źródle może zignorować jego efekt, ale to prawie nigdy się nie opłaca:
+// pierwszy raz pytamy, czy zawsze korzystać ze źródła, potem już nie.
+function springIgnoreIndex(player: PlayerLike, options: string[]): number | null {
+  const field = CONFIG.fields[player.position];
+  if (field?.type !== 'spring') return null;
+  if (!(player.animal.onField ?? []).some(rule => rule.use === 'escapeRoll' && appliesToField(rule, field.type))) return null;
+
+  const decline = options.findIndex(option => /^\s*(nie|no)\b/i.test(option));
+  return decline >= 0 ? decline : null;
+}
 
 let simulation: Simulation | null = null;
 interface AnimalStats {
@@ -167,6 +201,26 @@ function afterDrain(): void {
   }
 
   if (pending.kind === 'answer') {
+    const decline = springIgnoreIndex(player, pending.options);
+    if (decline !== null) {
+      if (springAlways) {
+        game.answer(decline);
+        afterEngineCall();
+        return;
+      }
+
+      dialogs.showQuestion(
+        pending.message,
+        [...pending.options, SPRING_ALWAYS_LABEL],
+        index => {
+          if (index >= pending.options.length) rememberSpringAlways();
+          game.answer(index < pending.options.length ? index : decline);
+          afterEngineCall();
+        }
+      );
+      return;
+    }
+
     dialogs.showQuestion(pending.message, pending.options, index => {
       game.answer(index);
       afterEngineCall();
