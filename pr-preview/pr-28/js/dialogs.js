@@ -1,0 +1,67 @@
+// dialogs.js – pytania, modal i ekran zwycięzcy
+
+export function showQuestion(message, options, onChoose) {
+  const questionBox = document.getElementById('question-box');
+  const msgEl = document.getElementById('question-message');
+  const btnsEl = document.getElementById('question-buttons');
+  if (!questionBox || !msgEl || !btnsEl) return;
+
+  msgEl.textContent = message;
+  btnsEl.innerHTML = '';
+
+  options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'question-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      hideQuestion();
+      onChoose(idx);
+    });
+    btnsEl.appendChild(btn);
+  });
+
+  questionBox.classList.remove('hidden');
+  questionBox.focus();
+}
+
+export function hideQuestion() {
+  const questionBox = document.getElementById('question-box');
+  if (questionBox) questionBox.classList.add('hidden');
+}
+
+export function showModal(message, options, callback) {
+  const modal = document.getElementById('modal');
+  const msgEl = document.getElementById('modal-message');
+  const btnsEl = document.getElementById('modal-buttons');
+  if (!modal || !msgEl || !btnsEl) return;
+
+  msgEl.textContent = message;
+  btnsEl.innerHTML = '';
+
+  options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'modal-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      hideModal();
+      callback(idx);
+    });
+    btnsEl.appendChild(btn);
+  });
+
+  modal.classList.remove('hidden');
+  document.getElementById('modal-box').focus();
+}
+
+export function hideModal() {
+  const modal = document.getElementById('modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+export function showWinner(player) {
+  showModal(
+    `🏆 ${player.emoji} ${player.name} wygrywa! Dotarł/a do Srebrnego Pałacu! 🎉`,
+    ['Zagraj ponownie'],
+    () => location.reload()
+  );
+}
