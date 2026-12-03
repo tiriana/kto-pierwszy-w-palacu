@@ -7,6 +7,7 @@ import { botStep, type BotStyle } from '../game/bot.ts';
 import * as view from './view.ts';
 import * as dialogs from './dialogs.ts';
 import * as board from './board-view.ts';
+import { renderLegend } from './legend.ts';
 import { delaysForSpeed, initialSpeed, type Delays } from './delays.ts';
 import { createWatchdog } from './watchdog.ts';
 import { validateConfig } from '../game/config-validate.ts';
@@ -347,6 +348,7 @@ function updateSimulationUi(): void {
 
 document.addEventListener('DOMContentLoaded', () => {
   board.renderBoard();
+  renderLegend();
 
   const countSel = document.getElementById('player-count') as HTMLSelectElement | null;
   if (countSel) {

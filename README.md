@@ -102,6 +102,7 @@ src/
     view.ts              – pionki, kostka, panel graczy, dziennik
     dialogs.ts           – pytania, modal i ekran zwycięzcy
     setup.ts             – formularz startowy
+    legend.ts            – legenda pól i postaci z konfiguracji
     session.ts           – składa grę z formularza (gracze, ziarno)
     delays.ts            – opóźnienia animacji (prędkość, tryb natychmiastowy)
     watchdog.ts          – bot, który nie podejmie decyzji, opuszcza stół

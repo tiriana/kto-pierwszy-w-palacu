@@ -657,6 +657,32 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   margin-top: 4px;
 }
 
+#legend-details {
+  margin-top: 18px;
+  text-align: left;
+  background: var(--clr-panel);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+#legend-details summary {
+  cursor: pointer;
+  color: var(--clr-heading);
+  font-weight: bold;
+}
+#legend-details section + section { margin-top: 14px; }
+#legend-details h4 { margin: 10px 0 6px; font-size: .9rem; }
+
+.legend-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 12px;
+  align-items: baseline;
+  font-size: .85rem;
+}
+.legend-list dt { grid-column: 1; }
+.legend-list dd { grid-column: 2; margin: 0; opacity: .85; }
+
 .legend-item {
   display: flex;
   align-items: center;

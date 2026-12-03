@@ -3,19 +3,22 @@
   "normal": {
     "label": "",
     "icon": "",
-    "css": "field-normal"
+    "css": "field-normal",
+    "description": "Zwykłe pole – nic się nie dzieje."
   },
   "start": {
     "label": "START",
     "icon": "🏁",
     "css": "field-start",
-    "double": true
+    "double": true,
+    "description": "Start gry."
   },
   "meta": {
     "label": "META",
     "icon": "🏆",
     "css": "field-meta",
-    "double": true
+    "double": true,
+    "description": "Kto dotrze tu pierwszy, wygrywa."
   },
   "river": {
     "label": "Rzeka",
@@ -26,7 +29,8 @@
         "use": "waitOnRiver",
         "log": "💧 {player} utknął na rzece – traci kolejkę."
       }
-    ]
+    ],
+    "description": "Postój: tracisz kolejkę."
   },
   "swamp": {
     "label": "Bagno",
@@ -37,7 +41,8 @@
         "use": "rollBack",
         "log": "🌿 {player} wpada w bagno! Rzut: {roll} – cofa się o {roll} pól."
       }
-    ]
+    ],
+    "description": "Cofasz się o tyle pól, ile wyrzucisz."
   },
   "forest": {
     "label": "Las",
@@ -48,7 +53,8 @@
         "use": "skipTurn",
         "log": "🌲 {player} gubi się w lesie – traci kolejkę."
       }
-    ]
+    ],
+    "description": "Tracisz kolejkę."
   },
   "shortcut": {
     "label": "Skrót",
@@ -59,7 +65,8 @@
         "use": "moveToTarget",
         "log": "➡️ {player} korzysta ze skrótu → pole {target}!"
       }
-    ]
+    ],
+    "description": "Skrót do przodu – przenosi na pole docelowe."
   },
   "eagle": {
     "label": "Orzeł",
@@ -70,7 +77,8 @@
         "use": "moveToTarget",
         "log": "🦅 {player} ucieka przed orłem → pole {target}!"
       }
-    ]
+    ],
+    "description": "Orzeł cofa cię na pole docelowe."
   },
   "fog": {
     "label": "Mgła",
@@ -81,7 +89,8 @@
         "use": "fogNext",
         "log": "☁️ {player} gubi się w mgle – następna kolejka −3 od rzutu!"
       }
-    ]
+    ],
+    "description": "Następny rzut mniejszy o 3."
   },
   "spring": {
     "label": "Źródło",
@@ -92,6 +101,7 @@
         "use": "extraMove",
         "log": "✨ {player} trafia na magiczne źródło – dodatkowy ruch!"
       }
-    ]
+    ],
+    "description": "Dodatkowy ruch."
   }
 }

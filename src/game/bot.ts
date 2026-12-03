@@ -1,6 +1,7 @@
 // bot.ts – bot podejmuje decyzje silnika; nie zna reguł postaci
 
-import type { Game } from './types.ts';
+import { CONFIG } from './config.ts';
+import type { Field, Game, PlayerLike, Rule } from './types.ts';
 
 export type BotStyle = 'smart' | 'random';
 
@@ -12,33 +13,100 @@ export function botStep(engine: Game, style: BotStyle = 'smart'): boolean {
   if (!player.isBot || player.resigned) return false;
 
   if (pending.kind === 'answer') {
-    return engine.answer(pickAnswer(pending.options, style, n => engine.random(n)));
+    return engine.answer(pickAnswer(pending.options, style, n => engine.random(n), player));
   }
   return engine.act();
 }
 
-export function pickAnswer(options: string[], style: BotStyle, randomInt: (n: number) => number): number {
-  return style === 'random' ? randomInt(options.length) : bestAnswer(options);
+export function pickAnswer(
+  options: string[],
+  style: BotStyle,
+  randomInt: (n: number) => number,
+  player?: PlayerLike
+): number {
+  return style === 'random' ? randomInt(options.length) : bestAnswer(options, player);
 }
 
-// Wybiera odpowiedź, która posuwa najdalej: największa liczba w treści
-// (np. „2 pola” vs „3 pola”), inaczej pierwsza opcja bez przeczenia.
-export function bestAnswer(options: string[]): number {
-  const numbers = options.map(option => {
-    const match = option.match(/\d+/);
-    return match ? Number(match[0]) : null;
-  });
+// Wybiera opcję, która kończy ruch najdalej: pole docelowe plus wartość pola
+// (skrót, źródło, bagno...). Bez gracza zostaje stara reguła: największa liczba.
+export function bestAnswer(options: string[], player?: PlayerLike): number {
+  if (!player) return largestNumber(options);
 
   let best = -1;
-  let bestValue = -Infinity;
-  numbers.forEach((value, index) => {
-    if (value !== null && value > bestValue) {
+  let bestScore = -Infinity;
+  options.forEach((option, index) => {
+    const distance = optionDistance(option);
+    if (distance === null) return;
+
+    const landing = Math.min(CONFIG.meta, player.position + distance);
+    const score = landing >= CONFIG.meta ? 1000 : landing + fieldValue(player, landing);
+    if (score > bestScore) {
       best = index;
-      bestValue = value;
+      bestScore = score;
     }
   });
   if (best >= 0) return best;
 
+  return firstPositive(options);
+}
+
+function largestNumber(options: string[]): number {
+  let best = -1;
+  let bestValue = -Infinity;
+  options.forEach((option, index) => {
+    const distance = optionDistance(option);
+    if (distance !== null && distance > bestValue) {
+      best = index;
+      bestValue = distance;
+    }
+  });
+  return best >= 0 ? best : firstPositive(options);
+}
+
+function firstPositive(options: string[]): number {
   const positive = options.findIndex(option => !/^\s*(nie|no)\b/i.test(option));
   return positive >= 0 ? positive : 0;
+}
+
+function optionDistance(option: string): number | null {
+  const withUnit = option.match(/(\d+)\s*(?:pól|pola|pole)/i);
+  if (withUnit) return Number(withUnit[1]);
+
+  const plain = option.match(/\d+/);
+  return plain ? Number(plain[0]) : null;
+}
+
+// Wartość pola dla tego gracza: bazowa reguła typu pola, chyba że postać
+// ma własną regułę na to pole (ignoruje je, dostaje dodatkowy ruch...).
+function fieldValue(player: PlayerLike, landing: number): number {
+  const field = CONFIG.fields[landing];
+  if (!field) return 0;
+
+  const base = baseFieldValue(field);
+  for (const rule of player.animal.onField ?? []) {
+    if (!appliesTo(rule, field.type)) continue;
+
+    if (rule.use === 'ignoreField') return 0;
+    if (rule.use === 'extraMove') return 3.5;
+    if (rule.use === 'rollGate' && rule.onPass?.ignore) return base / 2;
+    if (rule.use === 'escapeRoll') return (base * 5) / 6;
+  }
+  return base;
+}
+
+function baseFieldValue(field: Field): number {
+  let value = 0;
+  for (const rule of CONFIG.fieldTypes[field.type]?.rules ?? []) {
+    if (rule.use === 'moveToTarget') value += (field.target ?? field.id) - field.id;
+    else if (rule.use === 'extraMove') value += 3.5;
+    else if (rule.use === 'rollBack' || rule.use === 'skipTurn' || rule.use === 'waitOnRiver') value -= 3.5;
+    else if (rule.use === 'fogNext') value -= 3;
+  }
+  return value;
+}
+
+function appliesTo(rule: Rule, fieldType: string): boolean {
+  const field = rule.when?.field;
+  if (!field) return true;
+  return Array.isArray(field) ? field.includes(fieldType) : field === fieldType;
 }

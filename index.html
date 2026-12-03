@@ -43,6 +43,11 @@
     <button id="all-bots-btn" class="secondary-btn">🤖 Wszyscy botami</button>
 
     <button id="start-btn">🎮 Rozpocznij grę!</button>
+
+    <details id="legend-details">
+      <summary>📖 Legenda</summary>
+      <div id="legend-body"></div>
+    </details>
   </div>
 
   <!-- ══════════════════════════════════════════════════════════════════════ -->
@@ -55,18 +60,8 @@
       <div id="board-container">
         <div id="board"></div>
 
-        <!-- Legenda typów pól -->
-        <div id="legend">
-          <span class="legend-item field-start">🏁 START</span>
-          <span class="legend-item field-meta">🏆 META</span>
-          <span class="legend-item field-river">🏞️ Rzeka</span>
-          <span class="legend-item field-swamp">🌿 Bagno</span>
-          <span class="legend-item field-forest">🌲 Las</span>
-          <span class="legend-item field-shortcut">➡️ Skrót</span>
-          <span class="legend-item field-eagle">🦅 Orzeł</span>
-          <span class="legend-item field-fog">🌫️ Mgła</span>
-          <span class="legend-item field-spring">💧 Źródło</span>
-        </div>
+        <!-- Legenda typów pól (wypełniana z data/field-types.json) -->
+        <div id="legend"></div>
       </div>
 
       <!-- Panel boczny -->

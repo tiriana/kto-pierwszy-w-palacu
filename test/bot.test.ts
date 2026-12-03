@@ -2,6 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert';
 
 import { bestAnswer, pickAnswer } from '../src/game/bot.ts';
+import { CONFIG } from '../src/game/config.ts';
+import type { PlayerLike } from '../src/game/types.ts';
+
+function playerOn(animalId: string, position: number): PlayerLike {
+  const animal = CONFIG.animals.find(a => a.id === animalId);
+  assert.ok(animal);
+  return {
+    id: 0, name: 'Bot', emoji: '', color: '', position, animal,
+    isBot: true, resigned: false, skippingTurn: false, waitingOnRiver: false,
+    fogActive: false, abilityUsed: false, resetTurnFlags() {}
+  };
+}
 
 test('bot wybiera opcję z największą liczbą pól', () => {
   assert.equal(bestAnswer(['Tak, 2 pól', 'Nie, 3 pól']), 1);
@@ -21,4 +33,22 @@ test('losowy bot pyta generator o indeks', () => {
   assert.equal(pickAnswer(options, 'smart', () => {
     throw new Error('smart nie losuje');
   }), 0);
+});
+
+test('bot wybiera skrót, nawet gdy opcja jest krótsza', () => {
+  assert.equal(bestAnswer(['1 pole', '2 pola'], playerOn('donkey', 14)), 0);
+});
+
+test('bot wybiera źródło dla dodatkowego ruchu', () => {
+  assert.equal(bestAnswer(['1 pole', '2 pola'], playerOn('donkey', 9)), 0);
+});
+
+test('bot omija bagno, chyba że postać je lubi', () => {
+  assert.equal(bestAnswer(['1 pole', '2 pola'], playerOn('donkey', 12)), 1);
+  assert.equal(bestAnswer(['1 pole', '2 pola'], playerOn('frog', 12)), 0);
+});
+
+test('bot respektuje ignoreField postaci', () => {
+  assert.equal(bestAnswer(['1 pole', '2 pola'], playerOn('donkey', 5)), 0);
+  assert.equal(bestAnswer(['1 pole', '2 pola'], playerOn('swan', 5)), 1);
 });

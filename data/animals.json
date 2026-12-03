@@ -38,7 +38,8 @@
           ],
           "acceptLog": "🦢 {player} leci 9 pól!"
         }
-      ]
+      ],
+      "description": "Leci ponad rzeką i bagnem. Przy szóstce może przelecieć 9 pól."
     },
     {
       "id": "donkey",
@@ -81,7 +82,8 @@
           "used": true,
           "log": "🐴 {player} wyrzucił {raw} + bonus {bonus} = {total} pól!"
         }
-      ]
+      ],
+      "description": "Nie boi się orła. Stojąc przed źródłem, może wejść na nie i dostać dodatkowy ruch."
     },
     {
       "id": "fox",
@@ -128,7 +130,8 @@
             "default": true
           }
         }
-      ]
+      ],
+      "description": "W lesie i mgle nie ma kary. Przed efektem pola może rzucić na ucieczkę (6 = ignoruje pole)."
     },
     {
       "id": "frog",
@@ -169,7 +172,8 @@
             "Nie, {adjusted} pól"
           ]
         }
-      ]
+      ],
+      "description": "Kocha bagno – dostaje tam dodatkowy ruch. Na rzece rzuca 4+ i przepływa."
     },
     {
       "id": "wolf",
@@ -217,7 +221,8 @@
           ],
           "acceptLog": "🐺 {player} dogania {targetName} na polu {target}!"
         }
-      ]
+      ],
+      "description": "Na rzece i polu orła rzuca 4+ i ignoruje pole. Może dogonić gracza do 3 pól przed sobą."
     },
     {
       "id": "cat",
@@ -271,7 +276,8 @@
             "log": "➡️ {player} przenosi się na pole {target}!"
           }
         }
-      ]
+      ],
+      "description": "W lesie i mgle rzuca 4+ i ignoruje pole. Na skrócie rzuca 4+, żeby wybrać skrót, inaczej przenosi go tam siłą."
     },
     {
       "id": "cricket",
@@ -332,7 +338,8 @@
           ],
           "acceptLog": "🦗 {player} wybrał przesunięcie o {steps} pol(a)."
         }
-      ]
+      ],
+      "description": "W lesie i na bagnie rzuca 4+ i przeskakuje. Nie boi się orła. Sam wybiera, czy iść 1, 2 czy 3 pola."
     }
   ]
 }

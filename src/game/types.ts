@@ -64,6 +64,7 @@ export interface AnimalConfig {
   name: string;
   emoji: string;
   color: string;
+  description?: string;
   onField?: Rule[];
   onRoll?: Rule[];
   onMove?: Rule[];
@@ -74,6 +75,7 @@ export interface FieldTypeConfig {
   label: string;
   icon: string;
   css: string;
+  description?: string;
   double?: boolean;
   rules?: Rule[];
 }
