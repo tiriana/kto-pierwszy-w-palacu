@@ -185,7 +185,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 
 #sim-results {
   margin-top: 8px;
-  height: 160px;
+  height: 230px;
   overflow-y: auto;
   font-size: .8rem;
   line-height: 1.5;
@@ -400,7 +400,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 
 /* ── Panel boczny ────────────────────────────────────────────────────────── */
 #side-panel {
-  width: 240px;
+  width: 260px;
   min-width: 200px;
   display: flex;
   flex-direction: column;

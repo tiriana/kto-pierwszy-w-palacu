@@ -373,7 +373,7 @@ function updateSimulationUi(): void {
     const average = (stats.positions / stats.games).toFixed(1).replace('.', ',');
     const row = document.createElement('div');
     row.className = 'sim-win';
-    row.textContent = `${animal ? animal.emoji + ' ' + animal.name : animalId} — ${stats.wins} (${pct}%) · śr. pole ${average}`;
+    row.textContent = `${animal ? animal.emoji + ' ' + animal.name : animalId} — ${stats.wins} (${pct}%) · śr. ${average}`;
     results.appendChild(row);
   }
 
