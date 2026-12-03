@@ -1,24 +1,12 @@
-// legend.ts – legenda budowana z konfiguracji: pola i postacie
+// legend.ts – legenda budowana z konfiguracji: pasek pól i okno zasad
 import { CONFIG } from '../game/config.js';
 export function renderLegend() {
-    renderChips();
-    renderDetails();
+    renderRulesBody();
 }
-function renderChips() {
-    const el = document.getElementById('legend');
-    if (!el)
-        return;
-    el.innerHTML = '';
-    for (const type of namedFieldTypes()) {
-        const item = document.createElement('span');
-        item.className = `legend-item ${type.css}`;
-        item.textContent = `${type.icon} ${type.label}`.trim();
-        if (type.description)
-            item.title = type.description;
-        el.appendChild(item);
-    }
+function namedFieldTypes() {
+    return Object.values(CONFIG.fieldTypes).filter(type => type.label);
 }
-function renderDetails() {
+function renderRulesBody() {
     const body = document.getElementById('legend-body');
     if (!body)
         return;
@@ -36,8 +24,12 @@ function renderDetails() {
         text: animal.description ?? ''
     }))));
 }
-function namedFieldTypes() {
-    return Object.values(CONFIG.fieldTypes).filter(type => type.label);
+export function openRules() {
+    document.getElementById('rules-modal')?.classList.remove('hidden');
+    document.getElementById('rules-box')?.focus();
+}
+export function closeRules() {
+    document.getElementById('rules-modal')?.classList.add('hidden');
 }
 function list(title, rows) {
     const section = document.createElement('section');

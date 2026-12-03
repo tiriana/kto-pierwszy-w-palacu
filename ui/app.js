@@ -1,13 +1,13 @@
-// app.ts – spina silnik z widokiem: kolejka zdarzeń, opóźnienia, bot, symulacje
+// app.ts – spina silnik z widokiem: tryb konfiguracji i gry, kolejka zdarzeń, bot, symulacje
 import { CONFIG } from '../game/config.js';
 import { createSession } from './session.js';
-import { buildSetupForm } from './setup.js';
+import { getSlotModes, renderSetupSlots, setAllBots, setSlotsChangeListener } from './setup.js';
 import { botStep } from '../game/bot.js';
 import * as view from './view.js';
 import * as dialogs from './dialogs.js';
 import * as board from './board-view.js';
 import { appliesToField } from '../game/movement.js';
-import { renderLegend } from './legend.js';
+import { closeRules, openRules, renderLegend } from './legend.js';
 import { delaysForSpeed, initialSpeed } from './delays.js';
 import { createWatchdog } from './watchdog.js';
 import { validateConfig } from '../game/config-validate.js';
@@ -19,6 +19,8 @@ let botStyle = 'smart';
 let queue = [];
 let busy = false;
 let generation = 0;
+let mode = 'setup';
+let bioAnimalId = CONFIG.animals[0]?.id ?? '';
 const SPRING_ALWAYS_KEY = 'kpl.alwaysUseSpring';
 const SPRING_ALWAYS_LABEL = 'Zawsze korzystaj ze źródła (nie pytaj ponownie)';
 let springAlways = readSpringAlways();
@@ -64,20 +66,111 @@ function playerById(id) {
         throw new Error(`Nie ma gracza o id ${id}`);
     return player;
 }
-// ── Start gry ────────────────────────────────────────────────────────────────
-function startGame(forcedSeed) {
-    const session = createSession(forcedSeed);
-    if (!session)
+// ── Karta info: dziennik, opis postaci albo wyniki ───────────────────────────
+function setInfoView(kind) {
+    document.getElementById('log-entries')?.classList.toggle('hidden', kind !== 'log');
+    document.getElementById('info-bio')?.classList.toggle('hidden', kind !== 'bio');
+    document.getElementById('sim-results-view')?.classList.toggle('hidden', kind !== 'results');
+    const title = document.getElementById('info-title');
+    if (title) {
+        title.textContent = kind === 'log'
+            ? '📋 Dziennik zdarzeń'
+            : kind === 'bio'
+                ? '📖 Postacie'
+                : '📊 Wyniki symulacji';
+    }
+}
+function showBio(animalId) {
+    const animal = CONFIG.animals.find(a => a.id === animalId);
+    const bio = document.getElementById('info-bio');
+    if (!animal || !bio)
         return;
+    bioAnimalId = animal.id;
+    bio.innerHTML = '';
+    const head = document.createElement('div');
+    head.className = 'bio-head';
+    const emoji = document.createElement('span');
+    emoji.textContent = animal.emoji;
+    const name = document.createElement('strong');
+    name.textContent = animal.name;
+    head.append(emoji, name);
+    const text = document.createElement('p');
+    text.className = 'bio-text';
+    text.textContent = animal.description ?? '';
+    bio.append(head, text);
+}
+function bindSlotPreview() {
+    CONFIG.animals.forEach((animal, i) => {
+        const slot = document.getElementById(`player-slot-${i}`);
+        if (!slot)
+            return;
+        const preview = () => showBio(animal.id);
+        slot.addEventListener('mouseenter', preview);
+        slot.addEventListener('focusin', preview);
+    });
+}
+// ── Plansza: dopasowanie do dostępnego miejsca ───────────────────────────────
+function fitBoard() {
+    const wrapper = document.getElementById('board-wrapper');
+    const boardEl = document.getElementById('board');
+    if (!wrapper || !boardEl)
+        return;
+    const rows = CONFIG.rows.length;
+    const cols = 17;
+    const chrome = 14; // padding 6+6 i obramowanie 1+1
+    const gap = 2;
+    const availableW = wrapper.clientWidth;
+    const availableH = wrapper.clientHeight;
+    if (!availableW || !availableH)
+        return;
+    const byWidth = (availableW - chrome - (cols - 1) * gap) / cols;
+    const byHeight = (availableH - chrome - (rows - 1) * gap) / rows;
+    const minSize = window.innerWidth <= 1100 ? 30 : 16;
+    const size = Math.max(minSize, Math.floor(Math.min(byWidth, byHeight)));
+    boardEl.style.setProperty('--field-size', `${size}px`);
+}
+function clearPawns() {
+    document.querySelectorAll('.field-pawns').forEach(el => { el.innerHTML = ''; });
+}
+// ── Tryby: konfiguracja i gra ────────────────────────────────────────────────
+function showSetup() {
+    generation++;
+    engine = null;
+    queue = [];
+    viewPositions = new Map();
+    mode = 'setup';
+    document.getElementById('setup-actions')?.classList.remove('hidden');
+    document.getElementById('game-actions')?.classList.add('hidden');
+    renderSetupSlots();
+    bindSlotPreview();
+    clearPawns();
+    view.hideRollButton();
+    showBio(bioAnimalId);
+    setInfoView('bio');
+    fitBoard();
+}
+function startGame(forcedSeed) {
+    const session = createSession(getSlotModes(), forcedSeed);
+    if (!session) {
+        setInfoView('bio');
+        return;
+    }
     generation++;
     engine = session.engine;
     viewPositions = new Map(engine.state.players.map(p => [p.id, p.position]));
     queue = [];
-    view.showScreen('game-screen');
-    board.refreshBoardLinks();
-    view.renderPlayerList(engine.state.players, 0, positionOf);
+    mode = 'game';
+    document.getElementById('setup-actions')?.classList.add('hidden');
+    document.getElementById('game-actions')?.classList.remove('hidden');
+    const logEl = document.getElementById('log-entries');
+    if (logEl)
+        logEl.innerHTML = '';
+    setInfoView('log');
+    view.renderPlayerSlots(engine.state.players, 0, positionOf);
     view.renderPawns(engine.state.players, positionOf);
     view.addLog(`🎲 Ziarno: ${session.seed}`);
+    fitBoard();
+    board.refreshBoardLinks();
     engine.subscribe(onEvent);
     engine.start();
     void drain();
@@ -121,7 +214,7 @@ async function applyEvent(event) {
             break;
         case 'turn':
             view.updateCurrentPlayer(playerById(event.playerId));
-            view.renderPlayerList(engine.state.players, engine.state.currentIdx, positionOf);
+            view.renderPlayerSlots(engine.state.players, engine.state.currentIdx, positionOf);
             await wait(delays.turn);
             if (gen !== generation)
                 return;
@@ -137,7 +230,7 @@ async function applyEvent(event) {
                 return;
             viewPositions.set(event.playerId, event.to);
             view.renderPawns(engine.state.players, positionOf);
-            view.renderPlayerList(engine.state.players, engine.state.currentIdx, positionOf);
+            view.renderPlayerSlots(engine.state.players, engine.state.currentIdx, positionOf);
             break;
         case 'win':
             if (simulation?.running)
@@ -146,7 +239,7 @@ async function applyEvent(event) {
                 dialogs.showWinner(playerById(event.playerId));
             break;
         case 'resign':
-            view.renderPlayerList(engine.state.players, engine.state.currentIdx, positionOf);
+            view.renderPlayerSlots(engine.state.players, engine.state.currentIdx, positionOf);
             break;
     }
 }
@@ -298,7 +391,7 @@ function clearSimulationResults() {
 }
 function updateSimulationUi() {
     const progress = document.getElementById('sim-progress');
-    const results = document.getElementById('sim-results');
+    const results = document.getElementById('sim-results-view');
     const startBtn = document.getElementById('sim-start');
     const stopBtn = document.getElementById('sim-stop');
     if (startBtn)
@@ -307,7 +400,7 @@ function updateSimulationUi() {
         stopBtn.disabled = !simulation?.running;
     if (progress) {
         if (!simulation) {
-            progress.textContent = '';
+            progress.textContent = simulationGames > 0 ? `Ostatnie: ${simulationGames} gier` : '';
         }
         else if (simulation.running) {
             progress.textContent = `Gra ${simulation.done + 1} / ${simulation.total}`;
@@ -349,28 +442,30 @@ function updateSimulationUi() {
         row.textContent = 'Brak wyników';
         results.appendChild(row);
     }
+    const hasResults = simulation !== null || simulationGames > 0 || simulationStuck > 0 || simulationUnfinished > 0;
+    setInfoView(hasResults ? 'results' : mode === 'game' ? 'log' : 'bio');
 }
 // ── Inicjalizacja ────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     board.renderBoard();
     renderLegend();
-    const countSel = document.getElementById('player-count');
-    if (countSel) {
-        countSel.addEventListener('change', () => buildSetupForm(parseInt(countSel.value)));
-        buildSetupForm(parseInt(countSel.value));
-    }
+    showSetup();
+    setSlotsChangeListener(() => {
+        renderSetupSlots();
+        bindSlotPreview();
+    });
     document.getElementById('all-bots-btn')?.addEventListener('click', () => {
-        if (!countSel)
-            return;
-        countSel.value = String(CONFIG.animals.length);
-        countSel.dispatchEvent(new Event('change'));
-        for (let i = 0; i < CONFIG.animals.length; i++) {
-            const box = document.getElementById(`player-bot-${i}`);
-            if (box)
-                box.checked = true;
-        }
+        setAllBots();
+        renderSetupSlots();
+        bindSlotPreview();
     });
     document.getElementById('start-btn')?.addEventListener('click', () => startGame());
+    document.getElementById('change-players-btn')?.addEventListener('click', () => {
+        if (simulation?.running)
+            stopSimulation();
+        simulation = null;
+        showSetup();
+    });
     document.getElementById('roll-btn')?.addEventListener('click', () => {
         view.hideRollButton();
         if (engine) {
@@ -381,6 +476,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('sim-start')?.addEventListener('click', startSimulation);
     document.getElementById('sim-stop')?.addEventListener('click', stopSimulation);
     document.getElementById('sim-clear')?.addEventListener('click', clearSimulationResults);
+    document.getElementById('rules-btn')?.addEventListener('click', openRules);
+    document.getElementById('rules-close')?.addEventListener('click', closeRules);
+    document.getElementById('rules-overlay')?.addEventListener('click', closeRules);
     const botStyleSel = document.getElementById('bot-style');
     if (botStyleSel) {
         botStyle = botStyleSel.value === 'random' ? 'random' : 'smart';
@@ -393,4 +491,8 @@ document.addEventListener('DOMContentLoaded', () => {
         speedSel.value = String(initialSpeed(location.search));
         speedSel.addEventListener('change', () => { delays = delaysForSpeed(speedSel.value); });
     }
+    window.addEventListener('resize', () => {
+        fitBoard();
+        board.refreshBoardLinks();
+    });
 });

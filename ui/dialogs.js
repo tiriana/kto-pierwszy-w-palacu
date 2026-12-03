@@ -1,36 +1,18 @@
-// dialogs.ts – pytania, modal i ekran zwycięzcy
+// dialogs.ts – pytania, zwycięzca i nakładka z zasadami
 export function showQuestion(message, options, onChoose) {
-    const questionBox = document.getElementById('question-box');
-    const msgEl = document.getElementById('question-message');
-    const btnsEl = document.getElementById('question-buttons');
-    if (!questionBox || !msgEl || !btnsEl)
-        return;
-    msgEl.textContent = message;
-    btnsEl.innerHTML = '';
-    options.forEach((option, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'question-btn';
-        btn.textContent = option;
-        btn.addEventListener('click', () => {
-            hideQuestion();
-            onChoose(idx);
-        });
-        btnsEl.appendChild(btn);
-    });
-    questionBox.classList.remove('hidden');
-    questionBox.focus();
+    showModal(message, options, onChoose, '❓ Pytanie');
 }
-export function hideQuestion() {
-    const questionBox = document.getElementById('question-box');
-    if (questionBox)
-        questionBox.classList.add('hidden');
-}
-export function showModal(message, options, callback) {
+export function showModal(message, options, callback, title) {
     const modal = document.getElementById('modal');
+    const titleEl = document.getElementById('modal-title');
     const msgEl = document.getElementById('modal-message');
     const btnsEl = document.getElementById('modal-buttons');
     if (!modal || !msgEl || !btnsEl)
         return;
+    if (titleEl) {
+        titleEl.textContent = title ?? '';
+        titleEl.classList.toggle('hidden', !title);
+    }
     msgEl.textContent = message;
     btnsEl.innerHTML = '';
     options.forEach((option, idx) => {
@@ -52,5 +34,5 @@ export function hideModal() {
         modal.classList.add('hidden');
 }
 export function showWinner(player) {
-    showModal(`🏆 ${player.emoji} ${player.name} wygrywa! Dotarł/a do Srebrnego Pałacu! 🎉`, ['Zagraj ponownie'], () => location.reload());
+    showModal(`🏆 ${player.emoji} ${player.name} wygrywa! Dotarł/a do Srebrnego Pałacu! 🎉`, ['Zagraj ponownie'], () => location.reload(), '🏆 Zwycięstwo');
 }
