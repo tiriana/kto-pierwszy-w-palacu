@@ -154,6 +154,9 @@
             "land",
             "pass"
           ]
+        },
+        "multiAsk": {
+          "type": "string"
         }
       },
       "additionalProperties": false
