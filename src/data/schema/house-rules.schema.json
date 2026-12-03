@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Zasady domowe",
-  "description": "Nadpisania postaci względem data/animals.json; brakujące pola biorą się z zasad oryginalnych.",
+  "description": "Nadpisania postaci względem src/data/animals.json; brakujące pola biorą się z zasad oryginalnych.",
   "type": "object",
   "required": [
     "animals"

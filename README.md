@@ -53,18 +53,18 @@ Zasady z oryginalnej ulotki i karty zwierząt: [docs/zasady](docs/zasady/README.
 
 ## Konfiguracja
 
-Plansza, typy pól i postacie to dane w `data/`:
+Plansza, typy pól i postacie to dane w `src/data/`:
 
-1. `data/board.json` – układ wężyka, instancje pól (`{ "15": { "type": "shortcut", "target": 21 } }`) oraz kafelki rzeki na tle (`river`: proste, łuki i trójniki z obrotem).
-2. `data/field-types.json` – wygląd i domyślne reguły typu pola (rzeka, bagno, las...).
-3. `data/animals.json` – postacie: dane oraz reguły `{ on, when, use }` wybierające zachowania.
-4. `data/house-rules.json` – zasady domowe: nadpisania postaci względem `data/animals.json` (tylko zmienione pola; reszta zostaje z druku).
+1. `src/data/board.json` – układ wężyka, instancje pól (`{ "15": { "type": "shortcut", "target": 21 } }`) oraz kafelki rzeki na tle (`river`: proste, łuki i trójniki z obrotem).
+2. `src/data/field-types.json` – wygląd i domyślne reguły typu pola (rzeka, bagno, las...).
+3. `src/data/animals.json` – postacie: dane oraz reguły `{ on, when, use }` wybierające zachowania.
+4. `src/data/house-rules.json` – zasady domowe: nadpisania postaci względem `src/data/animals.json` (tylko zmienione pola; reszta zostaje z druku).
 
 Zachowania (`src/game/behaviors.ts`, `src/game/behaviors-roll.ts`) to jedyny kod znający mechanikę. Postać nie zawiera kodu — wybiera nazwane zachowanie z parametrami, a pole — swoje reguły domyślne. `src/game/config-validate.ts` sprawdza przy starcie, czy nie ma literówek w nazwach zachowań, typach pól i celach skrótów.
 
 ## Zasady domowe
 
-Przełącznik **Zasady** w panelu (albo `?rules=house`) zamienia moc postaci na wersję domową. `data/house-rules.json` nadpisuje tylko wybrane pola, więc każda zmiana jest widoczna w jednym miejscu:
+Przełącznik **Zasady** w panelu (albo `?rules=house`) zamienia moc postaci na wersję domową. `src/data/house-rules.json` nadpisuje tylko wybrane pola, więc każda zmiana jest widoczna w jednym miejscu:
 
 1. **Żaba** nie odejmuje już 1 od rzutu — zostaje jej przepływanie rzeki na 4+ i dodatkowy ruch na bagnie.
 2. **Łabędź** przy szóstce leci 6 pól zamiast 9.
@@ -95,7 +95,7 @@ Raport podaje dla każdej postaci liczbę wygranych, procent i średnie pole, na
 
 ```
 index.html
-data/
+src/data/
   board.json             – układ planszy i instancje pól
   field-types.json       – typy pól: wygląd i reguły domyślne
   animals.json           – postacie: dane i reguły zachowań

@@ -45,7 +45,7 @@ function onChange(event: string, file: string | null): void {
 
 watchPath(DIST);
 watchPath(join(ROOT, 'css'));
-watchPath(join(ROOT, 'data'));
+watchPath(join(ROOT, 'src/data'));
 watchPath(join(ROOT, 'index.html'));
 
 function watchPath(target: string): void {
@@ -59,6 +59,7 @@ function watchPath(target: string): void {
 function resolveFile(pathname: string): string {
   if (pathname === '/') return join(ROOT, 'index.html');
   if (/^\/(core|game|ui)\//.test(pathname)) return normalize(join(DIST, pathname));
+  if (pathname.startsWith('/data/')) return normalize(join(ROOT, 'src/data', pathname.slice('/data/'.length)));
   return normalize(join(ROOT, pathname));
 }
 

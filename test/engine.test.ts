@@ -139,7 +139,7 @@ test('walidacja wykrywa zduplikowaną postać i nieznane zachowanie', () => {
 
 test('schema JSON zgadza się z rejestrem zachowań i typami pól', () => {
   const animalsSchema = JSON.parse(
-    readFileSync(new URL('../data/schema/animals.schema.json', import.meta.url), 'utf8')
+    readFileSync(new URL('../src/data/schema/animals.schema.json', import.meta.url), 'utf8')
   ) as { $defs: { rule: { properties: { use: { enum: string[] } } } } };
 
   assert.deepEqual(
@@ -149,7 +149,7 @@ test('schema JSON zgadza się z rejestrem zachowań i typami pól', () => {
   );
 
   const typesSchema = JSON.parse(
-    readFileSync(new URL('../data/schema/field-types.schema.json', import.meta.url), 'utf8')
+    readFileSync(new URL('../src/data/schema/field-types.schema.json', import.meta.url), 'utf8')
   ) as { properties: Record<string, unknown> };
 
   assert.deepEqual(
