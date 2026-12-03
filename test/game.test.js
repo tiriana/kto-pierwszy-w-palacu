@@ -5,7 +5,7 @@ const path = require('node:path');
 const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..');
-const SCRIPTS = ['board.js', 'animals.js', 'player.js', 'dice.js', 'specialFields.js', 'ui.js', 'main.js'];
+const SCRIPTS = ['board.js', 'animals.js', 'player.js', 'dice.js', 'specialFields.js', 'ui.js', 'main.js', 'bot.js'];
 
 // Ładuje prawdziwy index.html i skrypty gry, ale z zegarem i losowaniem pod kontrolą testu.
 function loadGame(seed = 1) {
@@ -39,11 +39,12 @@ function loadGame(seed = 1) {
 
   return {
     w, doc: w.document,
-    start(playerCount = 2, names = []) {
+    start(playerCount = 2, names = [], bots = []) {
       const select = w.document.getElementById('player-count');
       select.value = String(playerCount);
       select.dispatchEvent(new w.Event('change'));
       names.forEach((name, i) => { w.document.getElementById(`player-name-${i}`).value = name; });
+      bots.forEach(i => { w.document.getElementById(`player-bot-${i}`).checked = true; });
       w.document.getElementById('start-btn').click();
     },
     // Wykonuje wszystkie zaplanowane kroki animacji, aż gra czeka na gracza.
@@ -56,6 +57,21 @@ function loadGame(seed = 1) {
         timer.fn();
         await new Promise(resolve => setImmediate(resolve));
       }
+    },
+    // Przewija zegar do momentu spełnienia warunku; nie usuwa zaplanowanych timerów.
+    async runUntil(predicate, maxMs = 1800000) {
+      while (queue.length) {
+        queue.sort((a, b) => a.at - b.at || a.id - b.id);
+        const timer = queue[0];
+        if (timer.at > maxMs) break;
+        queue.shift();
+        now = timer.at;
+        if (timer.every) queue.push({ ...timer, at: now + timer.every });
+        timer.fn();
+        await new Promise(resolve => setImmediate(resolve));
+        if (predicate()) return now;
+      }
+      return now;
     },
   };
 }
@@ -113,4 +129,51 @@ test('imiona graczy nie są interpretowane jako HTML', () => {
   assert.equal(w.__xss, undefined);
   assert.equal(doc.querySelectorAll('#players-list img, #current-player-name img').length, 0);
   assert.match(doc.querySelector('#players-list strong').textContent, /<img src=x/);
+});
+
+test('boty same rozgrywają partie 2–5 graczy do końca', async () => {
+  for (const playerCount of [2, 3, 4, 5]) {
+    for (const seed of [1, 7, 42]) {
+      const game = loadGame(seed * 100 + playerCount);
+      game.start(playerCount, [], Array.from({ length: playerCount }, (_, i) => i));
+      await game.runUntil(() => game.w.Game.phase === 'over');
+
+      const { Game } = game.w;
+      assert.equal(Game.phase, 'over', `seed ${seed}, ${playerCount} graczy`);
+      assert.equal(Game.winner.position, 123);
+      for (const player of Game.players) {
+        assert.equal(player.resigned, false, 'bot nie powinien rezygnować w normalnej grze');
+        assert.ok(player.position >= 1 && player.position <= 123, `pole ${player.position}`);
+      }
+    }
+  }
+});
+
+test('bot zgłasza problem i opuszcza grę, gdy nie może wykonać ruchu', async () => {
+  const game = loadGame(5);
+  game.start(2, [], [0, 1]);
+
+  // Stan, z którego żaden przycisk nie wychodzi – bot musi to wykryć.
+  game.w.eval('hideRollButton()');
+  game.w.Game.phase = 'moving';
+
+  await game.runUntil(() => game.w.Game.players[0].resigned, 60000);
+  assert.equal(game.w.Game.players[0].resigned, true);
+  assert.match(game.doc.getElementById('log-entries').textContent, /opuszcza grę/);
+
+  await game.runUntil(() => game.w.Game.phase === 'over');
+  assert.equal(game.w.Game.phase, 'over');
+  assert.equal(game.w.Game.winner.position, 123);
+});
+
+test('bot nie zagrywa za człowieka', async () => {
+  const game = loadGame(3);
+  game.start(2, [], [1]);
+
+  await game.runUntil(() => game.w.Game.phase === 'waiting-roll', 5000);
+  const phase = game.w.Game.phase;
+  await game.runUntil(() => false, 3000);
+
+  assert.equal(game.w.Game.phase, phase);
+  assert.equal(game.w.Game.players[0].position, 1);
 });

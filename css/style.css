@@ -377,6 +377,15 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   background: rgba(255,215,0,.12);
   border-color: currentColor;
 }
+.player-card--left { opacity: .45; }
+
+.setup-bot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .85rem;
+  white-space: nowrap;
+}
 
 .pc-emoji  { font-size: 1.3rem; }
 .pc-info   { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
