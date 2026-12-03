@@ -43,7 +43,9 @@ export function bestAnswer(options, player) {
             return;
         const landing = Math.min(CONFIG.meta, player.position + distance);
         const effective = stopOnCrossedField(player, player.position, landing) ?? landing;
-        const score = effective >= CONFIG.meta ? 1000 : effective + fieldValue(player, effective);
+        const score = effective >= CONFIG.meta
+            ? 1000
+            : effective + fieldValue(player, effective) + bigChance(player, effective);
         if (score > bestScore) {
             best = index;
             bestScore = score;
@@ -94,6 +96,30 @@ function fieldValue(player, landing) {
             return (base * 5) / 6;
     }
     return base;
+}
+// Duże okazje o jedną turę w przód: skrót, źródło albo meta w zasięgu
+// następnego rzutu. Liczy się tylko mocno, żeby nie zaburzać zwykłych ruchów.
+function bigChance(player, from) {
+    if (from >= CONFIG.meta)
+        return 0;
+    let best = 0;
+    for (let roll = 1; roll <= 6; roll++) {
+        const to = Math.min(CONFIG.meta, from + roll);
+        const landing = stopOnCrossedField(player, from, to) ?? to;
+        if (landing >= CONFIG.meta)
+            return 3;
+        const field = CONFIG.fields[landing];
+        if (!field || landing <= from)
+            continue;
+        const type = CONFIG.fieldTypes[field.type];
+        if (type?.rules?.some(rule => rule.use === 'moveToTarget') && field.target !== null) {
+            best = Math.max(best, (field.target - landing) / 2);
+        }
+        else if (type?.rules?.some(rule => rule.use === 'extraMove')) {
+            best = Math.max(best, 1.5);
+        }
+    }
+    return best / 6;
 }
 function baseFieldValue(field) {
     let value = 0;
