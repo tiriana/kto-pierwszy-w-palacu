@@ -1,8 +1,8 @@
 // config.ts – konfiguracja gry z plików JSON
-import boardData from '../../data/board.json' with { type: 'json' };
-import animalsData from '../../data/animals.json' with { type: 'json' };
-import houseRules from '../../data/house-rules.json' with { type: 'json' };
-import fieldTypes from '../../data/field-types.json' with { type: 'json' };
+import boardData from '../data/board.json' with { type: 'json' };
+import animalsData from '../data/animals.json' with { type: 'json' };
+import houseRules from '../data/house-rules.json' with { type: 'json' };
+import fieldTypes from '../data/field-types.json' with { type: 'json' };
 const board = boardData;
 const printAnimals = animalsData.animals;
 const houseOverrides = houseRules.animals;

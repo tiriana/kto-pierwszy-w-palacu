@@ -1,102 +1,102 @@
 {
-  "$schema": "./schema/field-types.schema.json",
-  "normal": {
-    "label": "",
-    "icon": "",
-    "css": "field-normal",
-    "description": "Zwykłe pole – nic się nie dzieje."
-  },
-  "start": {
-    "label": "START",
-    "icon": "➜",
-    "css": "field-start",
-    "double": true,
-    "description": "Start gry."
-  },
-  "meta": {
-    "label": "META",
-    "icon": "🏰",
-    "css": "field-meta",
-    "double": true,
-    "description": "Kto dotrze tu pierwszy, wygrywa."
-  },
-  "river": {
-    "label": "Rzeka",
-    "icon": "",
-    "css": "field-river",
-    "description": "Zatrzymujesz się przy rzece; w następnej kolejce ruszasz dalej.",
-    "stopOnPass": true
-  },
-  "swamp": {
-    "label": "Bagno",
-    "icon": "🐊",
-    "css": "field-swamp",
-    "rules": [
-      {
-        "use": "rollBack",
-        "log": "🌿 {player} wpada w bagno! Rzut: {roll} – cofa się o {roll} pól."
-      }
-    ],
-    "description": "Cofasz się o tyle pól, ile wyrzucisz. Pole, na którym się zatrzymasz, nic nie robi."
-  },
-  "forest": {
-    "label": "Las",
-    "icon": "🌲",
-    "css": "field-forest",
-    "rules": [
-      {
-        "use": "skipTurn",
-        "log": "🌲 {player} gubi się w lesie – traci kolejkę."
-      }
-    ],
-    "description": "Tracisz kolejkę."
-  },
-  "shortcut": {
-    "label": "Skrót",
-    "icon": "➜",
-    "css": "field-shortcut",
-    "rules": [
-      {
-        "use": "moveToTarget",
-        "log": "➡️ {player} korzysta ze skrótu → pole {target}!"
-      }
-    ],
-    "description": "Skrót do przodu – przenosi na pole docelowe."
-  },
-  "eagle": {
-    "label": "Orzeł",
-    "icon": "🦅",
-    "css": "field-eagle",
-    "rules": [
-      {
-        "use": "moveToTarget",
-        "log": "🦅 {player} ucieka przed orłem → pole {target}!"
-      }
-    ],
-    "description": "Orzeł cofa cię na pole docelowe."
-  },
-  "fog": {
-    "label": "Mgła",
-    "icon": "☁️",
-    "css": "field-fog",
-    "rules": [
-      {
-        "use": "fogNext",
-        "log": "☁️ {player} gubi się w mgle – następna kolejka −3 od rzutu!"
-      }
-    ],
-    "description": "Następny rzut mniejszy o 3 (minimum 1 pole)."
-  },
-  "spring": {
-    "label": "Źródło",
-    "icon": "⛲",
-    "css": "field-spring",
-    "rules": [
-      {
-        "use": "extraMove",
-        "log": "✨ {player} trafia na magiczne źródło – dodatkowy ruch!"
-      }
-    ],
-    "description": "Dodatkowy ruch."
-  }
+    "$schema": "./schema/field-types.schema.json",
+    "normal": {
+        "label": "",
+        "icon": "",
+        "css": "field-normal",
+        "description": "Zwykłe pole – nic się nie dzieje."
+    },
+    "start": {
+        "label": "START",
+        "icon": "➜",
+        "css": "field-start",
+        "double": true,
+        "description": "Start gry."
+    },
+    "meta": {
+        "label": "META",
+        "icon": "🏰",
+        "css": "field-meta",
+        "double": true,
+        "description": "Kto dotrze tu pierwszy, wygrywa."
+    },
+    "river": {
+        "label": "Rzeka",
+        "icon": "",
+        "css": "field-river",
+        "description": "Zatrzymujesz się przy rzece; w następnej kolejce ruszasz dalej.",
+        "stopOnPass": true
+    },
+    "swamp": {
+        "label": "Bagno",
+        "icon": "🐊",
+        "css": "field-swamp",
+        "rules": [
+            {
+                "use": "rollBack",
+                "log": "🌿 {player} wpada w bagno! Rzut: {roll} – cofa się o {roll} pól."
+            }
+        ],
+        "description": "Cofasz się o tyle pól, ile wyrzucisz. Pole, na którym się zatrzymasz, nic nie robi."
+    },
+    "forest": {
+        "label": "Las",
+        "icon": "🌲",
+        "css": "field-forest",
+        "rules": [
+            {
+                "use": "skipTurn",
+                "log": "🌲 {player} gubi się w lesie – traci kolejkę."
+            }
+        ],
+        "description": "Tracisz kolejkę."
+    },
+    "shortcut": {
+        "label": "Skrót",
+        "icon": "➜",
+        "css": "field-shortcut",
+        "rules": [
+            {
+                "use": "moveToTarget",
+                "log": "➡️ {player} korzysta ze skrótu → pole {target}!"
+            }
+        ],
+        "description": "Skrót do przodu – przenosi na pole docelowe."
+    },
+    "eagle": {
+        "label": "Orzeł",
+        "icon": "🦅",
+        "css": "field-eagle",
+        "rules": [
+            {
+                "use": "moveToTarget",
+                "log": "🦅 {player} ucieka przed orłem → pole {target}!"
+            }
+        ],
+        "description": "Orzeł cofa cię na pole docelowe."
+    },
+    "fog": {
+        "label": "Mgła",
+        "icon": "☁️",
+        "css": "field-fog",
+        "rules": [
+            {
+                "use": "fogNext",
+                "log": "☁️ {player} gubi się w mgle – następna kolejka −3 od rzutu!"
+            }
+        ],
+        "description": "Następny rzut mniejszy o 3 (minimum 1 pole)."
+    },
+    "spring": {
+        "label": "Źródło",
+        "icon": "⛲",
+        "css": "field-spring",
+        "rules": [
+            {
+                "use": "extraMove",
+                "log": "✨ {player} trafia na magiczne źródło – dodatkowy ruch!"
+            }
+        ],
+        "description": "Dodatkowy ruch."
+    }
 }
