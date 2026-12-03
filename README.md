@@ -47,7 +47,7 @@ Zasady z oryginalnej ulotki i karty zwierząt: [docs/zasady](docs/zasady/README.
 | 🐸 Żaba | Może odjąć 1 od rzutu; na rzece 4+ = przepływa; na bagnie dostaje dodatkowy ruch (raz w kolejce) |
 | 🐺 Wilk | Dogania wybrany pionek do 3 pól do przodu; na rzece 4+ przepływa; na orle 4+ wybiera, czy zostać (bot zostaje) |
 | 🐱 Kot | Skrót: przechodząc 4+ = może skorzystać, stając = od razu; las 4+ = brak kary; mgła 4+ = ignoruje |
-| 🦗 Świerszcz | 1 na kostce = wybierz 1-3 pola; ignoruje orła; las/bagno 4+ = ignoruje |
+| 🦗 Świerszcz | Każda 1 na kostce = wybierz 1-3 pola; ignoruje orła; las/bagno 4+ = ignoruje |
 
 ## Konfiguracja
 
