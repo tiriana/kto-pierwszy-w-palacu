@@ -181,7 +181,8 @@ function baseFieldValue(field: Field): number {
   for (const rule of CONFIG.fieldTypes[field.type]?.rules ?? []) {
     if (rule.use === 'moveToTarget') value += (field.target ?? field.id) - field.id;
     else if (rule.use === 'extraMove') value += 3.5;
-    else if (rule.use === 'rollBack' || rule.use === 'skipTurn') value -= 3.5;
+    else if (rule.use === 'rollBack') value -= 5;
+    else if (rule.use === 'skipTurn') value -= 4;
     else if (rule.use === 'fogNext') value -= 3;
   }
   return value;
