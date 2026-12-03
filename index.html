@@ -8,128 +8,112 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="app-title">
+        <h1>🏰 Kto Pierwszy w Pałacu</h1>
+        <span class="app-subtitle">Magiczne zwierzęta spieszą na wielki bal!</span>
+      </div>
+      <button id="rules-btn" class="secondary-btn">📖 Zasady i Postacie</button>
+    </header>
 
-  <!-- ══════════════════════════════════════════════════════════════════════ -->
-  <!--  EKRAN STARTOWY                                                       -->
-  <!-- ══════════════════════════════════════════════════════════════════════ -->
-  <div id="setup-screen" class="screen">
-    <h1>🏰 Kto Pierwszy w Pałacu</h1>
-    <p>Magiczne zwierzęta spieszą na wielki bal! Kto dotrze pierwszy?</p>
-
-    <div id="player-count-section">
-      <label for="player-count">Liczba graczy:
-        <select id="player-count">
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-          <option value="7">7</option>
-        </select>
-      </label>
-      <label for="seed-input" class="seed-label">Ziarno:
-        <input id="seed-input" type="number" min="1" placeholder="losowe" class="setup-name">
-      </label>
-      <label for="bot-style" class="seed-label">Boty:
-        <select id="bot-style">
-          <option value="smart">mądre</option>
-          <option value="random">losowe</option>
-        </select>
-      </label>
-    </div>
-
-    <div id="players-form"></div>
-
-    <button id="all-bots-btn" class="secondary-btn">🤖 Wszyscy botami</button>
-
-    <button id="start-btn">🎮 Rozpocznij grę!</button>
-
-    <details id="legend-details">
-      <summary>📖 Legenda</summary>
-      <div id="legend-body"></div>
-    </details>
-  </div>
-
-  <!-- ══════════════════════════════════════════════════════════════════════ -->
-  <!--  EKRAN GRY                                                            -->
-  <!-- ══════════════════════════════════════════════════════════════════════ -->
-  <div id="game-screen" class="screen hidden">
-    <div id="game-area">
-
-      <!-- Plansza -->
-      <div id="board-container">
-        <div id="board"></div>
-
-        <!-- Legenda typów pól (wypełniana z data/field-types.json) -->
-        <div id="legend"></div>
+    <div class="main-workspace">
+      <div class="board-column">
+        <div class="board-wrapper" id="board-wrapper">
+          <div id="board"></div>
+        </div>
       </div>
 
-      <!-- Panel boczny -->
-      <div id="side-panel">
-
-        <!-- Bieżący gracz + kostka -->
-        <div id="current-player-info">
-          <h3 id="current-player-name">Tura:</h3>
-          <div id="dice-area">
-            <div id="dice-display">🎲</div>
-            <button id="roll-btn" disabled>Rzuć kostką</button>
+      <aside class="sidebar">
+        <section id="action-card" class="card action-card">
+          <div id="setup-actions" class="action-group">
+            <div class="action-row">
+              <label for="seed-input">Ziarno <input id="seed-input" type="number" min="1" placeholder="losowe"></label>
+              <label for="bot-style">Boty <select id="bot-style">
+                <option value="smart">mądre</option>
+                <option value="random">losowe</option>
+              </select></label>
+            </div>
+            <div class="action-row">
+              <label for="rules-mode">Zasady <select id="rules-mode">
+                <option value="print">oryginalne</option>
+                <option value="home" disabled>domowe (wkrótce)</option>
+              </select></label>
+              <button id="all-bots-btn" class="icon-btn" title="Wszystkie sloty jako boty">🤖</button>
+            </div>
+            <div class="action-row">
+              <button id="start-btn">🎮 Start</button>
+            </div>
           </div>
-        </div>
 
-        <div id="speed-control">
-          <label for="speed-select">Prędkość:</label>
-          <select id="speed-select">
-            <option value="1">1×</option>
-            <option value="4">4×</option>
-            <option value="8">8×</option>
-            <option value="16">16×</option>
-            <option value="0">natychmiast</option>
-          </select>
-        </div>
+          <div id="game-actions" class="action-group hidden">
+            <div class="action-row">
+              <span id="current-player-name" class="turn-name">Tura:</span>
+              <label for="speed-select">Prędkość <select id="speed-select">
+                <option value="1">1×</option>
+                <option value="4">4×</option>
+                <option value="8">8×</option>
+                <option value="16">16×</option>
+                <option value="0">natychmiast</option>
+              </select></label>
+            </div>
+            <div class="action-row">
+              <div id="dice-display">🎲</div>
+              <button id="roll-btn" disabled>Rzuć kostką</button>
+            </div>
+            <div class="action-row action-row--end">
+              <button id="change-players-btn" class="secondary-btn">↺ Zmień graczy</button>
+            </div>
+          </div>
+        </section>
 
-        <!-- Lista graczy -->
-        <div id="players-list"></div>
+        <section id="players-card" class="card players-card">
+          <h4>🐾 Gracze</h4>
+          <div id="players-slots"></div>
+        </section>
 
-        <!-- Dziennik zdarzeń -->
-        <div id="event-log">
-          <h4>📋 Dziennik zdarzeń</h4>
-          <div id="log-entries" aria-live="polite"></div>
-        </div>
+        <section id="info-card" class="card info-card">
+          <h4 id="info-title">📋 Dziennik zdarzeń</h4>
+          <div id="info-body">
+            <div id="log-entries" class="hidden" aria-live="polite"></div>
+            <div id="info-bio" class="info-bio hidden"></div>
+            <div id="sim-results-view" class="hidden"></div>
+          </div>
+        </section>
 
-        <!-- Symulacje -->
-        <div id="sim-panel">
-          <h4>📊 Symulacje</h4>
+        <section id="sim-card" class="card sim-card">
           <div id="sim-controls">
-            <label for="sim-games">Gier:</label>
+            <label for="sim-games">Gier</label>
             <input id="sim-games" type="number" min="1" value="20">
             <button id="sim-start" class="secondary-btn">Start</button>
             <button id="sim-stop" class="secondary-btn" disabled>Stop</button>
             <button id="sim-clear" class="secondary-btn">Wyczyść</button>
           </div>
           <div id="sim-progress"></div>
-          <div id="sim-results"></div>
-        </div>
-
-        <!-- Pytania do gracza -->
-        <div id="question-box" class="hidden" tabindex="-1">
-          <h4>❓ Pytanie</h4>
-          <p id="question-message"></p>
-          <div id="question-buttons"></div>
-        </div>
-
-      </div><!-- /side-panel -->
-    </div><!-- /game-area -->
-
-    <!-- Modal do wyborów gracza -->
-    <div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modal-message">
-      <div id="modal-overlay"></div>
-      <div id="modal-box" tabindex="-1">
-        <p id="modal-message"></p>
-        <div id="modal-buttons"></div>
-      </div>
+        </section>
+      </aside>
     </div>
+  </div>
 
-  </div><!-- /game-screen -->
+  <div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modal-message">
+    <div id="modal-overlay"></div>
+    <div id="modal-box" tabindex="-1">
+      <h3 id="modal-title" class="hidden"></h3>
+      <p id="modal-message"></p>
+      <div id="modal-buttons"></div>
+    </div>
+  </div>
+
+  <div id="rules-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div id="rules-overlay"></div>
+    <div id="rules-box" tabindex="-1">
+      <div class="rules-head">
+        <h2 id="rules-title">📖 Zasady i Postacie</h2>
+        <button id="rules-close" class="secondary-btn">Zamknij</button>
+      </div>
+      <div id="legend-body"></div>
+    </div>
+  </div>
 
   <script type="module" src="ui/app.js"></script>
 </body>

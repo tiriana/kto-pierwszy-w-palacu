@@ -16,10 +16,6 @@ renderLegend();
 
 test('legenda pól i postaci pochodzi z konfiguracji', () => {
   const named = Object.values(CONFIG.fieldTypes).filter(type => type.label);
-  const chips = document.querySelectorAll('#legend .legend-item');
-  assert.equal(chips.length, named.length);
-  assert.equal(chips[0].getAttribute('title'), CONFIG.fieldTypes.start?.description);
-
   const terms = document.querySelectorAll('#legend-body dt');
   assert.equal(terms.length, named.length + CONFIG.animals.length);
 

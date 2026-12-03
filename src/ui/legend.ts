@@ -1,28 +1,17 @@
-// legend.ts – legenda budowana z konfiguracji: pola i postacie
+// legend.ts – legenda budowana z konfiguracji: pasek pól i okno zasad
 
 import { CONFIG } from '../game/config.ts';
 import type { FieldTypeConfig } from '../game/types.ts';
 
 export function renderLegend(): void {
-  renderChips();
-  renderDetails();
+  renderRulesBody();
 }
 
-function renderChips(): void {
-  const el = document.getElementById('legend');
-  if (!el) return;
-  el.innerHTML = '';
-
-  for (const type of namedFieldTypes()) {
-    const item = document.createElement('span');
-    item.className = `legend-item ${type.css}`;
-    item.textContent = `${type.icon} ${type.label}`.trim();
-    if (type.description) item.title = type.description;
-    el.appendChild(item);
-  }
+function namedFieldTypes(): FieldTypeConfig[] {
+  return Object.values(CONFIG.fieldTypes).filter(type => type.label);
 }
 
-function renderDetails(): void {
+function renderRulesBody(): void {
   const body = document.getElementById('legend-body');
   if (!body) return;
   body.innerHTML = '';
@@ -42,8 +31,13 @@ function renderDetails(): void {
   }))));
 }
 
-function namedFieldTypes(): FieldTypeConfig[] {
-  return Object.values(CONFIG.fieldTypes).filter(type => type.label);
+export function openRules(): void {
+  document.getElementById('rules-modal')?.classList.remove('hidden');
+  document.getElementById('rules-box')?.focus();
+}
+
+export function closeRules(): void {
+  document.getElementById('rules-modal')?.classList.add('hidden');
 }
 
 interface Row {

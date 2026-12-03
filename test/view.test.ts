@@ -25,16 +25,16 @@ const player = {
 } as PlayerLike;
 
 test('imiona graczy nie są interpretowane jako HTML', () => {
-  view.renderPlayerList([player], 0);
+  view.renderPlayerSlots([player], 0);
 
-  assert.equal(document.querySelectorAll('#players-list img').length, 0);
-  assert.match(document.querySelector('#players-list strong')?.textContent ?? '', /<img src=x/);
+  assert.equal(document.querySelectorAll('#players-slots img').length, 0);
+  assert.match(document.querySelector('#players-slots .slot-name')?.textContent ?? '', /<img src=x/);
 });
 
 test('treść pytania jest tekstem, nie HTML', () => {
   dialogs.showQuestion('<b>wilk</b>', ['Tak', 'Nie'], () => {});
 
-  assert.equal(document.querySelectorAll('#question-message b').length, 0);
-  assert.equal(document.getElementById('question-message')?.textContent, '<b>wilk</b>');
-  assert.equal(document.querySelectorAll('#question-buttons .question-btn').length, 2);
+  assert.equal(document.querySelectorAll('#modal-message b').length, 0);
+  assert.equal(document.getElementById('modal-message')?.textContent, '<b>wilk</b>');
+  assert.equal(document.querySelectorAll('#modal-buttons .modal-btn').length, 2);
 });

@@ -11,7 +11,7 @@ import type { AnimalConfig } from './game/types.ts';
 interface SimConfig {
   players: number;
   bot: BotStyle;
-  seed: number;
+  seed: number | null;
 }
 
 interface Args {
@@ -32,7 +32,7 @@ interface AnimalReport {
 interface Report {
   players: number;
   games: number;
-  seed: number;
+  seed: number | 'random';
   bot: BotStyle;
   unfinished: number;
   animals: Record<string, AnimalReport>;
@@ -87,8 +87,11 @@ function loadConfig(path: string): SimConfig {
     fail('"bot" musi być "smart" albo "random"');
   }
   const bot: BotStyle = data.bot === 'random' ? 'random' : 'smart';
+
+  if (data.seed === 'random') return { players, bot, seed: null };
+
   const seed = data.seed === undefined ? 1 : Number(data.seed);
-  if (!Number.isInteger(seed) || seed < 1) fail('"seed" musi być liczbą całkowitą ≥ 1');
+  if (!Number.isInteger(seed) || seed < 1) fail('"seed" musi być liczbą całkowitą ≥ 1 albo "random"');
 
   return { players, bot, seed };
 }
@@ -112,7 +115,7 @@ function playGame(animals: AnimalConfig[], seed: number, bot: BotStyle) {
   return game;
 }
 
-function run({ games, animals, seed, bot }: { games: number; animals: AnimalConfig[]; seed: number; bot: BotStyle }): Report {
+function run({ games, animals, seed, bot }: { games: number; animals: AnimalConfig[]; seed: number | null; bot: BotStyle }): Report {
   const stats = new Map<string, AnimalReport>();
   for (const animal of animals) stats.set(animal.id, { wins: 0, games: 0, avgField: 0 });
 
@@ -120,7 +123,8 @@ function run({ games, animals, seed, bot }: { games: number; animals: AnimalConf
   let unfinished = 0;
 
   for (let i = 0; i < games; i++) {
-    const game = playGame(animals, seed + i, bot);
+    const gameSeed = seed === null ? Math.floor(Math.random() * 1e9) : seed + i;
+    const game = playGame(animals, gameSeed, bot);
     const winner = game.state.winner;
     if (!game.state.over || !winner) unfinished++;
 
@@ -140,7 +144,7 @@ function run({ games, animals, seed, bot }: { games: number; animals: AnimalConf
   return {
     players: animals.length,
     games,
-    seed,
+    seed: seed === null ? 'random' : seed,
     bot,
     unfinished,
     animals: Object.fromEntries(stats)
@@ -162,6 +166,9 @@ function printText(report: Report): void {
 }
 
 const args = parseArgs(process.argv.slice(2));
+if (args.seed !== undefined && (!Number.isInteger(args.seed) || args.seed < 1)) {
+  fail('--seed musi być liczbą całkowitą ≥ 1');
+}
 const config = loadConfig(args.config);
 validateConfig();
 

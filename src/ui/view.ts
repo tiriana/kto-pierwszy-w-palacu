@@ -12,12 +12,6 @@ function escapeHtml(value: string): string {
   } as Record<string, string>)[ch]);
 }
 
-export function showScreen(id: string): void {
-  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
-  const el = document.getElementById(id);
-  if (el) el.classList.remove('hidden');
-}
-
 // ── Pionki ───────────────────────────────────────────────────────────────────
 
 export function renderPawns(
@@ -112,37 +106,66 @@ export function animateDice(value: number, duration = 800): Promise<void> {
 
 // ── Panel graczy ─────────────────────────────────────────────────────────────
 
-export function renderPlayerList(
+export function renderPlayerSlots(
   players: PlayerLike[],
   currentIdx: number,
   positionOf: (player: PlayerLike) => number = p => p.position
 ): void {
-  const listEl = document.getElementById('players-list');
-  if (!listEl) return;
-  listEl.innerHTML = '<h4>🐾 Gracze</h4>';
+  const slots = document.getElementById('players-slots');
+  if (!slots) return;
 
-  players.forEach((p, i) => {
-    const card = document.createElement('div');
-    card.className = 'player-card'
-      + (i === currentIdx ? ' player-card--active' : '')
-      + (p.resigned ? ' player-card--left' : '');
-    card.style.borderColor = p.color;
+  const total = Math.max(CONFIG.animals.length, players.length);
+  slots.innerHTML = '';
+
+  for (let i = 0; i < total; i++) {
+    const p = players[i];
+    const slot = document.createElement('div');
+    slot.className = 'player-slot';
+
+    const num = document.createElement('span');
+    num.className = 'slot-num';
+    num.textContent = String(i + 1);
+    slot.appendChild(num);
+
+    if (!p) {
+      slot.classList.add('is-disabled');
+      const filler = document.createElement('span');
+      filler.className = 'slot-name';
+      filler.textContent = 'wolne miejsce';
+      slot.appendChild(filler);
+      slots.appendChild(slot);
+      continue;
+    }
+
+    slot.classList.toggle('is-active', i === currentIdx);
+    slot.classList.toggle('is-left', p.resigned);
 
     const statusIcon = [
       p.skippingTurn ? '🚫' : '',
       p.fogActive ? '☁️' : ''
     ].filter(Boolean).join(' ');
 
-    card.innerHTML = `
-      <span class="pc-emoji" style="color:${p.color}">${p.emoji}</span>
-      <div class="pc-info">
-        <strong>${escapeHtml(p.name)}</strong>
-        <small>${p.resigned ? 'Opuścił grę' : `Pole: ${positionOf(p)} / ${CONFIG.meta}`}</small>
-      </div>
-      <span class="pc-status" aria-hidden="true">${statusIcon}</span>
-    `;
-    listEl.appendChild(card);
-  });
+    const emoji = document.createElement('span');
+    emoji.className = 'slot-emoji';
+    emoji.textContent = p.emoji;
+    emoji.style.color = p.color;
+
+    const name = document.createElement('span');
+    name.className = 'slot-name';
+    name.textContent = p.name;
+    name.title = p.name;
+
+    const status = document.createElement('span');
+    status.className = 'slot-status';
+    status.textContent = statusIcon;
+
+    const pos = document.createElement('span');
+    pos.className = 'slot-pos';
+    pos.textContent = p.resigned ? 'Opuścił grę' : `Pole: ${positionOf(p)} / ${CONFIG.meta}`;
+
+    slot.append(emoji, name, status, pos);
+    slots.appendChild(slot);
+  }
 }
 
 export function updateCurrentPlayer(player: PlayerLike): void {
@@ -154,8 +177,9 @@ export function updateCurrentPlayer(player: PlayerLike): void {
 
 // ── Dziennik ─────────────────────────────────────────────────────────────────
 
-const MAX_LOG = 10;
+const MAX_LOG = 500;
 
+// Dopisujemy na końcu i przewijamy na dół: istniejące wpisy się nie przesuwają.
 export function addLog(msg: string): void {
   const logEl = document.getElementById('log-entries');
   if (!logEl) return;
@@ -163,11 +187,14 @@ export function addLog(msg: string): void {
   const entry = document.createElement('div');
   entry.className = 'log-entry';
   entry.textContent = msg;
-  logEl.prepend(entry);
+  logEl.appendChild(entry);
 
   while (logEl.children.length > MAX_LOG) {
-    logEl.removeChild(logEl.lastChild as Node);
+    logEl.removeChild(logEl.firstChild as Node);
   }
+
+  const body = document.getElementById('info-body');
+  if (body) body.scrollTop = body.scrollHeight;
 }
 
 // ── Przycisk Rzuć / Kontynuuj ────────────────────────────────────────────────

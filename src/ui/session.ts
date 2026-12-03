@@ -1,35 +1,19 @@
-// session.ts – tworzy grę z formularza startowego
+// session.ts – tworzy grę z ustawienia slotów (człowiek / bot / brak)
 
 import { createGame } from '../game/engine.ts';
-import { getAnimal } from '../game/config.ts';
+import { CONFIG } from '../game/config.ts';
 import type { Game, PlayerConfig } from '../game/types.ts';
 
-function readPlayers(): PlayerConfig[] | null {
-  const select = document.getElementById('player-count') as HTMLSelectElement;
-  const count = parseInt(select.value);
+export type SlotMode = 'human' | 'bot' | 'off';
+
+export function participants(modes: SlotMode[]): PlayerConfig[] {
   const players: PlayerConfig[] = [];
-  const usedAnimals: string[] = [];
 
-  for (let i = 0; i < count; i++) {
-    const nameInput = document.getElementById(`player-name-${i}`) as HTMLInputElement;
-    const animalSelect = document.getElementById(`player-animal-${i}`) as HTMLSelectElement;
-    const botBox = document.getElementById(`player-bot-${i}`) as HTMLInputElement;
-
-    const name = nameInput.value.trim() || `Gracz ${i + 1}`;
-    const animalId = animalSelect.value;
-    const isBot = botBox.checked;
-
-    if (usedAnimals.includes(animalId)) {
-      alert(`Zwierzę "${animalId}" jest już wybrane! Każde zwierzę może wybrać tylko jeden gracz.`);
-      return null;
-    }
-    usedAnimals.push(animalId);
-
-    const animal = getAnimal(animalId);
-    if (!animal) return null;
-
-    players.push({ name: isBot ? `🤖 ${name}` : name, animal, isBot });
-  }
+  CONFIG.animals.forEach((animal, i) => {
+    const mode = modes[i] ?? 'off';
+    if (mode === 'off') return;
+    players.push({ name: animal.name, animal, isBot: mode === 'bot' });
+  });
 
   return players;
 }
@@ -50,9 +34,15 @@ function readSeed(): number {
   return seed;
 }
 
-export function createSession(forcedSeed?: number): { engine: Game; seed: number } | null {
-  const players = readPlayers();
-  if (!players) return null;
+export function createSession(
+  modes: SlotMode[],
+  forcedSeed?: number
+): { engine: Game; seed: number } | null {
+  const players = participants(modes);
+  if (players.length < 2) {
+    alert('Potrzeba co najmniej dwóch graczy – ustaw w slotach człowieka albo bota.');
+    return null;
+  }
 
   const seed = forcedSeed ?? readSeed();
   return { engine: createGame({ players, seed }), seed };

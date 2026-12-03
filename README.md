@@ -13,7 +13,9 @@ Kod to TypeScript kompilowany przez `tsc` (bez bundlera). Lokalnie: `npm run dev
 3. Kliknij **Rozpocznij grę!** – gracze kolejno rzucają kostką.
 4. Wygrywa ten, kto pierwszy dotrze na **METĘ** (pole 123).
 
-Boty domyślnie grają zachłannie, ale oceniają pole docelowe: skrót, źródło, bagno czy las, a przy rzece liczą szansę na przepłynięcie (żaba, wilk). Zdolności czyta z konfiguracji, więc nie zna nazw postaci. W formularzu można przełączyć je na losowe.
+Boty domyślnie grają zachłannie, ale oceniają pole docelowe: skrót, źródło, bagno czy las, a przy rzece liczą szansę na przepłynięcie (żaba, wilk). Zdolności czyta z konfiguracji, więc nie zna nazw postaci. W panelu można przełączyć je na losowe.
+
+Cała gra mieści się na jednym ekranie: plansza po lewej, a po prawej karta akcji (konfiguracja albo tura), siedem slotów zwierząt (każdy przełącza się człowiek → bot → brak), dziennik zdarzeń i symulacje. Zasady i postacie otwierają się z nagłówka w oknie nakładki.
 
 Ziarno (`?seed=123` lub pole w formularzu) sprawia, że kości są powtarzalne: ten sam seed i te same odpowiedzi dają identyczną partię. Prędkość (`?speed=4`, `?delay=0` lub przełącznik w panelu) przyspiesza animacje — dostępne są 1×, 4×, 8×, 16× i tryb natychmiastowy.
 
@@ -67,6 +69,7 @@ Silnik nie dotyka DOM-u, więc partie można liczyć z linii poleceń. Konfigura
 node src/sim.ts --games 1000
 node src/sim.ts --games 500 --config moj.config.json --json
 node src/sim.ts --games 500 --bot random --seed 42
+node src/sim.ts --games 500 --config losowy.config.json  # "seed": "random"
 ```
 
 Raport podaje dla każdej postaci liczbę wygranych, procent i średnie pole, na którym kończyła partie, oraz liczbę partii przerwanych. Domyślna konfiguracja to wszyscy bohaterowie z mądrym botem. Kolejność graczy jest losowana w każdej partii (osobnym generatorem, więc ten sam seed daje te same kości i tę samą kolejność).
