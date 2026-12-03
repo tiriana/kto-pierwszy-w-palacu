@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Typy pól",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "normal": { "$ref": "#/$defs/type" },
+    "start": { "$ref": "#/$defs/type" },
+    "meta": { "$ref": "#/$defs/type" },
+    "river": { "$ref": "#/$defs/type" },
+    "swamp": { "$ref": "#/$defs/type" },
+    "forest": { "$ref": "#/$defs/type" },
+    "shortcut": { "$ref": "#/$defs/type" },
+    "eagle": { "$ref": "#/$defs/type" },
+    "fog": { "$ref": "#/$defs/type" },
+    "spring": { "$ref": "#/$defs/type" }
+  },
+  "$defs": {
+    "type": {
+      "type": "object",
+      "required": ["label", "icon", "css"],
+      "properties": {
+        "label": { "type": "string" },
+        "icon": { "type": "string" },
+        "css": { "type": "string" },
+        "double": { "type": "boolean" },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+      },
+      "additionalProperties": false
+    },
+    "rule": {
+      "type": "object",
+      "required": ["use"],
+      "properties": {
+        "use": { "enum": ["waitOnRiver", "skipTurn", "fogNext", "extraMove", "ignoreField", "moveToTarget", "rollBack"] },
+        "when": { "$ref": "#/$defs/when" },
+        "log": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "when": {
+      "type": "object",
+      "properties": {
+        "field": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+        "raw": { "type": "number" },
+        "adjustedMin": { "type": "number" },
+        "unused": { "type": "boolean" },
+        "nextField": { "type": "string" },
+        "aheadWithin": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

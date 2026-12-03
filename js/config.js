@@ -4,6 +4,7 @@ import animalsData from '../data/animals.json' with { type: 'json' };
 import fieldTypes from '../data/field-types.json' with { type: 'json' };
 const board = boardData;
 const animals = animalsData.animals;
+const fieldTypeMap = Object.fromEntries(Object.entries(fieldTypes).filter(([key]) => key !== '$schema'));
 function buildFields(data) {
     const fields = { 0: { id: 0, type: 'normal', target: null } };
     for (const row of data.rows) {
@@ -24,7 +25,7 @@ export const CONFIG = {
     start: board.start,
     meta: board.meta,
     rows: board.rows,
-    fieldTypes: fieldTypes,
+    fieldTypes: fieldTypeMap,
     fields: buildFields(board),
     animals
 };

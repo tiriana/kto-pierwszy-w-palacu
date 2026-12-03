@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Postacie",
+  "type": "object",
+  "required": ["animals"],
+  "additionalProperties": false,
+  "properties": {
+    "animals": { "type": "array", "items": { "$ref": "#/$defs/animal" } }
+  },
+  "$defs": {
+    "animal": {
+      "type": "object",
+      "required": ["id", "name", "emoji", "color"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "emoji": { "type": "string" },
+        "color": { "type": "string" },
+        "onField": { "$ref": "#/$defs/rules" },
+        "onRoll": { "$ref": "#/$defs/rules" },
+        "onMove": { "$ref": "#/$defs/rules" },
+        "onTurnStart": { "$ref": "#/$defs/rules" }
+      },
+      "additionalProperties": false
+    },
+    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+    "rule": {
+      "type": "object",
+      "required": ["use"],
+      "properties": {
+        "use": {
+          "enum": [
+            "waitOnRiver", "skipTurn", "fogNext", "extraMove", "ignoreField", "moveToTarget", "rollBack",
+            "rollGate", "escapeRoll", "optionalShortcut", "optionalLeap", "bonusRoll",
+            "chooseSteps", "shiftMove", "chaseAhead", "springEntry"
+          ]
+        },
+        "when": { "$ref": "#/$defs/when" },
+        "used": { "type": "boolean" },
+        "log": { "type": "string" },
+        "ask": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "values": { "type": "array", "items": { "type": "number" } },
+        "distance": { "type": "number" },
+        "delta": { "type": "number" },
+        "within": { "type": "number" },
+        "min": { "type": "number" },
+        "rollLog": { "type": "string" },
+        "passLog": { "type": "string" },
+        "failLog": { "type": "string" },
+        "successLog": { "type": "string" },
+        "acceptLog": { "type": "string" },
+        "declineLog": { "type": "string" },
+        "extraLog": { "type": "string" },
+        "onPass": { "$ref": "#/$defs/step" },
+        "onFail": { "$ref": "#/$defs/step" },
+        "onDecline": { "$ref": "#/$defs/step" }
+      },
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "use": { "type": "string" },
+        "default": { "type": "boolean" },
+        "ignore": { "type": "boolean" },
+        "log": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "when": {
+      "type": "object",
+      "properties": {
+        "field": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+        "raw": { "type": "number" },
+        "adjustedMin": { "type": "number" },
+        "unused": { "type": "boolean" },
+        "nextField": { "type": "string" },
+        "aheadWithin": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
