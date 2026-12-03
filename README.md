@@ -66,15 +66,15 @@ Zachowania (`src/game/behaviors.ts`, `src/game/behaviors-roll.ts`) to jedyny kod
 
 Przełącznik **Zasady** w panelu (albo `?rules=house`) zamienia moc postaci na wersję domową. `src/data/house-rules.json` nadpisuje tylko wybrane pola, więc każda zmiana jest widoczna w jednym miejscu:
 
-1. **Żaba** nie odejmuje już 1 od rzutu — zostaje jej przepływanie rzeki na 4+ i dodatkowy ruch na bagnie.
+1. **Żaba** nie odejmuje już 1 od rzutu, a rzekę przepływa dopiero na 5+ (bagno bez zmian).
 2. **Łabędź** przy szóstce leci 6 pól zamiast 9.
 3. **Kot** przy 5 lub 6 idzie o 1 pole dalej.
 4. **Lis** przy 5 lub 6 idzie o 1 pole dalej.
-5. **Świerszcz** przy jedynce wybiera 1 albo 2 pola (nie 3).
-6. **Wilk** dogania gracza do 2 pól przed sobą (nie 3).
+5. **Świerszcz** przy jedynce wybiera 1 albo 2 pola (nie 3), a rzekę przepływa na 6+.
+6. **Wilk** na rzece i na polu orła wyrzuca 3+ (zamiast 4+), a dogania gracza do 2 pól przed sobą (zamiast 3).
 7. **Osioł** bez zmian.
 
-W 15 000 partiach z mądrym botem i losowymi ziarnami oryginalne zasady dają żabie 49% i łabędziowi 27% (kot i lis po 1%), a domowe mieszczą wszystkie postacie w 11–17% przy średnim polu 98–103.
+W 15 000 partiach z mądrym botem i losowymi ziarnami oryginalne zasady dają żabie 49% i łabędziowi 27% (kot i lis po 1–2%), a domowe mieszczą wszystkie postacie w 13–15% przy średnim polu 98–104 — czyli blisko ideału 14,3% na postać.
 
 ## Symulacje bez przeglądarki
 

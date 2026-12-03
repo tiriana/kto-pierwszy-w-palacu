@@ -23,7 +23,35 @@
     },
     "frog": {
       "onRoll": [],
-      "description": "Na rzece rzuca 4+ i przepływa. Na bagnie dostaje dodatkowy ruch (raz w kolejce). Zasady domowe zabierają jej odejmowanie 1 od rzutu."
+      "onField": [
+        {
+          "when": {
+            "field": "river"
+          },
+          "use": "rollGate",
+          "min": 5,
+          "rollLog": "{emoji} {player} rzuca kostką na rzece: {roll}",
+          "passLog": "✅ Sukces! {player} przepływa rzekę!",
+          "onPass": {
+            "ignore": true
+          },
+          "trigger": "pass",
+          "onFail": {
+            "stop": true
+          },
+          "failLog": "❌ {player} nie zdążył – rzeka go zatrzymuje."
+        },
+        {
+          "when": {
+            "field": "swamp",
+            "unused": true
+          },
+          "use": "extraMove",
+          "log": "{emoji} {player} – Żaba kocha bagno! Dodatkowy ruch!",
+          "used": true
+        }
+      ],
+      "description": "Nie odejmuje już 1 od rzutu. Na rzece rzuca 5+ i przepływa. Na bagnie dostaje dodatkowy ruch (raz w kolejce)."
     },
     "cat": {
       "onRoll": [
@@ -86,9 +114,94 @@
           "acceptLog": "🦗 {player} wybrał przesunięcie o {steps} pol(a)."
         }
       ],
-      "description": "W lesie i na bagnie rzuca 4+ i przeskakuje. Nie boi się orła. Przy każdej jedynce wybiera, czy iść 1 czy 2 pola."
+      "onField": [
+        {
+          "when": {
+            "field": "forest"
+          },
+          "use": "rollGate",
+          "min": 4,
+          "rollLog": "{emoji} {player} rzuca kostką w lesie: {roll}",
+          "passLog": "✅ Świerszcz przeskakuje przez las!",
+          "onPass": {
+            "ignore": true
+          }
+        },
+        {
+          "when": {
+            "field": "swamp"
+          },
+          "use": "rollGate",
+          "min": 4,
+          "rollLog": "{emoji} {player} rzuca kostką na bagnie: {roll}",
+          "passLog": "✅ Świerszcz przeskakuje bagno!",
+          "onPass": {
+            "ignore": true
+          }
+        },
+        {
+          "when": {
+            "field": "river"
+          },
+          "use": "rollGate",
+          "min": 6,
+          "rollLog": "{emoji} {player} rzuca kostką na rzece: {roll}",
+          "passLog": "✅ Świerszcz przepływa rzekę!",
+          "onPass": {
+            "ignore": true
+          },
+          "trigger": "pass",
+          "onFail": {
+            "stop": true
+          },
+          "failLog": "❌ Rzeka zatrzymuje {player}."
+        },
+        {
+          "when": {
+            "field": "eagle"
+          },
+          "use": "ignoreField",
+          "log": "{emoji} {player} – Świerszcz nie boi się orła!"
+        }
+      ],
+      "description": "W lesie i na bagnie rzuca 4+ i przeskakuje, na rzece 6+ i przepływa. Nie boi się orła. Przy każdej jedynce wybiera, czy iść 1 czy 2 pola."
     },
     "wolf": {
+      "onField": [
+        {
+          "when": {
+            "field": "river"
+          },
+          "use": "rollGate",
+          "min": 3,
+          "rollLog": "{emoji} {player} rzuca kostką na rzece: {roll}",
+          "passLog": "✅ Sukces! {player} przepływa rzekę!",
+          "onPass": {
+            "ignore": true
+          },
+          "trigger": "pass",
+          "onFail": {
+            "stop": true
+          },
+          "failLog": "❌ {player} nie zdążył – rzeka go zatrzymuje."
+        },
+        {
+          "when": {
+            "field": "eagle"
+          },
+          "use": "rollToStay",
+          "min": 3,
+          "rollLog": "🐺 {player} rzuca na orła: {roll}",
+          "failLog": "❌ {player} nie zdążył – orzeł go przegania.",
+          "ask": "🐺 Wyrzuciłeś {roll} – nie musisz uciekać. Zostajesz czy uciekasz?",
+          "options": [
+            "Zostań na polu",
+            "Uciekaj"
+          ],
+          "stayLog": "🐺 {player} zostaje na polu orła.",
+          "fleeLog": "🐺 {player} ucieka przed orłem mimo udanego rzutu."
+        }
+      ],
       "onMove": [
         {
           "when": {
@@ -106,7 +219,7 @@
           "multiAsk": "🐺 {player}! Kogo dogonić? {targets}"
         }
       ],
-      "description": "Na rzece i polu orła rzuca: 4+ przepływa lub zostaje. Może dogonić wybranego gracza do 2 pól przed sobą."
+      "description": "Na rzece i polu orła rzuca 3+ i przepływa lub zostaje. Może dogonić wybranego gracza do 2 pól przed sobą."
     }
   }
 }
