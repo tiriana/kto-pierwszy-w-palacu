@@ -99,6 +99,8 @@ function* runStep(ctx, player, step) {
         return yield* defaultField(ctx, player);
     if (step.ignore)
         return true;
+    if (step.stop)
+        return false;
     const behavior = BEHAVIORS[step.use];
     return yield* behavior(ctx, player, step, {});
 }

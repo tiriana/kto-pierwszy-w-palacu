@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import { applyField } from './effects.js';
 import { runRules } from './behaviors.js';
-import { firstPassField, stopOnCrossedField } from './movement.js';
+import { appliesToField, firstPassField, stopOnCrossedField } from './movement.js';
 export function* playTurn(ctx, player) {
     player.resetTurnFlags();
     if (player.skippingTurn) {
@@ -41,8 +41,21 @@ function* resolveRoll(ctx, player, raw) {
     const from = player.position;
     let to = Math.min(CONFIG.meta, from + steps);
     const stop = stopOnCrossedField(player, from, to);
-    if (stop !== null)
-        to = stop;
+    if (stop !== null) {
+        ctx.log(`🚶 ${player.name} → pole ${stop}`);
+        if (!ctx.move(player, stop))
+            return false;
+        if (stop === to)
+            return false;
+        // Postać z regułą przejścia na rzece może spróbować ją przepłynąć.
+        const river = CONFIG.fields[stop];
+        const passRules = (player.animal.onField ?? [])
+            .filter(rule => rule.trigger === 'pass' && appliesToField(rule, river.type));
+        ctx.field = river;
+        const movedOn = yield* runRules(ctx, player, passRules, { field: river });
+        if (movedOn !== true)
+            return false;
+    }
     // Pole przejścia (np. skrót kota): postać zatrzymuje się na nim na moment,
     // a jej zdolność decyduje, czy ruch kończy się tam, czy idzie dalej.
     const passField = firstPassField(player, from, to);
