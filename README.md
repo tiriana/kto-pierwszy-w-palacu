@@ -13,7 +13,7 @@ Kod to TypeScript kompilowany przez `tsc` (bez bundlera). Lokalnie: `npm run dev
 3. Kliknij **Rozpocznij grę!** – gracze kolejno rzucają kostką.
 4. Wygrywa ten, kto pierwszy dotrze na **METĘ** (pole 123).
 
-Boty domyślnie grają zachłannie: w pytaniach wybierają opcję, która posuwa najdalej (np. lot łabędzia zamiast zwykłego ruchu), a w formularzu można przełączyć je na losowe.
+Boty domyślnie grają zachłannie, ale oceniają pole docelowe: skrót, źródło, bagno czy las, a przy rzece liczą szansę na przepłynięcie (żaba, wilk). Zdolności czyta z konfiguracji, więc nie zna nazw postaci. W formularzu można przełączyć je na losowe.
 
 Ziarno (`?seed=123` lub pole w formularzu) sprawia, że kości są powtarzalne: ten sam seed i te same odpowiedzi dają identyczną partię. Prędkość (`?speed=4`, `?delay=0` lub przełącznik w panelu) przyspiesza animacje — dostępne są 1×, 4×, 8×, 16× i tryb natychmiastowy.
 

@@ -68,3 +68,12 @@ test('lis rzuca na ucieczkę tylko z pól o złym efekcie', () => {
 test('imiona z cyframi nie są traktowane jak liczba pól', () => {
   assert.equal(bestAnswer(['Gracz 2', 'Gracz 5', 'Nie']), 0);
 });
+
+test('żaba woli przepłynąć rzekę niż się na niej zatrzymać', () => {
+  assert.equal(bestAnswer(['1 pole', '5 pól'], playerOn('frog', 24)), 1);
+  assert.equal(bestAnswer(['1 pole', '5 pól'], playerOn('donkey', 24)), 0);
+});
+
+test('wilk liczy szansę na przepłynięcie rzeki', () => {
+  assert.equal(bestAnswer(['1 pole', '5 pól'], playerOn('wolf', 24)), 1);
+});

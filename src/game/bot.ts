@@ -1,4 +1,4 @@
-// bot.ts – bot podejmuje decyzje silnika; nie zna reguł postaci
+// bot.ts – bot podejmuje decyzje silnika; czyta zdolności z konfiguracji, nie zna nazw postaci
 
 import { CONFIG } from './config.ts';
 import { appliesToField, stopOnCrossedField } from './movement.ts';
@@ -54,11 +54,7 @@ export function bestAnswer(options: string[], player?: PlayerLike): number {
     const distance = optionDistance(option);
     if (distance === null) return;
 
-    const landing = Math.min(CONFIG.meta, player.position + distance);
-    const effective = stopOnCrossedField(player, player.position, landing) ?? landing;
-    const score = effective >= CONFIG.meta
-      ? 1000
-      : effective + fieldValue(player, effective) + bigChance(player, effective);
+    const score = optionScore(player, distance);
     if (score > bestScore) {
       best = index;
       bestScore = score;
@@ -67,6 +63,51 @@ export function bestAnswer(options: string[], player?: PlayerLike): number {
   if (best >= 0) return best;
 
   return firstPositive(options);
+}
+
+// Wartość ruchu o daną liczbę pól. Rzeka zatrzymuje ruch, chyba że postać
+// ma na niej regułę przejścia (żaba, wilk) – wtedy liczy się wartość oczekiwana.
+function optionScore(player: PlayerLike, distance: number): number {
+  const from = player.position;
+  const to = Math.min(CONFIG.meta, from + distance);
+  const stop = stopOnCrossedField(player, from, to);
+
+  if (stop === null || stop === to) return landingScore(player, stop ?? to);
+
+  const pass = passOutcome(player, stop, to);
+  if (!pass) return landingScore(player, stop);
+
+  return pass.chance * landingScore(player, pass.landing) + (1 - pass.chance) * landingScore(player, stop);
+}
+
+function landingScore(player: PlayerLike, landing: number): number {
+  if (landing >= CONFIG.meta) return 1000;
+  return landing + fieldValue(player, landing) + bigChance(player, landing);
+}
+
+interface PassOutcome {
+  chance: number;
+  landing: number;
+}
+
+// Zdolność przejścia na polu (np. przepłynięcie rzeki) – szansa i miejsce po sukcesie.
+function passOutcome(player: PlayerLike, stop: number, to: number): PassOutcome | null {
+  const field = CONFIG.fields[stop];
+  if (!field) return null;
+
+  const rule = (player.animal.onField ?? []).find(r =>
+    r.trigger === 'pass' && r.use === 'rollGate' && appliesToField(r, field.type)
+  );
+  if (!rule || rule.use !== 'rollGate') return null;
+
+  const chance = (7 - (rule.min ?? 4)) / 6;
+  let landing = to;
+
+  if (rule.onPass?.use === 'optionalShortcut' && field.target !== null) {
+    landing = Math.max(to, field.target);
+  }
+
+  return { chance, landing };
 }
 
 function largestNumber(options: string[]): number {
