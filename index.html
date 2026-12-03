@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🏰 Kto Pierwszy w Pałacu</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -73,11 +74,11 @@
         <!-- Dziennik zdarzeń -->
         <div id="event-log">
           <h4>📋 Dziennik zdarzeń</h4>
-          <div id="log-entries"></div>
+          <div id="log-entries" aria-live="polite"></div>
         </div>
 
         <!-- Pytania do gracza -->
-        <div id="question-box" class="hidden">
+        <div id="question-box" class="hidden" tabindex="-1">
           <h4>❓ Pytanie</h4>
           <p id="question-message"></p>
           <div id="question-buttons"></div>
@@ -87,9 +88,9 @@
     </div><!-- /game-area -->
 
     <!-- Modal do wyborów gracza -->
-    <div id="modal" class="hidden">
+    <div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modal-message">
       <div id="modal-overlay"></div>
-      <div id="modal-box">
+      <div id="modal-box" tabindex="-1">
         <p id="modal-message"></p>
         <div id="modal-buttons"></div>
       </div>

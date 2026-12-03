@@ -11,7 +11,7 @@ class Player {
     this.position   = START_FIELD;
 
     // Flagi stanu na kolejkę / rundę
-    this.skippingTurn     = false;  // traci kolejkę (las, mgła nie, ale las tak)
+    this.skippingTurn     = false;  // traci najbliższą kolejkę (las)
     this.waitingOnRiver   = false;  // stoi na rzece – następna kolejka bez rzutu
     this.fogActive        = false;  // następna kolejka: odejmij 3 od rzutu (min 1)
     this.abilityUsed      = false;  // czy specjalna zdolność została użyta w tej kolejce

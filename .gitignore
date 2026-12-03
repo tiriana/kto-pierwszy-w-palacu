@@ -1,0 +1,21 @@
+# Zależności
+node_modules/
+
+# Worktree'y robocze
+.slim/
+.slim-*/
+
+# Logi i raporty
+*.log
+npm-debug.log*
+coverage/
+
+# Systemy i edytory
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Sekrety lokalne
+.env
+.env.*
