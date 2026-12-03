@@ -1,6 +1,6 @@
 // animals.js – definicje kart zwierząt i ich zdolności
 
-const ANIMALS = [
+export const ANIMALS = [
   {
     id: 'swan',
     name: 'Łabędź',
@@ -88,6 +88,6 @@ const ANIMALS = [
 ];
 
 // Szybkie wyszukiwanie po id
-function getAnimal(id) {
+export function getAnimal(id) {
   return ANIMALS.find(a => a.id === id) || null;
 }

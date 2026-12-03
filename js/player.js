@@ -1,8 +1,11 @@
 // player.js – klasa gracza
 
-const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa'];
+import { getAnimal } from './animals.js';
+import { START_FIELD } from './board.js';
 
-class Player {
+export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa'];
+
+export class Player {
   constructor({ id, name, animalId, colorIndex, isBot }) {
     this.id         = id;
     this.name       = name;
@@ -24,10 +27,10 @@ class Player {
   }
 
   get emoji() {
-    return this.animal ? this.animal.emoji : '?';
+    const animal = this.animal;
+    return animal ? animal.emoji : '?';
   }
 
-  // Resetuje flagi na początku nowej kolejki
   resetTurnFlags() {
     this.abilityUsed = false;
   }
