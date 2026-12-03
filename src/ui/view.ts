@@ -130,7 +130,6 @@ export function renderPlayerList(
 
     const statusIcon = [
       p.skippingTurn ? '🚫' : '',
-      p.waitingOnRiver ? '💧' : '',
       p.fogActive ? '☁️' : ''
     ].filter(Boolean).join(' ');
 

@@ -14,7 +14,6 @@ export class Player {
 
   // Flagi stanu na kolejkę / rundę
   skippingTurn: boolean;
-  waitingOnRiver: boolean;
   fogActive: boolean;
   abilityUsed: boolean;
 
@@ -28,7 +27,6 @@ export class Player {
     this.resigned = false;
 
     this.skippingTurn = false;
-    this.waitingOnRiver = false;
     this.fogActive = false;
     this.abilityUsed = false;
   }

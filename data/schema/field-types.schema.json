@@ -64,6 +64,9 @@
         },
         "description": {
           "type": "string"
+        },
+        "stopOnPass": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -76,7 +79,6 @@
       "properties": {
         "use": {
           "enum": [
-            "waitOnRiver",
             "skipTurn",
             "fogNext",
             "extraMove",

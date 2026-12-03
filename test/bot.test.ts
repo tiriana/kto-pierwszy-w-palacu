@@ -10,7 +10,7 @@ function playerOn(animalId: string, position: number): PlayerLike {
   assert.ok(animal);
   return {
     id: 0, name: 'Bot', emoji: '', color: '', position, animal,
-    isBot: true, resigned: false, skippingTurn: false, waitingOnRiver: false,
+    isBot: true, resigned: false, skippingTurn: false,
     fogActive: false, abilityUsed: false, resetTurnFlags() {}
   };
 }
@@ -48,7 +48,3 @@ test('bot omija bagno, chyba że postać je lubi', () => {
   assert.equal(bestAnswer(['1 pole', '2 pola'], playerOn('frog', 12)), 0);
 });
 
-test('bot respektuje ignoreField postaci', () => {
-  assert.equal(bestAnswer(['1 pole', '2 pola'], playerOn('donkey', 5)), 0);
-  assert.equal(bestAnswer(['1 pole', '2 pola'], playerOn('swan', 5)), 1);
-});

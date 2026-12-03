@@ -21,7 +21,6 @@ const player = {
   position: 3,
   resigned: false,
   skippingTurn: false,
-  waitingOnRiver: false,
   fogActive: false
 } as PlayerLike;
 

@@ -1,19 +1,13 @@
 // behaviors.ts – jedyny kod znający mechanikę; postacie i pola tylko go wybierają
 
 import { CONFIG } from './config.ts';
-import { say, ask } from './rule-helpers.ts';
+import { say, ask, markUsed } from './rule-helpers.ts';
 import { ROLL_BEHAVIORS } from './behaviors-roll.ts';
 import type { BehaviorFn, BehaviorName, GameContext, PlayerLike, Rule, RuleValues, TurnRequest, When } from './types.ts';
 
 interface LogRule { log: string; used?: boolean }
 
 const FIELD_BEHAVIORS = {
-  *waitOnRiver(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnRequest, boolean, number> {
-    say(ctx, player, rule.log);
-    player.waitingOnRiver = true;
-    return true;
-  },
-
   *skipTurn(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnRequest, boolean, number> {
     say(ctx, player, rule.log);
     player.skippingTurn = true;
@@ -29,6 +23,7 @@ const FIELD_BEHAVIORS = {
   *extraMove(ctx: GameContext, player: PlayerLike, rule: LogRule): Generator<TurnRequest, boolean, number> {
     say(ctx, player, rule.log);
     ctx.extra = true;
+    markUsed(player, rule);
     return true;
   },
 

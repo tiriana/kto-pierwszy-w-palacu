@@ -3,7 +3,6 @@
 import type { CoreEvent, Pending, RunnerPlayer, RunnerState, TurnRequest } from '../core/types.ts';
 
 export type BehaviorName =
-  | 'waitOnRiver'
   | 'skipTurn'
   | 'fogNext'
   | 'extraMove'
@@ -39,10 +38,10 @@ export interface Step {
 interface BaseRule {
   when?: When;
   used?: boolean;
+  trigger?: 'land' | 'pass';
 }
 
 export type Rule =
-  | (BaseRule & { use: 'waitOnRiver'; log: string })
   | (BaseRule & { use: 'skipTurn'; log: string })
   | (BaseRule & { use: 'fogNext'; log: string })
   | (BaseRule & { use: 'extraMove'; log: string })
@@ -77,6 +76,7 @@ export interface FieldTypeConfig {
   css: string;
   description?: string;
   double?: boolean;
+  stopOnPass?: boolean;
   rules?: Rule[];
 }
 
@@ -131,7 +131,6 @@ export interface PlayerLike extends RunnerPlayer {
   animal: AnimalConfig;
   isBot: boolean;
   skippingTurn: boolean;
-  waitingOnRiver: boolean;
   fogActive: boolean;
   abilityUsed: boolean;
   resetTurnFlags(): void;
