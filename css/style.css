@@ -21,7 +21,7 @@
   --swamp-bg:     #B0B0AB;
   --swamp-green:  #7AA74E;
   --fog-bg:       #CEC4B9;
-  --spring-bg:    #E97062;
+  --spring-bg:    #8CC0DE;
   --spring-water: #6D6F92;
   --river-edge:   #2D2D2A;
   --river-fill:   #7884AD;
@@ -501,7 +501,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 .field-shortcut .field-icon { color: var(--arrow-coral); }
 .field-eagle    { background: var(--coral); color: #FFF6F2; }
 .field-fog      { background: var(--fog-bg); color: #2D2D2A; }
-.field-spring   { background: var(--spring-bg); color: #FFF6F2; }
+.field-spring   { background: var(--spring-bg); color: #123A52; }
 
 /* Numery na polach rzeki nie mogą wpadać pod nurt */
 .field-river .field-num {
