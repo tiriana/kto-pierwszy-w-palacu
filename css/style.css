@@ -63,8 +63,37 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 }
 
 #player-count-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   margin-bottom: 20px;
   font-size: 1rem;
+}
+
+.seed-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seed-label input { width: 110px; }
+
+#speed-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: .85rem;
+}
+
+#speed-control select {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #1e0040;
+  color: var(--clr-text);
+  border: 1px solid var(--clr-border);
 }
 
 #player-count-section select {

@@ -2,14 +2,18 @@
 
 [![Zagraj w przeglądarce](https://img.shields.io/badge/Zagraj-w%20przegl%C4%85darce-7c3aed?style=for-the-badge&logo=googlechrome&logoColor=white)](https://tiriana.github.io/kto-pierwszy-w-palacu/)
 
-Gra planszowa dla 2–5 graczy zrealizowana jako **lokalny multiplayer** w czystym HTML/CSS/JS – bez bundlera, bez serwera, działa po otwarciu `index.html` w przeglądarce.
+Gra planszowa dla 2–5 graczy zrealizowana jako **lokalny multiplayer** w czystym HTML/CSS/JS – bez bundlera i bez backendu.
+
+Kod używa modułów ES, więc lokalnie potrzebny jest prosty serwer statyczny: `npm run serve` i wejdź na `http://localhost:8080`. Demo działa pod adresem z odznaki.
 
 ## Jak zagrać
 
 1. Otwórz `index.html` w przeglądarce.
-2. Wybierz liczbę graczy (2–5), wpisz imiona i wybierz zwierzęta.
+2. Wybierz liczbę graczy (2–5), wpisz imiona, wybierz zwierzęta i zaznacz 🤖 przy graczach, którzy mają grać automatycznie.
 3. Kliknij **Rozpocznij grę!** – gracze kolejno rzucają kostką.
 4. Wygrywa ten, kto pierwszy dotrze na **METĘ** (pole 123).
+
+Ziarno (`?seed=123` lub pole w formularzu) sprawia, że kości są powtarzalne: ten sam seed i te same odpowiedzi dają identyczną partię. Prędkość (`?speed=4`, `?delay=0` lub przełącznik w panelu) przyspiesza animacje — `delay=0` to tryb natychmiastowy.
 
 ## Plansza
 
@@ -37,18 +41,40 @@ Gra planszowa dla 2–5 graczy zrealizowana jako **lokalny multiplayer** w czyst
 | 🐱 Kot | Skrót: 4+ = opcjonalne; las 4+ = brak kary; mgła 4+ = ignoruje |
 | 🦗 Świerszcz | 1 na kostce = wybierz 1-3 pola; ignoruje orła; las/bagno 4+ = ignoruje |
 
+## Symulacje bez przeglądarki
+
+Silnik nie dotyka DOM-u, więc partie można liczyć z linii poleceń:
+
+```
+node sim.js --games 1000 --players 2-5 --seed 1
+node sim.js --games 500 --players 3 --animals swan,donkey,fox --json
+```
+
+Raport podaje liczbę ukończonych partii, średnią liczbę tur i decyzji oraz zwycięstwa według zwierząt. Ten sam `--seed` daje identyczny raport.
+
 ## Struktura plików
 
 ```
 index.html
+sim.js                – partie headless (silnik + bot) i raport
 css/
-  style.css          – wygląd (bajkowy motyw, siatka planszy, pionki, modal, log)
+  style.css           – wygląd (bajkowy motyw, siatka planszy, pionki, modal, log)
 js/
-  board.js           – definicja planszy (123 pola, układ wężyka, pola specjalne)
-  animals.js         – definicje 7 kart zwierząt
-  player.js          – klasa Player (pozycja, flagi tury)
-  dice.js            – rzut kostką + animacja CSS
-  specialFields.js   – logika pól specjalnych z obsługą zdolności zwierząt
-  ui.js              – renderowanie planszy, pionków, panelu bocznego, modali, logu
-  main.js            – inicjalizacja, maszyna stanów tury, pętla gry
+  board.js            – definicja planszy (123 pola, układ wężyka, pola specjalne)
+  animals.js          – definicje 7 kart zwierząt
+  player.js           – klasa Player (pozycja, flagi tury)
+  random.js           – generator z ziarnem (mulberry32)
+  engine.js           – stan gry, maszyna tur, zdarzenia i decyzje
+  turn.js             – przebieg tury i rzutu
+  effects.js          – efekty pól specjalnych
+  abilities.js        – zdolności zwierząt przed i po ruchu
+  bot.js              – bot: rzut albo losowa odpowiedź (bez logiki zwierząt)
+  board-view.js       – rysowanie planszy i strzałek
+  view.js             – pionki, kostka, panel graczy, dziennik
+  dialogs.js          – pytania, modal i ekran zwycięzcy
+  setup.js            – formularz startowy
+  session.js          – składa grę z formularza (gracze, ziarno)
+  delays.js           – opóźnienia animacji (prędkość, tryb natychmiastowy)
+  watchdog.js         – bot, który nie podejmie decyzji, opuszcza stół
+  app.js              – spina silnik z widokiem: kolejka zdarzeń, bot
 ```
