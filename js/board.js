@@ -1,14 +1,14 @@
 // board.js – definicja planszy (pola i układ)
 
 // Łącznie 123 pola: 1 = START, 123 = META
-const START_FIELD = 1;
-const META_FIELD  = 123;
+export const START_FIELD = 1;
+export const META_FIELD  = 123;
 
-const EMPTY = -1;
+export const EMPTY = -1;
 
 // Układ wizualny od dołu (indeks 0) do góry:
 // 7 rzędów + 6 zakrętów (łączników), każdy "pas" ma szerokość 17 pól
-const BOARD_ROWS = [
+export const BOARD_ROWS = [
   [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
   [EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, 17],
   [34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18],
@@ -100,4 +100,4 @@ function buildBoard() {
   return fields;
 }
 
-const BOARD = buildBoard();
+export const BOARD = buildBoard();
