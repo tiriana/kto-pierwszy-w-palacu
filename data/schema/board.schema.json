@@ -2,23 +2,82 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Plansza",
   "type": "object",
-  "required": ["start", "meta", "rows", "fields"],
+  "required": [
+    "start",
+    "meta",
+    "rows",
+    "fields"
+  ],
   "additionalProperties": false,
   "properties": {
-    "start": { "type": "integer", "minimum": 1 },
-    "meta": { "type": "integer", "minimum": 2 },
+    "start": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "meta": {
+      "type": "integer",
+      "minimum": 2
+    },
     "rows": {
       "type": "array",
-      "items": { "type": "array", "items": { "type": "integer" } }
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      }
     },
     "fields": {
       "type": "object",
       "additionalProperties": {
         "type": "object",
-        "required": ["type"],
+        "required": [
+          "type"
+        ],
         "properties": {
-          "type": { "type": "string" },
-          "target": { "type": "integer" }
+          "type": {
+            "type": "string"
+          },
+          "target": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "river": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "row",
+          "col",
+          "tile"
+        ],
+        "properties": {
+          "row": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "col": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tile": {
+            "enum": [
+              "straight",
+              "bend",
+              "tee"
+            ]
+          },
+          "rotate": {
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ]
+          }
         },
         "additionalProperties": false
       }

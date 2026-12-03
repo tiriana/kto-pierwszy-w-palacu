@@ -22,7 +22,7 @@
   },
   "river": {
     "label": "Rzeka",
-    "icon": "🏞️",
+    "icon": "",
     "css": "field-river",
     "description": "Zatrzymujesz się przy rzece; w następnej kolejce ruszasz dalej.",
     "stopOnPass": true
