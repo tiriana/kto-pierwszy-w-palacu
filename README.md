@@ -46,7 +46,7 @@ Zasady z oryginalnej ulotki i karty zwierząt: [docs/zasady](docs/zasady/README.
 | 🦊 Lis | Po zakończeniu ruchu może rzucić na ucieczkę (6 = ignoruje bagno, skrót lub orła); ignoruje las i mgłę |
 | 🐸 Żaba | Może odjąć 1 od rzutu; na rzece 4+ = przepływa; na bagnie dostaje dodatkowy ruch (raz w kolejce) |
 | 🐺 Wilk | Dogania pionek do 3 pól do przodu; na rzece/orle 4+ = brak kary |
-| 🐱 Kot | Skrót (także przechodzony): 4+ = może iść skrótem; las 4+ = brak kary; mgła 4+ = ignoruje |
+| 🐱 Kot | Skrót: przechodząc 4+ = może skorzystać, stając = od razu; las 4+ = brak kary; mgła 4+ = ignoruje |
 | 🦗 Świerszcz | 1 na kostce = wybierz 1-3 pola; ignoruje orła; las/bagno 4+ = ignoruje |
 
 ## Konfiguracja

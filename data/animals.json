@@ -268,7 +268,7 @@
           "trigger": "pass"
         }
       ],
-      "description": "W lesie i mgle rzuca 4+ i ignoruje pole. Na skrócie rzuca 4+, żeby wybrać skrót, inaczej przenosi go tam siłą."
+      "description": "W lesie i mgle rzuca 4+ i ignoruje pole. Gdy przechodzi przez skrót, rzuca 4+ i może z niego skorzystać; gdy kończy na nim ruch, skrót działa od razu."
     },
     {
       "id": "cricket",
