@@ -3,7 +3,7 @@
 import { getAnimal } from './animals.js';
 import { START_FIELD } from './board.js';
 
-export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa'];
+export const PLAYER_COLORS = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#00838f', '#c2185b'];
 
 export class Player {
   constructor({ id, name, animalId, colorIndex, isBot }) {
