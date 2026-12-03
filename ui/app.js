@@ -1,0 +1,339 @@
+// app.ts – spina silnik z widokiem: kolejka zdarzeń, opóźnienia, bot, symulacje
+import { CONFIG } from '../game/config.js';
+import { createSession } from './session.js';
+import { buildSetupForm } from './setup.js';
+import { botStep } from '../game/bot.js';
+import * as view from './view.js';
+import * as dialogs from './dialogs.js';
+import * as board from './board-view.js';
+import { delaysForSpeed, initialSpeed } from './delays.js';
+import { createWatchdog } from './watchdog.js';
+import { validateConfig } from '../game/config-validate.js';
+validateConfig();
+let engine = null;
+let viewPositions = new Map();
+let delays = delaysForSpeed(initialSpeed(location.search));
+let queue = [];
+let busy = false;
+let generation = 0;
+let simulation = null;
+const simulationStats = new Map();
+let simulationUnfinished = 0;
+let simulationStuck = 0;
+let simulationGames = 0;
+function positionOf(player) {
+    return viewPositions.get(player.id) ?? player.position;
+}
+function playerById(id) {
+    const player = engine?.state.players.find(p => p.id === id);
+    if (!player)
+        throw new Error(`Nie ma gracza o id ${id}`);
+    return player;
+}
+// ── Start gry ────────────────────────────────────────────────────────────────
+function startGame(forcedSeed) {
+    const session = createSession(forcedSeed);
+    if (!session)
+        return;
+    generation++;
+    engine = session.engine;
+    viewPositions = new Map(engine.state.players.map(p => [p.id, p.position]));
+    queue = [];
+    view.showScreen('game-screen');
+    board.refreshBoardLinks();
+    view.renderPlayerList(engine.state.players, 0, positionOf);
+    view.renderPawns(engine.state.players, positionOf);
+    view.addLog(`🎲 Ziarno: ${session.seed}`);
+    engine.subscribe(onEvent);
+    engine.start();
+    void drain();
+}
+// ── Odtwarzanie zdarzeń silnika ──────────────────────────────────────────────
+function onEvent(event) {
+    queue.push(event);
+    void drain();
+}
+// Każda zmiana stanu silnika kończy się drain(), bo decyzja może pojawić się
+// bez żadnego zdarzenia (np. odpowiedź „nie” kończy się od razu rzutem).
+function afterEngineCall() {
+    void drain();
+}
+async function drain() {
+    if (busy)
+        return;
+    const gen = generation;
+    busy = true;
+    try {
+        while (queue.length > 0 && gen === generation)
+            await applyEvent(queue.shift());
+    }
+    catch (err) {
+        console.error('[ui] błąd odtwarzania zdarzeń:', err);
+        queue = [];
+    }
+    finally {
+        busy = false;
+    }
+    afterDrain();
+}
+function wait(ms) {
+    return ms > 0 ? new Promise(resolve => setTimeout(resolve, ms)) : Promise.resolve();
+}
+async function applyEvent(event) {
+    const gen = generation;
+    switch (event.type) {
+        case 'log':
+            view.addLog(event.text);
+            break;
+        case 'turn':
+            view.updateCurrentPlayer(playerById(event.playerId));
+            view.renderPlayerList(engine.state.players, engine.state.currentIdx, positionOf);
+            await wait(delays.turn);
+            if (gen !== generation)
+                return;
+            break;
+        case 'roll':
+            await view.animateDice(event.value, delays.roll);
+            if (gen !== generation)
+                return;
+            break;
+        case 'move':
+            await view.animatePlayerMove(event.playerId, positionOf(playerById(event.playerId)), event.to, delays.move);
+            if (gen !== generation)
+                return;
+            viewPositions.set(event.playerId, event.to);
+            view.renderPawns(engine.state.players, positionOf);
+            view.renderPlayerList(engine.state.players, engine.state.currentIdx, positionOf);
+            break;
+        case 'win':
+            if (simulation?.running)
+                finishSimulationGame(playerById(event.playerId));
+            else
+                dialogs.showWinner(playerById(event.playerId));
+            break;
+        case 'resign':
+            view.renderPlayerList(engine.state.players, engine.state.currentIdx, positionOf);
+            break;
+    }
+}
+// ── Decyzje: człowiek albo bot ───────────────────────────────────────────────
+function afterDrain() {
+    const game = engine;
+    if (!game)
+        return;
+    if (game.state.over) {
+        if (simulation?.running && !simulation.gameFinished)
+            finishSimulationGame(null);
+        return;
+    }
+    const pending = game.state.pending;
+    if (!pending)
+        return;
+    const player = game.state.players[game.state.currentIdx];
+    if (player.isBot) {
+        setTimeout(botAct, delays.turn);
+        return;
+    }
+    if (pending.kind === 'answer') {
+        dialogs.showQuestion(pending.message, pending.options, index => {
+            game.answer(index);
+            afterEngineCall();
+        });
+    }
+    else {
+        view.showRollButton(pending.label);
+    }
+}
+function botAct() {
+    const game = engine;
+    if (!game || game.state.over)
+        return;
+    try {
+        botStep(game);
+        afterEngineCall();
+    }
+    catch (err) {
+        const player = game.state.players[game.state.currentIdx];
+        reportAndResign(player, `błąd: ${err instanceof Error ? err.message : String(err)}`);
+    }
+}
+function reportAndResign(player, report) {
+    const text = `🤖 ${player.name} utknął (${report}) – zgłasza problem i opuszcza grę.`;
+    view.addLog(text);
+    console.error(`[bot] ${text}`);
+    engine?.resign(player.id);
+    afterEngineCall();
+}
+const watchBots = createWatchdog({
+    getEngine: () => engine,
+    onStuck: player => {
+        const game = engine;
+        simulationStuck++;
+        updateSimulationUi();
+        reportAndResign(player, `faza: ${game?.state.pending?.kind}, tura: ${game?.state.turn}, pole: ${player.position}`);
+    }
+});
+setInterval(watchBots, 1000);
+// ── Symulacje ────────────────────────────────────────────────────────────────
+function startSimulation() {
+    const game = engine;
+    if (!game) {
+        alert('Najpierw rozpocznij grę z botami.');
+        return;
+    }
+    if (!game.state.players.every(p => p.isBot)) {
+        alert('Wszyscy gracze muszą być botami, żeby uruchomić symulację.');
+        return;
+    }
+    const gamesInput = document.getElementById('sim-games');
+    const total = Math.max(1, Number(gamesInput?.value) || 1);
+    simulation = {
+        total,
+        done: 0,
+        baseSeed: Math.floor(Math.random() * 1e9),
+        running: true,
+        gameFinished: false
+    };
+    updateSimulationUi();
+    startGame(simulation.baseSeed);
+}
+function stopSimulation() {
+    if (!simulation)
+        return;
+    simulation.running = false;
+    if (engine && !engine.state.over) {
+        view.addLog('⏹️ Symulacja zatrzymana');
+        for (const player of engine.state.players)
+            engine.resign(player.id);
+        afterEngineCall();
+    }
+    updateSimulationUi();
+}
+function finishSimulationGame(winner) {
+    if (!simulation || simulation.gameFinished)
+        return;
+    simulation.gameFinished = true;
+    simulation.done++;
+    simulationGames++;
+    for (const player of engine?.state.players ?? []) {
+        const stats = simulationStats.get(player.animal.id) ?? { wins: 0, games: 0, positions: 0 };
+        stats.games++;
+        stats.positions += player.position;
+        if (winner && player.id === winner.id)
+            stats.wins++;
+        simulationStats.set(player.animal.id, stats);
+    }
+    if (!winner)
+        simulationUnfinished++;
+    updateSimulationUi();
+    if (simulation.running && simulation.done < simulation.total) {
+        setTimeout(startNextSimulationGame, 30);
+    }
+    else {
+        simulation.running = false;
+        updateSimulationUi();
+    }
+}
+function startNextSimulationGame() {
+    if (!simulation || !simulation.running)
+        return;
+    simulation.gameFinished = false;
+    startGame(simulation.baseSeed + simulation.done);
+}
+function clearSimulationResults() {
+    simulationStats.clear();
+    simulationUnfinished = 0;
+    simulationStuck = 0;
+    simulationGames = 0;
+    updateSimulationUi();
+}
+function updateSimulationUi() {
+    const progress = document.getElementById('sim-progress');
+    const results = document.getElementById('sim-results');
+    const startBtn = document.getElementById('sim-start');
+    const stopBtn = document.getElementById('sim-stop');
+    if (startBtn)
+        startBtn.disabled = !!simulation?.running;
+    if (stopBtn)
+        stopBtn.disabled = !simulation?.running;
+    if (progress) {
+        if (!simulation) {
+            progress.textContent = '';
+        }
+        else if (simulation.running) {
+            progress.textContent = `Gra ${simulation.done + 1} / ${simulation.total}`;
+        }
+        else if (simulation.done >= simulation.total) {
+            progress.textContent = `Zakończono ${simulation.done} gier`;
+        }
+        else {
+            progress.textContent = `Zatrzymano po ${simulation.done} grach`;
+        }
+    }
+    if (!results)
+        return;
+    results.innerHTML = '';
+    const sorted = [...simulationStats.entries()].sort((a, b) => b[1].wins - a[1].wins);
+    for (const [animalId, stats] of sorted) {
+        const animal = CONFIG.animals.find(a => a.id === animalId);
+        const pct = simulationGames ? Math.round((stats.wins / simulationGames) * 100) : 0;
+        const average = (stats.positions / stats.games).toFixed(1).replace('.', ',');
+        const row = document.createElement('div');
+        row.className = 'sim-win';
+        row.textContent = `${animal ? animal.emoji + ' ' + animal.name : animalId} — ${stats.wins} (${pct}%) · śr. pole ${average}`;
+        results.appendChild(row);
+    }
+    if (simulationUnfinished > 0) {
+        const row = document.createElement('div');
+        row.className = 'sim-win';
+        row.textContent = `Przerwane — ${simulationUnfinished}`;
+        results.appendChild(row);
+    }
+    if (simulationStuck > 0) {
+        const row = document.createElement('div');
+        row.className = 'sim-win sim-stuck';
+        row.textContent = `🤖 Zgubiły się — ${simulationStuck}`;
+        results.appendChild(row);
+    }
+    if (sorted.length === 0 && simulationUnfinished === 0) {
+        const row = document.createElement('div');
+        row.textContent = 'Brak wyników';
+        results.appendChild(row);
+    }
+}
+// ── Inicjalizacja ────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    board.renderBoard();
+    const countSel = document.getElementById('player-count');
+    if (countSel) {
+        countSel.addEventListener('change', () => buildSetupForm(parseInt(countSel.value)));
+        buildSetupForm(parseInt(countSel.value));
+    }
+    document.getElementById('all-bots-btn')?.addEventListener('click', () => {
+        if (!countSel)
+            return;
+        countSel.value = String(CONFIG.animals.length);
+        countSel.dispatchEvent(new Event('change'));
+        for (let i = 0; i < CONFIG.animals.length; i++) {
+            const box = document.getElementById(`player-bot-${i}`);
+            if (box)
+                box.checked = true;
+        }
+    });
+    document.getElementById('start-btn')?.addEventListener('click', () => startGame());
+    document.getElementById('roll-btn')?.addEventListener('click', () => {
+        view.hideRollButton();
+        if (engine) {
+            engine.act();
+            afterEngineCall();
+        }
+    });
+    document.getElementById('sim-start')?.addEventListener('click', startSimulation);
+    document.getElementById('sim-stop')?.addEventListener('click', stopSimulation);
+    document.getElementById('sim-clear')?.addEventListener('click', clearSimulationResults);
+    const speedSel = document.getElementById('speed-select');
+    if (speedSel) {
+        speedSel.value = String(initialSpeed(location.search));
+        speedSel.addEventListener('change', () => { delays = delaysForSpeed(speedSel.value); });
+    }
+});

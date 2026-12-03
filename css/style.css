@@ -181,10 +181,17 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   border: 1px solid var(--clr-border);
 }
 
-#sim-progress { margin-top: 8px; font-size: .8rem; opacity: .8; }
+#sim-progress { margin-top: 8px; font-size: .8rem; opacity: .8; min-height: 1.2em; }
 
-#sim-results { margin-top: 8px; font-size: .8rem; line-height: 1.5; }
+#sim-results {
+  margin-top: 8px;
+  height: 160px;
+  overflow-y: auto;
+  font-size: .8rem;
+  line-height: 1.5;
+}
 #sim-results .sim-win { display: flex; justify-content: space-between; gap: 8px; }
+#sim-results .sim-stuck { color: #f87171; }
 
 /* ── Ekran gry ───────────────────────────────────────────────────────────── */
 #game-screen {
@@ -460,9 +467,21 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   white-space: nowrap;
 }
 
-.pc-emoji  { font-size: 1.3rem; }
-.pc-info   { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.pc-emoji  { font-size: 1.3rem; flex: none; }
+.pc-info   { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; flex: 1; }
+.pc-info strong, .pc-info small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pc-info small { opacity: .65; font-size: .72rem; }
+
+/* Ikony stanu mają stały slot, żeby ich pojawienie się nie zmieniało wysokości karty */
+.pc-status {
+  flex: 0 0 3.4em;
+  height: 1.2em;
+  line-height: 1.2em;
+  font-size: .78rem;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+}
 
 /* Długie imię bez spacji nie może rozepchnąć panelu ani modala */
 .pc-info, .log-entry, #current-player-name, #modal-message, #question-message {
@@ -476,7 +495,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   border-radius: var(--radius);
   padding: 12px;
   backdrop-filter: blur(4px);
-  max-height: 260px;
+  height: 260px;
   overflow-y: auto;
 }
 
