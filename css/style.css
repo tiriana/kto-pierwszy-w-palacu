@@ -142,6 +142,50 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 }
 #start-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px #7c3aed88; }
 
+.secondary-btn {
+  padding: 5px 10px;
+  font-size: .8rem;
+  border: 1px solid var(--clr-border);
+  border-radius: 6px;
+  background: #1e0040;
+  color: var(--clr-text);
+  cursor: pointer;
+}
+.secondary-btn:hover:not(:disabled) { border-color: var(--clr-heading); }
+.secondary-btn:disabled { opacity: .45; cursor: default; }
+
+#all-bots-btn { margin-top: 4px; }
+
+#sim-panel {
+  background: var(--clr-panel);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 10px;
+  margin-top: 12px;
+}
+#sim-panel h4 { margin-bottom: 8px; }
+
+#sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+}
+#sim-games {
+  width: 64px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: #1e0040;
+  color: var(--clr-text);
+  border: 1px solid var(--clr-border);
+}
+
+#sim-progress { margin-top: 8px; font-size: .8rem; opacity: .8; }
+
+#sim-results { margin-top: 8px; font-size: .8rem; line-height: 1.5; }
+#sim-results .sim-win { display: flex; justify-content: space-between; gap: 8px; }
+
 /* ── Ekran gry ───────────────────────────────────────────────────────────── */
 #game-screen {
   width: 100%;

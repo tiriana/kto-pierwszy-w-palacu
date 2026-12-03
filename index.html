@@ -34,6 +34,8 @@
 
     <div id="players-form"></div>
 
+    <button id="all-bots-btn" class="secondary-btn">🤖 Wszyscy botami</button>
+
     <button id="start-btn">🎮 Rozpocznij grę!</button>
   </div>
 
@@ -78,6 +80,8 @@
           <select id="speed-select">
             <option value="1">1×</option>
             <option value="4">4×</option>
+            <option value="8">8×</option>
+            <option value="16">16×</option>
             <option value="0">natychmiast</option>
           </select>
         </div>
@@ -89,6 +93,20 @@
         <div id="event-log">
           <h4>📋 Dziennik zdarzeń</h4>
           <div id="log-entries" aria-live="polite"></div>
+        </div>
+
+        <!-- Symulacje -->
+        <div id="sim-panel">
+          <h4>📊 Symulacje</h4>
+          <div id="sim-controls">
+            <label for="sim-games">Gier:</label>
+            <input id="sim-games" type="number" min="1" value="20">
+            <button id="sim-start" class="secondary-btn">Start</button>
+            <button id="sim-stop" class="secondary-btn" disabled>Stop</button>
+            <button id="sim-clear" class="secondary-btn">Wyczyść</button>
+          </div>
+          <div id="sim-progress"></div>
+          <div id="sim-results"></div>
         </div>
 
         <!-- Pytania do gracza -->

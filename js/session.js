@@ -40,10 +40,10 @@ function readSeed() {
     }
     return seed;
 }
-export function createSession() {
+export function createSession(forcedSeed) {
     const players = readPlayers();
     if (!players)
         return null;
-    const seed = readSeed();
+    const seed = forcedSeed ?? readSeed();
     return { engine: createGame({ players, seed }), seed };
 }
