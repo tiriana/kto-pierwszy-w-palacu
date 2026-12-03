@@ -17,7 +17,7 @@ Ziarno (`?seed=123` lub pole w formularzu) sprawia, że kości są powtarzalne: 
 
 ## Symulacje w przeglądarce
 
-W ekranie startowym **🤖 Wszyscy botami** ustawia 7 graczy i zaznacza wszystkie boty. W panelu **📊 Symulacje** wpisz liczbę gier i kliknij **Start** – partie lecą jedna po drugiej, bez okna zwycięzcy, a licznik zapamiętuje, ile razy wygrała każda postać. Kolejne uruchomienia dopisują do licznika; **Stop** kończy bieżącą partię, **Wyczyść** zeruje wyniki. Partie, w których bot zrezygnuje, liczone są osobno jako przerwane.
+W ekranie startowym **🤖 Wszyscy botami** ustawia 7 graczy i zaznacza wszystkie boty. W panelu **📊 Symulacje** wpisz liczbę gier i kliknij **Start** – partie lecą jedna po drugiej, bez okna zwycięzcy, a licznik zapamiętuje, ile razy wygrała każda postać, średnie pole, na którym kończyła partie, oraz ile razy bot nie wiedział, co zrobić. Kolejne uruchomienia dopisują do licznika; **Stop** kończy bieżącą partię, **Wyczyść** zeruje wyniki. Partie, w których bot zrezygnuje, liczone są osobno jako przerwane.
 
 ## Plansza
 

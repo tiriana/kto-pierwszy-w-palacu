@@ -30,8 +30,16 @@ let busy = false;
 let generation = 0;
 
 let simulation: Simulation | null = null;
-const simulationWins = new Map<string, number>();
+interface AnimalStats {
+  wins: number;
+  games: number;
+  positions: number;
+}
+
+const simulationStats = new Map<string, AnimalStats>();
 let simulationUnfinished = 0;
+let simulationStuck = 0;
+let simulationGames = 0;
 
 function positionOf(player: PlayerLike): number {
   return viewPositions.get(player.id) ?? player.position;
@@ -190,6 +198,8 @@ const watchBots = createWatchdog({
   getEngine: () => engine,
   onStuck: player => {
     const game = engine;
+    simulationStuck++;
+    updateSimulationUi();
     reportAndResign(player, `faza: ${game?.state.pending?.kind}, tura: ${game?.state.turn}, pole: ${player.position}`);
   }
 });
@@ -240,12 +250,16 @@ function finishSimulationGame(winner: PlayerLike | null): void {
 
   simulation.gameFinished = true;
   simulation.done++;
+  simulationGames++;
 
-  if (winner) {
-    simulationWins.set(winner.animal.id, (simulationWins.get(winner.animal.id) ?? 0) + 1);
-  } else {
-    simulationUnfinished++;
+  for (const player of engine?.state.players ?? []) {
+    const stats = simulationStats.get(player.animal.id) ?? { wins: 0, games: 0, positions: 0 };
+    stats.games++;
+    stats.positions += player.position;
+    if (winner && player.id === winner.id) stats.wins++;
+    simulationStats.set(player.animal.id, stats);
   }
+  if (!winner) simulationUnfinished++;
 
   updateSimulationUi();
 
@@ -264,8 +278,10 @@ function startNextSimulationGame(): void {
 }
 
 function clearSimulationResults(): void {
-  simulationWins.clear();
+  simulationStats.clear();
   simulationUnfinished = 0;
+  simulationStuck = 0;
+  simulationGames = 0;
   updateSimulationUi();
 }
 
@@ -293,15 +309,15 @@ function updateSimulationUi(): void {
   if (!results) return;
   results.innerHTML = '';
 
-  const decided = [...simulationWins.values()].reduce((sum, wins) => sum + wins, 0) + simulationUnfinished;
-  const sorted = [...simulationWins.entries()].sort((a, b) => b[1] - a[1]);
+  const sorted = [...simulationStats.entries()].sort((a, b) => b[1].wins - a[1].wins);
 
-  for (const [animalId, wins] of sorted) {
+  for (const [animalId, stats] of sorted) {
     const animal = CONFIG.animals.find(a => a.id === animalId);
-    const pct = decided ? Math.round((wins / decided) * 100) : 0;
+    const pct = simulationGames ? Math.round((stats.wins / simulationGames) * 100) : 0;
+    const average = (stats.positions / stats.games).toFixed(1).replace('.', ',');
     const row = document.createElement('div');
     row.className = 'sim-win';
-    row.textContent = `${animal ? animal.emoji + ' ' + animal.name : animalId} — ${wins} (${pct}%)`;
+    row.textContent = `${animal ? animal.emoji + ' ' + animal.name : animalId} — ${stats.wins} (${pct}%) · śr. pole ${average}`;
     results.appendChild(row);
   }
 
@@ -309,6 +325,13 @@ function updateSimulationUi(): void {
     const row = document.createElement('div');
     row.className = 'sim-win';
     row.textContent = `Przerwane — ${simulationUnfinished}`;
+    results.appendChild(row);
+  }
+
+  if (simulationStuck > 0) {
+    const row = document.createElement('div');
+    row.className = 'sim-win sim-stuck';
+    row.textContent = `🤖 Zgubiły się — ${simulationStuck}`;
     results.appendChild(row);
   }
 

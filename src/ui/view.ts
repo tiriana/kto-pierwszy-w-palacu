@@ -137,9 +137,10 @@ export function renderPlayerList(
     card.innerHTML = `
       <span class="pc-emoji" style="color:${p.color}">${p.emoji}</span>
       <div class="pc-info">
-        <strong>${escapeHtml(p.name)}</strong>${statusIcon ? ' ' + statusIcon : ''}
+        <strong>${escapeHtml(p.name)}</strong>
         <small>${p.resigned ? 'Opuścił grę' : `Pole: ${positionOf(p)} / ${CONFIG.meta}`}</small>
       </div>
+      <span class="pc-status" aria-hidden="true">${statusIcon}</span>
     `;
     listEl.appendChild(card);
   });
