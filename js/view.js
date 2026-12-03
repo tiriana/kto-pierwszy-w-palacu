@@ -1,5 +1,7 @@
 // view.js – pionki, kostka, panel graczy, dziennik, przycisk rzutu
 
+import { CONFIG } from './config.js';
+
 const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
 // Wstawia dane gracza do szablonu HTML bez interpretowania ich jako znaczniki
@@ -128,7 +130,7 @@ export function renderPlayerList(players, currentIdx, positionOf = p => p.positi
       <span class="pc-emoji" style="color:${p.color}">${p.emoji}</span>
       <div class="pc-info">
         <strong>${escapeHtml(p.name)}</strong>${statusIcon ? ' ' + statusIcon : ''}
-        <small>${p.resigned ? 'Opuścił grę' : `Pole: ${positionOf(p)} / 123`}</small>
+        <small>${p.resigned ? 'Opuścił grę' : `Pole: ${positionOf(p)} / ${CONFIG.meta}`}</small>
       </div>
     `;
     listEl.appendChild(card);

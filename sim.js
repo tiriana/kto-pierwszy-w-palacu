@@ -3,7 +3,8 @@
 
 import { createGame } from './js/engine.js';
 import { botStep } from './js/bot.js';
-import { ANIMALS } from './js/animals.js';
+import { CONFIG } from './js/config.js';
+import { validateConfig } from './js/config-validate.js';
 
 const DEFAULTS = { games: 100, players: '2-7', seed: 1, animals: null, json: false };
 const MAX_ACTIONS = 100000;
@@ -34,13 +35,13 @@ function playerCounts(text) {
       counts.push(Number(part));
     }
   }
-  return counts.filter(n => n >= 2 && n <= ANIMALS.length);
+  return counts.filter(n => n >= 2 && n <= CONFIG.animals.length);
 }
 
-function playGame(animalIds, seed) {
-  const players = animalIds.map((animalId, i) => ({
+function playGame(animals, seed) {
+  const players = animals.map((animal, i) => ({
     name: `Bot ${i + 1}`,
-    animalId,
+    animal,
     isBot: true
   }));
   const game = createGame({ players, seed });
@@ -54,28 +55,28 @@ function playGame(animalIds, seed) {
   return { game, actions };
 }
 
-function runConfig({ games, count, animalIds, seed }) {
+function runConfig({ games, count, animals, seed }) {
   const wins = new Map();
   let unfinished = 0;
   let turns = 0;
   let actions = 0;
 
   for (let i = 0; i < games; i++) {
-    const { game, actions: used } = playGame(animalIds, seed + i);
+    const { game, actions: used } = playGame(animals, seed + i);
     turns += game.state.turn;
     actions += used;
 
     if (!game.state.over || !game.state.winner) {
       unfinished++;
     } else {
-      const id = game.state.winner.animalId;
+      const id = game.state.winner.animal.id;
       wins.set(id, (wins.get(id) || 0) + 1);
     }
   }
 
   return {
     players: count,
-    animals: animalIds,
+    animals: animals.map(a => a.id),
     games,
     seed,
     unfinished,
@@ -90,21 +91,23 @@ function printText(report) {
     + `śr. ${report.avgTurns} tur, śr. ${report.avgActions} decyzji`);
 
   for (const [animalId, wins] of Object.entries(report.wins).sort((a, b) => b[1] - a[1])) {
-    const animal = ANIMALS.find(a => a.id === animalId);
+    const animal = CONFIG.animals.find(a => a.id === animalId);
     const pct = Math.round((wins / report.games) * 100);
     console.log(`  ${animal ? animal.emoji + ' ' + animal.name : animalId}: ${wins} (${pct}%)`);
   }
 }
 
+validateConfig();
+
 const args = parseArgs(process.argv.slice(2));
 const reports = [];
 
 for (const count of playerCounts(args.players)) {
-  const animalIds = args.animals && args.animals.length >= count
-    ? args.animals.slice(0, count)
-    : ANIMALS.slice(0, count).map(a => a.id);
+  const animals = args.animals && args.animals.length >= count
+    ? args.animals.slice(0, count).map(id => CONFIG.animals.find(a => a.id === id))
+    : CONFIG.animals.slice(0, count);
 
-  reports.push(runConfig({ games: args.games, count, animalIds, seed: args.seed }));
+  reports.push(runConfig({ games: args.games, count, animals, seed: args.seed }));
 }
 
 if (args.json) {

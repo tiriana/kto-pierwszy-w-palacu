@@ -2,16 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert';
 
 import { createGame } from '../js/engine.js';
-import { BOARD, BOARD_ROWS } from '../js/board.js';
+import { CONFIG } from '../js/config.js';
 import { createRng } from '../js/random.js';
 import { botStep } from '../js/bot.js';
-
-const ANIMAL_ORDER = ['swan', 'donkey', 'fox', 'frog', 'wolf', 'cat', 'cricket'];
+import { validateConfig } from '../js/config-validate.js';
 
 function bots(count) {
-  return ANIMAL_ORDER.slice(0, count).map((animalId, i) => ({
+  return CONFIG.animals.slice(0, count).map((animal, i) => ({
     name: `Bot ${i + 1}`,
-    animalId,
+    animal,
     isBot: true
   }));
 }
@@ -31,7 +30,7 @@ function playToEnd(game) {
 
 test('plansza ma 123 unikalne pola, a skróty i orły prowadzą w dobrą stronę', () => {
   const seen = new Set();
-  for (const row of BOARD_ROWS) {
+  for (const row of CONFIG.rows) {
     for (const id of row) {
       if (id === -1) continue;
       assert.ok(!seen.has(id), `pole ${id} występuje dwa razy`);
@@ -40,12 +39,11 @@ test('plansza ma 123 unikalne pola, a skróty i orły prowadzą w dobrą stronę
   }
   assert.deepEqual([...seen].sort((a, b) => a - b), Array.from({ length: 123 }, (_, i) => i + 1));
 
-  for (let id = 1; id <= 123; id++) {
-    const field = BOARD[id];
+  for (const field of Object.values(CONFIG.fields)) {
     if (field.target === null) continue;
-    if (field.type === 'shortcut') assert.ok(field.target > id, `skrót ${id} → ${field.target}`);
-    if (field.type === 'eagle') assert.ok(field.target < id, `orzeł ${id} → ${field.target}`);
-    assert.ok(BOARD[field.target], `pole ${id} wskazuje na nieistniejące ${field.target}`);
+    if (field.type === 'shortcut') assert.ok(field.target > field.id, `skrót ${field.id} → ${field.target}`);
+    if (field.type === 'eagle') assert.ok(field.target < field.id, `orzeł ${field.id} → ${field.target}`);
+    assert.ok(CONFIG.fields[field.target], `pole ${field.id} wskazuje na nieistniejące ${field.target}`);
   }
 });
 
@@ -95,8 +93,8 @@ test('ten sam seed daje identyczny przebieg partii', () => {
 test('bot nie zagrywa za człowieka', () => {
   const game = createGame({
     players: [
-      { name: 'Człowiek', animalId: 'swan', isBot: false },
-      { name: 'Bot', animalId: 'donkey', isBot: true }
+      { name: 'Człowiek', animal: CONFIG.animals[0], isBot: false },
+      { name: 'Bot', animal: CONFIG.animals[1], isBot: true }
     ],
     seed: 3
   });
@@ -120,4 +118,17 @@ test('rezygnacja usuwa gracza z obiegu, a bez graczy kończy grę', () => {
   game.resign(current.id);
   assert.equal(game.state.over, true);
   assert.equal(game.state.pending, null);
+});
+
+test('walidacja wykrywa zduplikowaną postać i nieznane zachowanie', () => {
+  assert.equal(validateConfig(), true);
+
+  const duplicate = { ...CONFIG, animals: [...CONFIG.animals, CONFIG.animals[0]] };
+  assert.throws(() => validateConfig(duplicate), /występuje dwa razy/);
+
+  const unknown = {
+    ...CONFIG,
+    animals: [{ ...CONFIG.animals[0], onRoll: [{ use: 'nie-ma-takiego' }] }]
+  };
+  assert.throws(() => validateConfig(unknown), /nieznane zachowanie/);
 });

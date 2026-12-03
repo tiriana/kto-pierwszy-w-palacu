@@ -13,6 +13,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml'
 };
 
@@ -22,7 +23,7 @@ const clients = new Set();
 let reloadTimer = null;
 
 function onChange(event, file) {
-  if (!file || !/\.(js|css|html)$/.test(file)) return;
+  if (!file || !/\.(js|css|html|json)$/.test(file)) return;
 
   clearTimeout(reloadTimer);
   reloadTimer = setTimeout(() => {
@@ -32,6 +33,7 @@ function onChange(event, file) {
 
 watchPath(join(ROOT, 'js'));
 watchPath(join(ROOT, 'css'));
+watchPath(join(ROOT, 'data'));
 watchPath(join(ROOT, 'index.html'));
 
 function watchPath(target) {

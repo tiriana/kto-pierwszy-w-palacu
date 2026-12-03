@@ -8,6 +8,9 @@ import * as dialogs from './dialogs.js';
 import * as board from './board-view.js';
 import { delaysForSpeed, initialSpeed } from './delays.js';
 import { createWatchdog } from './watchdog.js';
+import { validateConfig } from './config-validate.js';
+
+validateConfig();
 
 let engine = null;
 let viewPositions = new Map();

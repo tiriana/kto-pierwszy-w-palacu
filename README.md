@@ -41,6 +41,16 @@ Ziarno (`?seed=123` lub pole w formularzu) sprawia, że kości są powtarzalne: 
 | 🐱 Kot | Skrót: 4+ = opcjonalne; las 4+ = brak kary; mgła 4+ = ignoruje |
 | 🦗 Świerszcz | 1 na kostce = wybierz 1-3 pola; ignoruje orła; las/bagno 4+ = ignoruje |
 
+## Konfiguracja
+
+Plansza, typy pól i postacie to dane w `data/`:
+
+1. `data/board.json` – układ wężyka oraz instancje pól (`{ "15": { "type": "shortcut", "target": 21 } }`).
+2. `data/field-types.json` – wygląd i domyślne reguły typu pola (rzeka, bagno, las...).
+3. `data/animals.json` – postacie: dane oraz reguły `{ on, when, use }` wybierające zachowania.
+
+Zachowania (`js/behaviors.js`, `js/behaviors-roll.js`) to jedyny kod znający mechanikę. Postać nie zawiera kodu — wybiera nazwane zachowanie z parametrami, a pole — swoje reguły domyślne. `js/config-validate.js` sprawdza przy starcie, czy nie ma literówek w nazwach zachowań, typach pól i celach skrótów.
+
 ## Symulacje bez przeglądarki
 
 Silnik nie dotyka DOM-u, więc partie można liczyć z linii poleceń:
@@ -56,18 +66,24 @@ Raport podaje liczbę ukończonych partii, średnią liczbę tur i decyzji oraz 
 
 ```
 index.html
+data/
+  board.json          – układ planszy i instancje pól
+  field-types.json    – typy pól: wygląd i reguły domyślne
+  animals.json        – postacie: dane i reguły zachowań
 sim.js                – partie headless (silnik + bot) i raport
 css/
   style.css           – wygląd (bajkowy motyw, siatka planszy, pionki, modal, log)
 js/
-  board.js            – definicja planszy (123 pola, układ wężyka, pola specjalne)
-  animals.js          – definicje 7 kart zwierząt
+  config.js           – ładuje JSON-y i buduje planszę
+  config-validate.js  – walidacja konfiguracji przy starcie
+  behaviors.js        – rejestr zachowań pól i tur
+  behaviors-roll.js   – zachowania rzutów i ruchów
+  rule-helpers.js     – formatowanie tekstów i pytania
   player.js           – klasa Player (pozycja, flagi tury)
   random.js           – generator z ziarnem (mulberry32)
   engine.js           – stan gry, maszyna tur, zdarzenia i decyzje
   turn.js             – przebieg tury i rzutu
-  effects.js          – efekty pól specjalnych
-  abilities.js        – zdolności zwierząt przed i po ruchu
+  effects.js          – wybór reguł pola
   bot.js              – bot: rzut albo losowa odpowiedź (bez logiki zwierząt)
   board-view.js       – rysowanie planszy i strzałek
   view.js             – pionki, kostka, panel graczy, dziennik
