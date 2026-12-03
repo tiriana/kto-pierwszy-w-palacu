@@ -2,14 +2,14 @@
 
 [![Zagraj w przeglądarce](https://img.shields.io/badge/Zagraj-w%20przegl%C4%85darce-7c3aed?style=for-the-badge&logo=googlechrome&logoColor=white)](https://tiriana.github.io/kto-pierwszy-w-palacu/)
 
-Gra planszowa dla 2–5 graczy zrealizowana jako **lokalny multiplayer** w czystym HTML/CSS/JS – bez bundlera i bez backendu.
+Gra planszowa dla 2–7 graczy zrealizowana jako **lokalny multiplayer** w czystym HTML/CSS/JS – bez bundlera i bez backendu.
 
 Kod używa modułów ES, więc lokalnie potrzebny jest prosty serwer statyczny: `npm run serve` i wejdź na `http://localhost:8080`. Demo działa pod adresem z odznaki.
 
 ## Jak zagrać
 
 1. Otwórz `index.html` w przeglądarce.
-2. Wybierz liczbę graczy (2–5), wpisz imiona, wybierz zwierzęta i zaznacz 🤖 przy graczach, którzy mają grać automatycznie.
+2. Wybierz liczbę graczy (2–7), wpisz imiona, wybierz zwierzęta i zaznacz 🤖 przy graczach, którzy mają grać automatycznie.
 3. Kliknij **Rozpocznij grę!** – gracze kolejno rzucają kostką.
 4. Wygrywa ten, kto pierwszy dotrze na **METĘ** (pole 123).
 
@@ -46,7 +46,7 @@ Ziarno (`?seed=123` lub pole w formularzu) sprawia, że kości są powtarzalne: 
 Silnik nie dotyka DOM-u, więc partie można liczyć z linii poleceń:
 
 ```
-node sim.js --games 1000 --players 2-5 --seed 1
+node sim.js --games 1000 --players 2-7 --seed 1
 node sim.js --games 500 --players 3 --animals swan,donkey,fox --json
 ```
 

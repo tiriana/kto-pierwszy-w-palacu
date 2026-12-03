@@ -6,7 +6,7 @@ import { BOARD, BOARD_ROWS } from '../js/board.js';
 import { createRng } from '../js/random.js';
 import { botStep } from '../js/bot.js';
 
-const ANIMAL_ORDER = ['swan', 'donkey', 'fox', 'frog', 'wolf'];
+const ANIMAL_ORDER = ['swan', 'donkey', 'fox', 'frog', 'wolf', 'cat', 'cricket'];
 
 function bots(count) {
   return ANIMAL_ORDER.slice(0, count).map((animalId, i) => ({
@@ -62,8 +62,8 @@ test('generator z ziarnem daje powtarzalne liczby', () => {
   assert.notDeepEqual(seqA, seqC);
 });
 
-test('boty same rozgrywają partie 2–5 graczy do końca', () => {
-  for (const count of [2, 3, 4, 5]) {
+test('boty same rozgrywają partie 2–7 graczy do końca', () => {
+  for (const count of [2, 3, 4, 5, 6, 7]) {
     for (const seed of [1, 7, 42]) {
       const game = createGame({ players: bots(count), seed });
       playToEnd(game);

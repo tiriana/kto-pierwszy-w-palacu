@@ -5,7 +5,7 @@ import { createGame } from './js/engine.js';
 import { botStep } from './js/bot.js';
 import { ANIMALS } from './js/animals.js';
 
-const DEFAULTS = { games: 100, players: '2-5', seed: 1, animals: null, json: false };
+const DEFAULTS = { games: 100, players: '2-7', seed: 1, animals: null, json: false };
 const MAX_ACTIONS = 100000;
 
 function parseArgs(argv) {
