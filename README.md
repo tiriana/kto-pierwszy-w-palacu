@@ -25,6 +25,8 @@ W ekranie startowym **🤖 Wszyscy botami** ustawia 7 graczy i zaznacza wszystki
 
 123 pola (1 = START, 123 = META) ułożone w wężyk (7 rzędów + 6 pól-zakrętów).
 
+Zasady z oryginalnej ulotki i karty zwierząt: [docs/zasady](docs/zasady/README.md).
+
 | Pole | Efekt |
 |---|---|
 | 💧 Rzeka | Tracisz kolejkę (stojesz, nie rzucasz) |
