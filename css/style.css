@@ -380,17 +380,6 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 .board-link--shortcut { stroke: #2D2D2A; }
 .board-link--eagle { stroke: #E67B73; stroke-dasharray: 7 5; }
 
-.board-row--path::after {
-  position: absolute;
-  top: 2px;
-  right: 4px;
-  font-size: var(--direction-arrow-size);
-  opacity: var(--direction-arrow-opacity);
-}
-.board-row--dir-right::after { content: '→'; }
-.board-row--dir-left::after  { content: '←'; }
-.board-row--dir-left::after { left: 4px; right: auto; }
-
 .river-layer {
   position: absolute;
   top: 6px;
@@ -437,7 +426,11 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
   line-height: 1;
 }
 
-.field-icon { font-size: calc(var(--field-size) * .42); line-height: 1; }
+.field-icon {
+  font-size: calc(var(--field-size) * .42);
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(45,45,42,.4));
+}
 
 .field-target {
   font-size: calc(var(--field-size) * .17);
@@ -467,6 +460,7 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 .field-empty    { background: transparent; border: none; pointer-events: none; }
 .field-normal   { background: var(--tile); color: var(--outline); }
 .field-start    { background: var(--meadow); color: #1B2A12; }
+.field-start .field-icon { color: var(--honey); font-weight: 700; }
 .field-meta     { background: var(--honey); color: #4A3410; }
 .field-river {
   background: linear-gradient(to right,
@@ -484,6 +478,14 @@ h1, h2, h3, h4 { color: var(--clr-heading); }
 .field-eagle    { background: var(--coral); color: #FFF6F2; }
 .field-fog      { background: var(--fog-bg); color: #2D2D2A; }
 .field-spring   { background: var(--spring-bg); color: #FFF6F2; }
+
+/* Numery na polach rzeki nie mogą wpadać pod nurt */
+.field-river .field-num {
+  background: rgba(242,238,229,.92);
+  border-radius: 3px;
+  padding: 0 2px;
+  z-index: 1;
+}
 
 /* ── Pionek ──────────────────────────────────────────────────────────────── */
 .pawn {
