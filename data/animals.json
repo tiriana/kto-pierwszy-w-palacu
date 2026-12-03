@@ -180,7 +180,7 @@
           ]
         }
       ],
-      "description": "Kocha bagno – dostaje tam dodatkowy ruch. Na rzece rzuca 4+ i przepływa."
+      "description": "Może odjąć 1 od wyniku rzutu. Na rzece rzuca 4+ i przepływa. Na bagnie dostaje dodatkowy ruch (raz w kolejce)."
     },
     {
       "id": "wolf",
