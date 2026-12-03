@@ -13,7 +13,11 @@ Kod to TypeScript kompilowany przez `tsc` (bez bundlera). Lokalnie: `npm run dev
 3. Kliknij **Rozpocznij grę!** – gracze kolejno rzucają kostką.
 4. Wygrywa ten, kto pierwszy dotrze na **METĘ** (pole 123).
 
-Ziarno (`?seed=123` lub pole w formularzu) sprawia, że kości są powtarzalne: ten sam seed i te same odpowiedzi dają identyczną partię. Prędkość (`?speed=4`, `?delay=0` lub przełącznik w panelu) przyspiesza animacje — `delay=0` to tryb natychmiastowy.
+Ziarno (`?seed=123` lub pole w formularzu) sprawia, że kości są powtarzalne: ten sam seed i te same odpowiedzi dają identyczną partię. Prędkość (`?speed=4`, `?delay=0` lub przełącznik w panelu) przyspiesza animacje — dostępne są 1×, 4×, 8×, 16× i tryb natychmiastowy.
+
+## Symulacje w przeglądarce
+
+W ekranie startowym **🤖 Wszyscy botami** ustawia 7 graczy i zaznacza wszystkie boty. W panelu **📊 Symulacje** wpisz liczbę gier i kliknij **Start** – partie lecą jedna po drugiej, bez okna zwycięzcy, a licznik zapamiętuje, ile razy wygrała każda postać. Kolejne uruchomienia dopisują do licznika; **Stop** kończy bieżącą partię, **Wyczyść** zeruje wyniki. Partie, w których bot zrezygnuje, liczone są osobno jako przerwane.
 
 ## Plansza
 
