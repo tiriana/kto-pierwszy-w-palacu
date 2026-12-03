@@ -72,7 +72,13 @@
         </section>
 
         <section id="info-card" class="card info-card">
-          <h4 id="info-title">📋 Dziennik zdarzeń</h4>
+          <div class="info-head">
+            <div id="info-tabs" class="info-tabs hidden">
+              <button id="tab-log" class="info-tab is-active" type="button">📋 Dziennik zdarzeń</button>
+              <button id="tab-results" class="info-tab" type="button">📊 Wyniki symulacji</button>
+            </div>
+            <h4 id="info-title">📖 Postacie</h4>
+          </div>
           <div id="info-body">
             <div id="log-entries" class="hidden" aria-live="polite"></div>
             <div id="info-bio" class="info-bio hidden"></div>

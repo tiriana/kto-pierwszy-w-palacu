@@ -69,19 +69,18 @@ function playerById(id) {
         throw new Error(`Nie ma gracza o id ${id}`);
     return player;
 }
-// ── Karta info: dziennik, opis postaci albo wyniki ───────────────────────────
-function setInfoView(kind) {
+let infoKind = 'bio';
+// Karta informacyjna ma dwie zakładki (dziennik i wyniki); opis postaci jest
+// osobnym widokiem przed grą, bez zakładek, więc nic nie zmienia wysokości.
+function showInfo(kind) {
+    infoKind = kind;
     document.getElementById('log-entries')?.classList.toggle('hidden', kind !== 'log');
-    document.getElementById('info-bio')?.classList.toggle('hidden', kind !== 'bio');
     document.getElementById('sim-results-view')?.classList.toggle('hidden', kind !== 'results');
-    const title = document.getElementById('info-title');
-    if (title) {
-        title.textContent = kind === 'log'
-            ? '📋 Dziennik zdarzeń'
-            : kind === 'bio'
-                ? '📖 Postacie'
-                : '📊 Wyniki symulacji';
-    }
+    document.getElementById('info-bio')?.classList.toggle('hidden', kind !== 'bio');
+    document.getElementById('info-tabs')?.classList.toggle('hidden', kind === 'bio');
+    document.getElementById('info-title')?.classList.toggle('hidden', kind !== 'bio');
+    document.getElementById('tab-log')?.classList.toggle('is-active', kind === 'log');
+    document.getElementById('tab-results')?.classList.toggle('is-active', kind === 'results');
 }
 function showBio(animalId) {
     const animal = CONFIG.animals.find(a => a.id === animalId);
@@ -152,14 +151,14 @@ function showSetup() {
     clearPawns();
     view.hideRollButton();
     showBio(bioAnimalId);
-    setInfoView('bio');
+    showInfo('bio');
     fitBoard();
     board.refreshBoardLinks();
 }
-function startGame(forcedSeed) {
+function startGame(forcedSeed, keepView = false) {
     const session = createSession(getSlotModes(), forcedSeed);
     if (!session) {
-        setInfoView('bio');
+        showInfo('bio');
         return;
     }
     generation++;
@@ -172,7 +171,7 @@ function startGame(forcedSeed) {
     const logEl = document.getElementById('log-entries');
     if (logEl)
         logEl.innerHTML = '';
-    setInfoView('log');
+    showInfo(keepView ? infoKind : simulation?.running ? 'results' : 'log');
     view.renderPlayerSlots(engine.state.players, 0, positionOf);
     view.renderPawns(engine.state.players, positionOf);
     view.addLog(`🎲 Ziarno: ${session.seed}`);
@@ -344,6 +343,7 @@ function startSimulation() {
         gameFinished: false
     };
     updateSimulationUi();
+    showInfo('results');
     startGame(simulation.baseSeed);
 }
 function stopSimulation() {
@@ -387,7 +387,7 @@ function startNextSimulationGame() {
     if (!simulation || !simulation.running)
         return;
     simulation.gameFinished = false;
-    startGame(simulation.baseSeed + simulation.done);
+    startGame(simulation.baseSeed + simulation.done, true);
 }
 function clearSimulationResults() {
     simulationStats.clear();
@@ -449,8 +449,6 @@ function updateSimulationUi() {
         row.textContent = 'Brak wyników';
         results.appendChild(row);
     }
-    const hasResults = simulation !== null || simulationGames > 0 || simulationStuck > 0 || simulationUnfinished > 0;
-    setInfoView(hasResults ? 'results' : mode === 'game' ? 'log' : 'bio');
 }
 // ── Inicjalizacja ────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -479,6 +477,11 @@ document.addEventListener('DOMContentLoaded', () => {
             engine.act();
             afterEngineCall();
         }
+    });
+    document.getElementById('tab-log')?.addEventListener('click', () => showInfo('log'));
+    document.getElementById('tab-results')?.addEventListener('click', () => {
+        showInfo('results');
+        updateSimulationUi();
     });
     document.getElementById('sim-start')?.addEventListener('click', startSimulation);
     document.getElementById('sim-stop')?.addEventListener('click', stopSimulation);
