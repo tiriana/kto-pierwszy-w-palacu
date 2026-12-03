@@ -1,5 +1,7 @@
 # 🏰 Kto Pierwszy w Pałacu
 
+[![Zagraj w przeglądarce](https://img.shields.io/badge/Zagraj-w%20przegl%C4%85darce-7c3aed?style=for-the-badge&logo=googlechrome&logoColor=white)](https://tiriana.github.io/kto-pierwszy-w-palacu/)
+
 Gra planszowa dla 2–5 graczy zrealizowana jako **lokalny multiplayer** w czystym HTML/CSS/JS – bez bundlera, bez serwera, działa po otwarciu `index.html` w przeglądarce.
 
 ## Jak zagrać
