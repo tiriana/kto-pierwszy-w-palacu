@@ -17,6 +17,7 @@ export type BehaviorName =
   | 'chooseSteps'
   | 'shiftMove'
   | 'chaseAhead'
+  | 'rollToStay'
   | 'springEntry';
 
 export interface When {
@@ -56,6 +57,7 @@ export type Rule =
   | (BaseRule & { use: 'chooseSteps'; ask: string; options: string[]; values: number[]; acceptLog: string })
   | (BaseRule & { use: 'shiftMove'; delta: number; ask: string; options: string[] })
   | (BaseRule & { use: 'chaseAhead'; within: number; ask: string; options: string[]; acceptLog: string })
+  | (BaseRule & { use: 'rollToStay'; min: number; rollLog: string; failLog: string; ask: string; options: string[]; stayLog: string; fleeLog: string })
   | (BaseRule & { use: 'springEntry'; ask: string; options: string[]; acceptLog: string; extraLog: string });
 
 export interface AnimalConfig {

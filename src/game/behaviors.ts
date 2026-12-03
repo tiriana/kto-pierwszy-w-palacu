@@ -102,6 +102,29 @@ const FIELD_BEHAVIORS = {
     return yield* runStep(ctx, player, rule.onFail ?? { default: true });
   },
 
+  *rollToStay(
+    ctx: GameContext,
+    player: PlayerLike,
+    rule: { min: number; rollLog: string; failLog: string; ask: string; options: string[]; stayLog: string; fleeLog: string }
+  ): Generator<TurnRequest, boolean | undefined, number> {
+    const roll = ctx.roll(player);
+    say(ctx, player, rule.rollLog, { roll });
+
+    if (roll < rule.min) {
+      say(ctx, player, rule.failLog, { roll });
+      return undefined;
+    }
+
+    const choice = yield* ask(player, rule, { roll });
+    if (choice === 0) {
+      say(ctx, player, rule.stayLog, { roll });
+      return true;
+    }
+
+    say(ctx, player, rule.fleeLog, { roll });
+    return undefined;
+  },
+
   *optionalShortcut(
     ctx: GameContext,
     player: PlayerLike,

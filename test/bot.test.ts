@@ -48,3 +48,7 @@ test('bot omija bagno, chyba że postać je lubi', () => {
   assert.equal(bestAnswer(['1 pole', '2 pola'], playerOn('frog', 12)), 0);
 });
 
+
+test('bot zostaje na polu orła zamiast uciekać', () => {
+  assert.equal(bestAnswer(['Zostań na polu', 'Uciekaj']), 0);
+});

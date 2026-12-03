@@ -198,13 +198,17 @@
           "when": {
             "field": "eagle"
           },
-          "use": "rollGate",
+          "use": "rollToStay",
           "min": 4,
-          "rollLog": "{emoji} {player} rzuca kostką na polu orła: {roll}",
-          "passLog": "✅ Wilk odstraszy orła!",
-          "onPass": {
-            "ignore": true
-          }
+          "rollLog": "🐺 {player} rzuca na orła: {roll}",
+          "failLog": "❌ {player} nie zdążył – orzeł go przegania.",
+          "ask": "🐺 Wyrzuciłeś {roll} – nie musisz uciekać. Zostajesz czy uciekasz?",
+          "options": [
+            "Zostań na polu",
+            "Uciekaj"
+          ],
+          "stayLog": "🐺 {player} zostaje na polu orła.",
+          "fleeLog": "🐺 {player} ucieka przed orłem mimo udanego rzutu."
         }
       ],
       "onMove": [
@@ -223,7 +227,7 @@
           "acceptLog": "🐺 {player} dogania {targetName} na polu {target}!"
         }
       ],
-      "description": "Na rzece i polu orła rzuca 4+ i ignoruje pole. Może dogonić gracza do 3 pól przed sobą."
+      "description": "Na polu orła rzuca 4+ i może zostać zamiast uciekać. Może dogonić gracza do 3 pól przed sobą."
     },
     {
       "id": "cat",
