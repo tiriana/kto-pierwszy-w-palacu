@@ -24,6 +24,8 @@ export function firstPassField(player, from, to) {
         const field = CONFIG.fields[id];
         if (!field)
             continue;
+        if (CONFIG.fieldTypes[field.type]?.stopOnPass)
+            continue;
         if (hasPassRule(player, field.type))
             return id;
     }
