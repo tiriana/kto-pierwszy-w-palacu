@@ -39,6 +39,10 @@ function* resolveRoll(ctx: GameContext, player: PlayerLike, raw: number): Genera
     ctx.log(`${player.emoji} ${player.name} rzucił ${raw}.`);
   }
 
+  // Dodatkowy ruch dotyczy jednego rzutu; bez tego flaga ze źródła ciągnęła
+  // kolejne rzuty, bo zwykłe pole jej nie czyściło.
+  ctx.extra = false;
+
   const values: RuleValues = { raw, adjusted, minVal: Math.max(1, adjusted - 1) };
   const result = yield* runRules(ctx, player, player.animal.onRoll ?? [], values);
   const steps = typeof result === 'number' ? result : adjusted;

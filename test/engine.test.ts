@@ -6,6 +6,7 @@ import { createGame } from '../src/game/engine.ts';
 import { CONFIG } from '../src/game/config.ts';
 import { createRng } from '../src/game/random.ts';
 import { botStep } from '../src/game/bot.ts';
+import { appliesToField, firstPassField } from '../src/game/movement.ts';
 import { validateConfig } from '../src/game/config-validate.ts';
 import { BEHAVIOR_NAMES } from '../src/game/behaviors.ts';
 import type { AnimalConfig, Game, GameConfig, PlayerConfig } from '../src/game/types.ts';
@@ -193,4 +194,61 @@ function leapAsked(distance: number): boolean | null {
 test('lot pyta tylko wtedy, gdy daje więcej pól niż marsz', () => {
   assert.equal(leapAsked(3), false);
   assert.equal(leapAsked(9), true);
+});
+
+function grantsExtra(player: any, fieldId: number): boolean {
+  const field = CONFIG.fields[fieldId];
+  if (!field) return false;
+
+  const fromType = CONFIG.fieldTypes[field.type]?.rules?.some(rule => rule.use === 'extraMove');
+  const fromAnimal = (player.animal.onField ?? []).some(
+    (rule: any) => rule.use === 'extraMove' && appliesToField(rule, field.type)
+  );
+  return Boolean(fromType || fromAnimal);
+}
+
+test('dodatkowy rzut przysługuje tylko po polu, które go daje', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const game = createGame({ players: bots(7), seed });
+    let landings: number[] = [];
+    game.subscribe(event => {
+      if (event.type === 'roll') landings = [];
+      if (event.type === 'move') landings.push(event.to);
+    });
+    game.start();
+
+    let guard = 0;
+    while (!game.state.over && guard < 20000) {
+      const pending = game.state.pending;
+      const player = game.state.players[game.state.currentIdx];
+
+      if (pending?.kind === 'wait' && pending.label.includes('Dodatkowy')) {
+        assert.ok(
+          landings.some(id => grantsExtra(player, id)),
+          `seed ${seed}: dodatkowy rzut bez pola, które go daje (${landings.join(', ')})`
+        );
+      }
+
+      if (!botStep(game)) break;
+      guard++;
+    }
+  }
+});
+
+test('rzeka jest obsługiwana raz, a nie drugi raz jako pole przejścia', () => {
+  const frog = CONFIG.animals.find(animal => animal.id === 'frog');
+  assert.ok(frog);
+
+  const river = Object.values(CONFIG.fields).find(field => field.type === 'river');
+  assert.ok(river);
+
+  const player = { position: Math.max(0, river.id - 4), animal: frog };
+  assert.equal(firstPassField(player as never, player.position, river.id + 3), null);
+
+  const cat = CONFIG.animals.find(animal => animal.id === 'cat');
+  const shortcut = Object.values(CONFIG.fields).find(field => field.type === 'shortcut');
+  assert.ok(cat && shortcut);
+
+  const catPlayer = { position: Math.max(0, shortcut.id - 2), animal: cat };
+  assert.equal(firstPassField(catPlayer as never, catPlayer.position, shortcut.id + 1), shortcut.id);
 });

@@ -17,9 +17,17 @@
             "Nie, idź {adjusted} pól"
           ],
           "acceptLog": "🦢 {player} leci 6 pól!"
+        },
+        {
+          "when": {
+            "raw": 5
+          },
+          "use": "addSteps",
+          "delta": 1,
+          "log": "🦢 {player} – łabędź idzie o 1 pole dalej!"
         }
       ],
-      "description": "Leci ponad rzeką i bagnem. Przy szóstce może przelecieć 6 pól zamiast iść (raz na turę). We mgle rzut spada do 3, a lot daje pełne 6 — bez mgły lot daje tyle samo co marsz, więc gra nie pyta."
+      "description": "Leci ponad rzeką i bagnem. Przy piątce idzie o 1 pole dalej, a przy szóstce może przelecieć 6 pól (raz na turę) — lot omija rzekę i nie zmniejsza go mgła."
     },
     "frog": {
       "onRoll": [],
@@ -29,7 +37,7 @@
             "field": "river"
           },
           "use": "rollGate",
-          "min": 5,
+          "min": 2,
           "rollLog": "{emoji} {player} rzuca kostką na rzece: {roll}",
           "passLog": "✅ Sukces! {player} przepływa rzekę!",
           "onPass": {
@@ -51,18 +59,10 @@
           "used": true
         }
       ],
-      "description": "Nie odejmuje już 1 od rzutu. Na rzece rzuca 5+ i przepływa. Na bagnie dostaje dodatkowy ruch (raz w kolejce)."
+      "description": "Nie odejmuje już 1 od rzutu. Rzekę przepływa na 2+ (zatrzymuje ją tylko jedynka). Na bagnie dostaje dodatkowy ruch (raz w kolejce)."
     },
     "cat": {
       "onRoll": [
-        {
-          "when": {
-            "raw": 5
-          },
-          "use": "addSteps",
-          "delta": 1,
-          "log": "🐱 {player} – kot idzie o 1 pole dalej!"
-        },
         {
           "when": {
             "raw": 6
@@ -72,7 +72,7 @@
           "log": "🐱 {player} – kot idzie o 1 pole dalej!"
         }
       ],
-      "description": "W lesie i mgle rzuca 4+ i ignoruje pole. Gdy przechodzi przez skrót, rzuca 4+ i może z niego skorzystać; gdy kończy na nim ruch, skrót działa od razu. Przy 5 lub 6 idzie o 1 pole dalej."
+      "description": "W lesie i mgle rzuca 4+ i ignoruje pole. Gdy przechodzi przez skrót, rzuca 4+ i może z niego skorzystać; gdy kończy na nim ruch, skrót działa od razu. Przy szóstce idzie o 1 pole dalej."
     },
     "fox": {
       "onRoll": [
@@ -83,17 +83,9 @@
           "use": "addSteps",
           "delta": 1,
           "log": "🦊 {player} – lis idzie o 1 pole dalej!"
-        },
-        {
-          "when": {
-            "raw": 6
-          },
-          "use": "addSteps",
-          "delta": 1,
-          "log": "🦊 {player} – lis idzie o 1 pole dalej!"
         }
       ],
-      "description": "W lesie i mgle ignoruje pole. Po ruchu może rzucić 6 i zignorować bagno, skrót, orła lub źródło. Przy 5 lub 6 idzie o 1 pole dalej."
+      "description": "W lesie i mgle ignoruje pole. Po ruchu może rzucić 6 i zignorować bagno, skrót, orła lub źródło. Przy piątce idzie o 1 pole dalej."
     },
     "cricket": {
       "onRoll": [
@@ -141,30 +133,13 @@
         },
         {
           "when": {
-            "field": "river"
-          },
-          "use": "rollGate",
-          "min": 6,
-          "rollLog": "{emoji} {player} rzuca kostką na rzece: {roll}",
-          "passLog": "✅ Świerszcz przepływa rzekę!",
-          "onPass": {
-            "ignore": true
-          },
-          "trigger": "pass",
-          "onFail": {
-            "stop": true
-          },
-          "failLog": "❌ Rzeka zatrzymuje {player}."
-        },
-        {
-          "when": {
             "field": "eagle"
           },
           "use": "ignoreField",
           "log": "{emoji} {player} – Świerszcz nie boi się orła!"
         }
       ],
-      "description": "W lesie i na bagnie rzuca 4+ i przeskakuje, na rzece 6+ i przepływa. Nie boi się orła. Przy każdej jedynce wybiera, czy iść 1 czy 2 pola."
+      "description": "W lesie i na bagnie rzuca 4+ i przeskakuje. Nie boi się orła. Przy każdej jedynce wybiera, czy iść 1 czy 2 pola."
     },
     "wolf": {
       "onField": [

@@ -26,6 +26,7 @@ export function firstPassField(player: PlayerLike, from: number, to: number): nu
   for (const id of fieldsCrossed(from, to - 1)) {
     const field = CONFIG.fields[id];
     if (!field) continue;
+    if (CONFIG.fieldTypes[field.type]?.stopOnPass) continue;
     if (hasPassRule(player, field.type)) return id;
   }
   return null;
