@@ -19,7 +19,7 @@
                     "acceptLog": "🦢 {player} leci 6 pól!"
                 }
             ],
-            "description": "Leci ponad rzeką i bagnem. Przy szóstce może przelecieć 6 pól zamiast iść (raz na turę, także przy mgle)."
+            "description": "Leci ponad rzeką i bagnem. Przy szóstce może przelecieć 6 pól zamiast iść (raz na turę). We mgle rzut spada do 3, a lot daje pełne 6 — bez mgły lot daje tyle samo co marsz, więc gra nie pyta."
         },
         "frog": {
             "onRoll": [],

@@ -1,5 +1,7 @@
 // behaviors-roll.ts – zachowania rzutów i ruchów
 import { say, ask, markUsed, fieldWord } from './rule-helpers.js';
+import { CONFIG } from './config.js';
+import { stopOnCrossedField } from './movement.js';
 function targetVars(player, target) {
     const dist = target.position - player.position;
     return {
@@ -19,6 +21,12 @@ export const ROLL_BEHAVIORS = {
     },
     *optionalLeap(ctx, player, rule, values) {
         const adjusted = values.adjusted ?? 0;
+        const walkTo = Math.min(CONFIG.meta, player.position + adjusted);
+        // Lot pyta tylko wtedy, gdy daje coś ponad marsz: więcej pól (mgła) albo
+        // ominięcie pola, które zatrzymałoby marsz. Inaczej to pytanie bez treści.
+        if (rule.distance <= adjusted && stopOnCrossedField(player, player.position, walkTo) === null) {
+            return adjusted;
+        }
         const choice = yield* ask(player, rule, values);
         if (choice !== 0)
             return adjusted;
