@@ -8,7 +8,7 @@ import { createRng } from '../src/game/random.ts';
 import { botStep } from '../src/game/bot.ts';
 import { validateConfig } from '../src/game/config-validate.ts';
 import { BEHAVIOR_NAMES } from '../src/game/behaviors.ts';
-import type { Game, GameConfig, PlayerConfig } from '../src/game/types.ts';
+import type { AnimalConfig, Game, GameConfig, PlayerConfig } from '../src/game/types.ts';
 
 function bots(count: number): PlayerConfig[] {
   return CONFIG.animals.slice(0, count).map((animal, i) => ({
@@ -157,4 +157,40 @@ test('schema JSON zgadza się z rejestrem zachowań i typami pól', () => {
     Object.keys(CONFIG.fieldTypes).sort(),
     'schema musi znać dokładnie te typy pól'
   );
+});
+
+function leaper(distance: number): AnimalConfig {
+  const swan = CONFIG.animals.find(animal => animal.id === 'swan');
+  assert.ok(swan?.onRoll);
+
+  return {
+    ...swan,
+    onRoll: swan.onRoll.map(rule => ({ ...rule, distance }))
+  };
+}
+
+function leapAsked(distance: number): boolean | null {
+  for (let seed = 1; seed <= 300; seed++) {
+    const game = createGame({
+      players: [
+        { name: 'Łabędź', animal: leaper(distance), isBot: true },
+        { name: 'Osioł', animal: CONFIG.animals[1], isBot: true }
+      ],
+      seed
+    });
+    const log: string[] = [];
+    game.subscribe(event => { if (event.type === 'log') log.push(event.text); });
+    game.start();
+    if (game.state.players[game.state.currentIdx].animal.id !== 'swan') continue;
+
+    game.act();
+    if (!log.some(text => text.includes('rzucił 6'))) continue;
+    return game.state.pending?.kind === 'answer';
+  }
+  return null;
+}
+
+test('lot pyta tylko wtedy, gdy daje więcej pól niż marsz', () => {
+  assert.equal(leapAsked(3), false);
+  assert.equal(leapAsked(9), true);
 });
