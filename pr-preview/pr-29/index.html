@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏰 Kto Pierwszy w Pałacu</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-workspace">
+      <div class="board-column">
+        <div class="board-wrapper" id="board-wrapper">
+          <div id="board"></div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="side-grid">
+        <header class="side-header">
+          <h1>🏰 Kto Pierwszy w Pałacu</h1>
+          <span class="app-subtitle">Magiczne zwierzęta spieszą na wielki bal!</span>
+          <button id="rules-btn" class="secondary-btn">📖 Zasady i Postacie</button>
+        </header>
+
+        <section id="action-card" class="card action-card">
+          <div id="setup-actions" class="action-group">
+            <div class="action-row">
+              <label for="seed-input">Ziarno <input id="seed-input" type="number" min="1" placeholder="losowe"></label>
+              <label for="bot-style">Boty <select id="bot-style">
+                <option value="smart">mądre</option>
+                <option value="random">losowe</option>
+              </select></label>
+            </div>
+            <div class="action-row">
+              <label for="rules-mode">Zasady <select id="rules-mode">
+                <option value="print">oryginalne</option>
+                <option value="house">domowe</option>
+              </select></label>
+              <button id="all-bots-btn" class="icon-btn" title="Wszystkie sloty jako boty">🤖</button>
+            </div>
+            <div class="action-row">
+              <button id="start-btn">🎮 Start</button>
+            </div>
+          </div>
+
+          <div id="game-actions" class="action-group hidden">
+            <div class="action-row">
+              <span id="current-player-name" class="turn-name">Tura:</span>
+              <label for="speed-select">Prędkość <select id="speed-select">
+                <option value="1">1×</option>
+                <option value="4">4×</option>
+                <option value="8">8×</option>
+                <option value="16">16×</option>
+                <option value="0">natychmiast</option>
+              </select></label>
+            </div>
+            <div class="action-row">
+              <div id="dice-display">🎲</div>
+              <button id="roll-btn" disabled>Rzuć kostką</button>
+            </div>
+            <div class="action-row action-row--end">
+              <button id="change-players-btn" class="secondary-btn">↺ Zmień graczy</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="players-card" class="card players-card">
+          <h4>🐾 Gracze</h4>
+          <div id="players-slots"></div>
+        </section>
+
+        <section id="info-card" class="card info-card">
+          <div class="info-head">
+            <div id="info-tabs" class="info-tabs hidden">
+              <button id="tab-log" class="info-tab is-active" type="button">📋 Dziennik zdarzeń</button>
+              <button id="tab-results" class="info-tab" type="button">📊 Wyniki symulacji</button>
+            </div>
+            <h4 id="info-title">📖 Postacie</h4>
+          </div>
+          <div id="info-body">
+            <div id="log-entries" class="hidden" aria-live="polite"></div>
+            <div id="info-bio" class="info-bio hidden"></div>
+            <div id="sim-results-view" class="hidden"></div>
+          </div>
+        </section>
+
+        <section id="sim-card" class="card sim-card">
+          <div id="sim-controls">
+            <label for="sim-games">Gier</label>
+            <input id="sim-games" type="number" min="1" value="20">
+            <button id="sim-start" class="secondary-btn">Start</button>
+            <button id="sim-stop" class="secondary-btn" disabled>Stop</button>
+            <button id="sim-clear" class="secondary-btn">Wyczyść</button>
+          </div>
+          <div id="sim-progress"></div>
+        </section>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modal-message">
+    <div id="modal-overlay"></div>
+    <div id="modal-box" tabindex="-1">
+      <h3 id="modal-title" class="hidden"></h3>
+      <p id="modal-message"></p>
+      <div id="modal-buttons"></div>
+    </div>
+  </div>
+
+  <div id="rules-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div id="rules-overlay"></div>
+    <div id="rules-box" tabindex="-1">
+      <div class="rules-head">
+        <h2 id="rules-title">📖 Zasady i Postacie</h2>
+        <button id="rules-close" class="secondary-btn">Zamknij</button>
+      </div>
+      <div id="legend-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="ui/app.js"></script>
+</body>
+</html>
