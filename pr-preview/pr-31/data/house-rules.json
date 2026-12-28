@@ -1,0 +1,200 @@
+{
+    "$schema": "./schema/house-rules.schema.json",
+    "animals": {
+        "swan": {
+            "onRoll": [
+                {
+                    "when": {
+                        "raw": 6,
+                        "unused": true
+                    },
+                    "use": "optionalLeap",
+                    "distance": 6,
+                    "used": true,
+                    "ask": "🦢 Łabędź wyrzucił 6! Czy chcesz przelecieć 6 pól zamiast {adjusted}?",
+                    "options": [
+                        "Tak, leć 6 pól!",
+                        "Nie, idź {adjusted} pól"
+                    ],
+                    "acceptLog": "🦢 {player} leci 6 pól!"
+                },
+                {
+                    "when": {
+                        "raw": 5
+                    },
+                    "use": "addSteps",
+                    "delta": 1,
+                    "log": "🦢 {player} – łabędź idzie o 1 pole dalej!"
+                }
+            ],
+            "description": "Leci ponad rzeką i bagnem. Przy piątce idzie o 1 pole dalej, a przy szóstce może przelecieć 6 pól (raz na turę) — lot omija rzekę i nie zmniejsza go mgła."
+        },
+        "frog": {
+            "onRoll": [],
+            "onField": [
+                {
+                    "when": {
+                        "field": "river"
+                    },
+                    "use": "rollGate",
+                    "min": 2,
+                    "rollLog": "{emoji} {player} rzuca kostką na rzece: {roll}",
+                    "passLog": "✅ Sukces! {player} przepływa rzekę!",
+                    "onPass": {
+                        "ignore": true
+                    },
+                    "trigger": "pass",
+                    "onFail": {
+                        "stop": true
+                    },
+                    "failLog": "❌ {player} nie zdążył – rzeka go zatrzymuje."
+                },
+                {
+                    "when": {
+                        "field": "swamp",
+                        "unused": true
+                    },
+                    "use": "extraMove",
+                    "log": "{emoji} {player} – Żaba kocha bagno! Dodatkowy ruch!",
+                    "used": true
+                }
+            ],
+            "description": "Nie odejmuje już 1 od rzutu. Rzekę przepływa na 2+ (zatrzymuje ją tylko jedynka). Na bagnie dostaje dodatkowy ruch (raz w kolejce)."
+        },
+        "cat": {
+            "onRoll": [
+                {
+                    "when": {
+                        "raw": 6
+                    },
+                    "use": "addSteps",
+                    "delta": 1,
+                    "log": "🐱 {player} – kot idzie o 1 pole dalej!"
+                }
+            ],
+            "description": "W lesie i mgle rzuca 4+ i ignoruje pole. Gdy przechodzi przez skrót, rzuca 4+ i może z niego skorzystać; gdy kończy na nim ruch, skrót działa od razu. Przy szóstce idzie o 1 pole dalej."
+        },
+        "fox": {
+            "onRoll": [
+                {
+                    "when": {
+                        "raw": 5
+                    },
+                    "use": "addSteps",
+                    "delta": 1,
+                    "log": "🦊 {player} – lis idzie o 1 pole dalej!"
+                }
+            ],
+            "description": "W lesie i mgle ignoruje pole. Po ruchu może rzucić 6 i zignorować bagno, skrót, orła lub źródło. Przy piątce idzie o 1 pole dalej."
+        },
+        "cricket": {
+            "onRoll": [
+                {
+                    "when": {
+                        "raw": 1
+                    },
+                    "use": "chooseSteps",
+                    "ask": "🦗 Świerszcz wyrzucił 1! Ile pól chcesz się przesunąć?",
+                    "options": [
+                        "1 pole",
+                        "2 pola"
+                    ],
+                    "values": [
+                        1,
+                        2
+                    ],
+                    "acceptLog": "🦗 {player} wybrał przesunięcie o {steps} pol(a)."
+                }
+            ],
+            "onField": [
+                {
+                    "when": {
+                        "field": "forest"
+                    },
+                    "use": "rollGate",
+                    "min": 4,
+                    "rollLog": "{emoji} {player} rzuca kostką w lesie: {roll}",
+                    "passLog": "✅ Świerszcz przeskakuje przez las!",
+                    "onPass": {
+                        "ignore": true
+                    }
+                },
+                {
+                    "when": {
+                        "field": "swamp"
+                    },
+                    "use": "rollGate",
+                    "min": 4,
+                    "rollLog": "{emoji} {player} rzuca kostką na bagnie: {roll}",
+                    "passLog": "✅ Świerszcz przeskakuje bagno!",
+                    "onPass": {
+                        "ignore": true
+                    }
+                },
+                {
+                    "when": {
+                        "field": "eagle"
+                    },
+                    "use": "ignoreField",
+                    "log": "{emoji} {player} – Świerszcz nie boi się orła!"
+                }
+            ],
+            "description": "W lesie i na bagnie rzuca 4+ i przeskakuje. Nie boi się orła. Przy każdej jedynce wybiera, czy iść 1 czy 2 pola."
+        },
+        "wolf": {
+            "onField": [
+                {
+                    "when": {
+                        "field": "river"
+                    },
+                    "use": "rollGate",
+                    "min": 3,
+                    "rollLog": "{emoji} {player} rzuca kostką na rzece: {roll}",
+                    "passLog": "✅ Sukces! {player} przepływa rzekę!",
+                    "onPass": {
+                        "ignore": true
+                    },
+                    "trigger": "pass",
+                    "onFail": {
+                        "stop": true
+                    },
+                    "failLog": "❌ {player} nie zdążył – rzeka go zatrzymuje."
+                },
+                {
+                    "when": {
+                        "field": "eagle"
+                    },
+                    "use": "rollToStay",
+                    "min": 3,
+                    "rollLog": "🐺 {player} rzuca na orła: {roll}",
+                    "failLog": "❌ {player} nie zdążył – orzeł go przegania.",
+                    "ask": "🐺 Wyrzuciłeś {roll} – nie musisz uciekać. Zostajesz czy uciekasz?",
+                    "options": [
+                        "Zostań na polu",
+                        "Uciekaj"
+                    ],
+                    "stayLog": "🐺 {player} zostaje na polu orła.",
+                    "fleeLog": "🐺 {player} ucieka przed orłem mimo udanego rzutu."
+                }
+            ],
+            "onMove": [
+                {
+                    "when": {
+                        "aheadWithin": 2
+                    },
+                    "use": "chaseAhead",
+                    "within": 2,
+                    "used": true,
+                    "ask": "🐺 {player}! {targetEmoji} {targetName} jest tylko {dist} {fieldWord} przed Tobą. Dogonić?",
+                    "options": [
+                        "Doganiaj!",
+                        "Nie"
+                    ],
+                    "acceptLog": "🐺 {player} dogania {targetName} na polu {target}!",
+                    "multiAsk": "🐺 {player}! Kogo dogonić? {targets}"
+                }
+            ],
+            "description": "Na rzece i polu orła rzuca 3+ i przepływa lub zostaje. Może dogonić wybranego gracza do 2 pól przed sobą."
+        }
+    }
+}
